@@ -41,11 +41,11 @@
 
 ## Sources
 
-> 확인 2026-11-23.
+> 확인 2026-12-10.
 
 | 주장 | 출처 | 등급 |
 |---|---|---|
-| 공통 규칙을 여러 파일에 복붙하지 않고 단일 정본 문서로 참조하는 원칙 | [`../../context-engineering/references/runtime-profiles.ko.md`](../../context-engineering/references/runtime-profiles.ko.md), [`../../agents-md/AGENTS_MD.ko.md`](../../agents-md/AGENTS_MD.ko.md) | `REPO` |
-| 압축·리셋을 넘어 유지되는 디스크 상태(`HE-L-1`∼`HE-L-5`)와 해석된 경로 증거(`HE-E-1`∼`HE-E-5`) | [`../HARNESS_ENGINEERING.ko.md`](../HARNESS_ENGINEERING.ko.md), <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents> (확인 2026-11-03) | `VENDOR` |
-| 계획·실행 루프에 들어온 비신뢰 입력이 목표를 바꾸지 못하게 하는 경계(`HE-S-2`) | [`../HARNESS_ENGINEERING.ko.md`](../HARNESS_ENGINEERING.ko.md), <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> (확인 2026-11-03) | `PRIMARY` |
-| 동작에 묶인 테스트만 유지하고 동어반복·과거·구현 세부 결합 테스트를 금지하는 기준 | `skills/hyper-tdd/SKILL.ko.md`, `skills/hyper-cleanup/rules/test-hygiene.ko.md` (확인 2026-11-23) | `REPO` |
+| 공통 규칙을 여러 파일에 복붙하지 않고 단일 정본 문서로 참조하는 원칙 | [`../../context-engineering/references/runtime-profiles.ko.md`](../../context-engineering/references/runtime-profiles.ko.md), [`../../agents-md/AGENTS_MD.ko.md`](../../agents-md/AGENTS_MD.ko.md) | REPO |
+| 압축·리셋을 넘어 유지되는 디스크 상태(`HE-L-1`∼`HE-L-5`)와 해석된 경로 증거(`HE-E-1`∼`HE-E-5`) | [`../HARNESS_ENGINEERING.ko.md`](../HARNESS_ENGINEERING.ko.md), <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents> (확인 2026-12-10) | VENDOR |
+| 계획·실행 루프에 들어온 비신뢰 입력이 목표를 바꾸지 못하게 하는 경계(`HE-S-2`) | [`../HARNESS_ENGINEERING.ko.md`](../HARNESS_ENGINEERING.ko.md), <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> (확인 2026-12-10) | PRIMARY |
+| 동작에 묶인 테스트만 유지하고 동어반복·과거·구현 세부 결합 테스트를 금지하는 기준 | `skills/hyper-tdd/SKILL.ko.md`, `skills/hyper-cleanup/rules/test-junk.ko.md` (확인 2026-12-10) | REPO |

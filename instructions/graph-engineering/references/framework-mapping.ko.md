@@ -20,10 +20,10 @@
 | 모델이 고르는 전이 | 함수가 모델을 호출하는 조건부 엣지 | agent executor | 경로 값을 내는 agent router | handoff | 런타임 기본 요소가 아니다. 스크립트가 에이전트 결과로 분기할 수는 있다 |
 | 통제의 이전과 반환 | `Command(goto=...)` 와 값 반환 | 엣지가 값을 라우팅, sub-workflow는 executor | `Event(route=...)` 와 출력 전달 | handoff 와 `Agent.as_tool()` | 스크립트 함수 호출과 대기한 결과 |
 | 공유 상태 | 키마다 reducer를 둔 `State` 스키마 | 지속·실행 범위로 나뉜 상태 관리 | `ctx.state` 와 `Event(output=...)` | 실행 단위 대화 상태 | 스크립트 변수 |
-| 병렬 fan-out | 여러 나가는 엣지, map-reduce에는 `Send` | 병렬 엣지 그룹, fan-out/fan-in | 엣지 행의 튜플, `parallel_worker` | 코드의 `asyncio.gather` | 스크립트 수준 동시성 |
+| 병렬 fan-out | 여러 나가는 엣지, map-reduce에는 `Send` | 병렬 엣지 그룹, fan-out/fan-in | 엣지 행의 튜플, `parallel_worker` | 코드의 `asyncio.gather` | 스크립트 수준 동시성(`parallel()`/`pipeline()`, 기본 동시 에이전트 최대 16개, `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`로 1∼256개, 항목 최대 4,096개, 실행당 `agent()` 호출 최대 1,000회) |
 | join | 다음 노드가 병합된 상태를 읽는다 | fan-in 그룹 | `JoinNode`(노드 이름 키 사전) 또는 `parallel_worker`(입력 순서 목록) | `gather` 이후의 코드 | 스크립트가 결과를 모은다 |
-| 지속성 | checkpointer와 `thread_id` | 슈퍼스텝 종료 시 체크포인트 | `RequestInput`으로 일시 정지, 완료된 호출은 세션 이력에서 재생 | 인용한 문서에 없음 | 같은 세션에서 재개 가능 |
-| human in the loop | `interrupt()` 후 `Command(resume=...)` | `RequestInfoExecutor` / `RequestInfo` | `rerun_on_resume`을 붙인 `RequestInput` / `ctx.resume_inputs` | 인용한 문서에 없음 | 실행 전 계획 승인 프롬프트 |
+| 지속성 | checkpointer와 `thread_id` | 슈퍼스텝 종료 시 체크포인트(Python `1.13.0+`에서는 진입 체크포인트와 제한된 unpickler 포함) | `RequestInput`으로 일시 정지, 완료된 호출은 세션 이력에서 재생 | 인용한 문서에 없음 | 같은 세션에서 재개 가능 |
+| human in the loop | `interrupt()`(`langgraph>=1.2.12`의 타입 지정 `response_schema`, `stream_events(..., version="v3")`의 `stream.interrupts`) 후 `Command(resume=...)` | `RequestInfoExecutor` / `RequestInfo` | `rerun_on_resume`을 붙인 `RequestInput` / `ctx.resume_inputs` | 인용한 문서에 없음 | 실행 전 계획 승인 프롬프트. 실행 도중 사용자 입력 없음 |
 | 관측 | 스트리밍 중 단계별 스냅샷 | span, 지표, 이벤트, 전달 상태, 시각화 | 노드별 이벤트 스트림 | SDK tracing | 단계와 에이전트별 진행 보기 |
 
 ## Execution model differences that change design
@@ -56,7 +56,7 @@ Microsoft가 스스로 정리한 맞바꿈도 기억할 만하다. 함수형 API
 - **상태 모델.** reducer 사전, 실행 범위 상태 객체, 스크립트 변수는 같은 문제를 풀지만 정렬과 지속성에 대한 보장이 다르다.
 - **재개 동작.** LangGraph의 노드는 다시 시작하고, ADK의 동적 노드는 완료된 자식 호출을 재생한다. 한쪽을 전제로 한 설계는 다른 쪽에서 틀린다.
 - **그래프가 제품인지 여부.** Anthropic은 런타임 없이 패턴을 공개하고, Claude Code는 스크립트 런타임을, Microsoft는 시각화가 붙은 워크플로 런타임을, LangGraph와 ADK는 그래프 빌더를 제공한다.
-- **버전 표면.** ADK는 2.0부터 Python, TypeScript, Go에서 그래프 기반 워크플로를 지원한다([ADK routes](https://adk.dev/graphs/routes/)). Microsoft의 함수형 워크플로 API는 Python에서 실험 단계로 표시된다. 동작을 인용할 때는 버전을 고정하는 것이 인용의 일부다.
+- **버전 표면.** ADK는 Python v2.0.0, TypeScript v2.0.0, Go v2.0.0, Java v1.13.0, Kotlin v2.0.0에서 그래프 기반 워크플로를 지원한다([ADK routes](https://adk.dev/graphs/routes/)). Microsoft의 함수형 워크플로 API는 Python에서 실험 단계로 표시된다. 동작을 인용할 때는 버전을 고정하는 것이 인용의 일부다.
 
 ## Feature claims worth re-checking before a decision
 
@@ -70,16 +70,16 @@ Microsoft가 스스로 정리한 맞바꿈도 기억할 만하다. 함수형 API
 
 ## Sources
 
-> 링크는 확인 2026-11-03에 모두 직접 열어 전체를 읽었고, 이전(redirect) 없이 응답한다.
+> 링크는 확인 2026-12-10에 모두 직접 열어 전체를 읽었고, 이전(redirect) 없이 응답한다.
 
 | 주장 | 출처 | 발행·갱신 |
 |---|---|---|
-| 노드, 엣지, reducer, `Command`, `Send`, 노드당 라우팅 방식 하나 | <https://docs.langchain.com/oss/python/langgraph/graph-api> | 날짜 표기 없음 |
-| `interrupt()`, `Command(resume=...)`, 재개 시 노드가 처음부터 실행됨, 병렬 interrupt, 지속 커서로서의 checkpointer와 `thread_id` | <https://docs.langchain.com/oss/python/langgraph/interrupts> | 날짜 표기 없음 |
+| 노드, 엣지, reducer, `Command`, `Send`, 노드당 라우팅 방식 하나 | <https://docs.langchain.com/oss/python/langgraph/graph-api> | 갱신 2026-12-07 |
+| `interrupt()`, 타입 지정 `response_schema`(`langgraph>=1.2.12`), `stream.interrupts`, `Command(resume=...)`, 재개 시 노드가 처음부터 실행됨, 병렬 interrupt, 지속 커서로서의 checkpointer와 `thread_id` | <https://docs.langchain.com/oss/python/langgraph/interrupts> | 갱신 2026-12-03 |
 | executor, 엣지, 이벤트, 상태, 그래프 API와 함수형 API, 슈퍼스텝 체크포인트, `RequestInfoExecutor` | <https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/> | 2026-10-22, 갱신 2026-10-28 |
-| 대기 요청을 포함한 체크포인트 내용, 복원 시 요청 재발행 | <https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints> | 갱신 2026-11-01 |
-| 노드 종류, edges 배열, 경로 값, `DEFAULT_ROUTE`, `JoinNode` | <https://adk.dev/graphs/routes/> | 날짜 표기 없음 |
+| 대기 요청을 포함한 체크포인트 내용, 복원 시 요청 재발행, Python `1.13.0+` 진입 체크포인트와 제한된 unpickler | <https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints> | 2026-11-01, 갱신 2026-12-02 |
+| 노드 종류, edges 배열, 경로 값, `DEFAULT_ROUTE`, `JoinNode`, ADK 5개 언어 지원 | <https://adk.dev/graphs/routes/> | 갱신 2026-12-09 |
 | `RequestInput`, `rerun_on_resume`, `ctx.resume_inputs` | <https://cloud.google.com/blog/topics/developers-practitioners/graph-workflows-in-adk-everything-you-need-to-know> | 2026-09-30 |
 | agents as tools와 handoff, LLM 오케스트레이션과 코드 오케스트레이션 | <https://openai.github.io/openai-agents-python/multi_agent/> | 날짜 표기 없음 |
-| JS 스크립트로서의 동적 워크플로, 재개 가능, 진행 보기 | <https://code.claude.com/docs/en/workflows> | 날짜 표기 없음 |
+| JS 스크립트로서의 동적 워크플로, 재개 가능, 진행 보기, 동시성·항목·호출 상한, 실행 도중 사용자 입력 없음 | <https://code.claude.com/docs/en/workflows> | 갱신 2026-12-03 |
 | 용어가 생기기 전에 이름 붙은 다섯 워크플로 패턴 | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, 갱신 2026-10-09 |

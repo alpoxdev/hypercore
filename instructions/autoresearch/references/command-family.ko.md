@@ -27,7 +27,7 @@ Bare command는 dispatcher이며 routing은 암묵적으로 처리되지 않고 
 | `--classic` | classic 강제 |
 | `--auto` | orchestrator 강제 |
 
-Orchestration은 같은 subcommand 위에 얹는 meta-loop다. 목표를 archetype으로 분류하고 success predicate(구체적 command와 기대 결과)를 도출하고 한 번 확인하고, predicate가 값을 돌려주는지 dry-run으로 증명하고, cycle budget을 출력한 뒤 predicate가 성립하거나 plateau(5회 연속 정체)에 이르거나 상한(기본 50 cycle)에 닿을 때까지 subcommand 사이를 route한다. Ship은 여전히 명시적 승인을 요구하며 orchestrator 스스로 코드를 수정하지 않는다.
+Orchestration은 같은 subcommand 위에 얹는 meta-loop다. 목표를 archetype으로 분류하고 success predicate(구체적 command와 기대 결과)를 도출해 한 번 확인하고, predicate가 값을 돌려주는지 dry-run으로 증명하고, cycle budget을 출력한 뒤 `pending_verify`가 미설정 또는 `false`인 상태에서 predicate가 성립하거나 plateau에 이르거나 상한(기본 50 cycle)에 닿을 때까지 subcommand 사이를 route한다. `v2.3.01`에서는 `pending_verify`가 `true`인 동안 predicate가 충족돼도 `CONVERGED`를 보고하거나 ship gate로 진입하지 않는다. `next-hop`은 독립 검증으로 계속 route하고 `verdict`는 `BLOCKED`(`ship=no`, exit 1)를 반환한다. 5회 연속 정체에 닿으면 `PLATEAU`를 보고하기 전에 cycle 상한을 늘리지 않고 최대 2회의 fork-and-flush 라운드(`FORK`, `--no-fork` 제외)를 실행한다. Ship은 여전히 명시적 승인을 요구하며 orchestrator 스스로 코드를 수정하지 않는다.
 
 설계에 주는 결론은 두 가지다. 도출된 predicate는 사람이 확인하기 전까지 제안된 계약이고, 이 확인 단계가 나중의 감사 가능성을 만든다. 값으로 dry-run할 수 없는 predicate는 predicate가 아니다.
 
@@ -165,20 +165,21 @@ Hook guardrail은 이 surface에서 가장 이식성이 낮은 부분이므로 r
 
 ## Handoff and chaining
 
-모든 command가 handoff를 쓴다고 가정하지 않는다. Pinned upstream v2.3.0 surface에서는 chain command가 `handoff.json`을 쓰고 downstream command가 소비한다. Local runtime은 다른 artifact를 사용할 수 있다.
+모든 command가 handoff를 쓴다고 가정하지 않는다. Pinned upstream v2.3.01 surface에서는 chain command가 `handoff.json`을 쓰고 downstream command가 소비한다. Local runtime은 다른 artifact를 사용할 수 있다.
 
 Handoff는 [`core-loop.ko.md`](core-loop.ko.md)와 [`safety-and-observability.ko.md`](safety-and-observability.ko.md)를 만족할 때만 automatically resumable하다. Immutable frontier, explicit candidate, evidence, ownership, cleanup, redaction, revalidation state가 없는 summary filename은 resume contract가 아니다.
 
 ## Sources
 
-> 출처 확인 2026-11-03. Upstream behavior는 release v2.3.0, commit `7bddd056dfd0b0ded8360588d8101b1ecb5c0baa` 기준이다. Runtime별 hook 문장은 같은 commit의 README에서 가져왔다. `guide/hooks.md`는 아직 guardrail이 Claude Code 전용이라고 적고 있기 때문이다.
+> 출처 확인 2026-12-10. Upstream behavior는 release v2.3.01, commit `e3504cd43ba326393b8f273adad8093e0d53d234` 기준이다. Runtime별 hook 문장은 같은 commit의 README에서 가져왔다. `guide/hooks.md`는 아직 guardrail이 Claude Code 전용이라고 적고 있기 때문이다.
 
-- [v2.3.0 release](https://github.com/uditgoenka/autoresearch/releases/tag/v2.3.0)
-- [Pinned README: runtime, hook 범위, 기본이 유한한 iteration](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/README.md)
-- [Pinned root skill and router](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/.agents/skills/autoresearch/SKILL.md)
-- [Pinned scenario archetype](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/.agents/skills/autoresearch/scenario.md)
-- [Pinned regression archetype](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/.agents/skills/autoresearch/regression.md)
-- [Pinned chains and handoff behavior](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/guide/chains-and-combinations.md)
-- [Pinned orchestrator mode](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/guide/autoresearch-orchestrator.md)
-- [Pinned hooks reference: defense in depth, fail open, hook 목록](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/guide/hooks.md)
+- [v2.3.01 release](https://github.com/uditgoenka/autoresearch/releases/tag/v2.3.01)
+- [Pinned README: runtime, hook 범위, 기본이 유한한 iteration](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/README.md)
+- [Pinned root skill and router](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/.agents/skills/autoresearch/SKILL.md)
+- [Pinned orchestrator script: `pending_verify` gate와 fork-and-flush](https://raw.githubusercontent.com/uditgoenka/autoresearch/e3504cd43ba326393b8f273adad8093e0d53d234/.agents/skills/autoresearch/scripts/orchestrate.sh)
+- [Pinned scenario archetype](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/.agents/skills/autoresearch/scenario.md)
+- [Pinned regression archetype](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/.agents/skills/autoresearch/regression.md)
+- [Pinned chains and handoff behavior](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/guide/chains-and-combinations.md)
+- [Pinned orchestrator mode](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/guide/autoresearch-orchestrator.md)
+- [Pinned hooks reference: defense in depth, fail open, hook 목록](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/guide/hooks.md)
 - [OpenAI skill evaluation guidance](https://developers.openai.com/blog/eval-skills)

@@ -48,9 +48,9 @@ For output that downstream tools or verification must read, prefer a schema over
 - Do not demand the verbatim hidden chain of thought; demand decision rationale, evidence links, and test results.
 - Give reasoning models a clear goal, constraints, success criteria, and iteration/verification conditions rather than an unconditional "think step by step." When per-model reasoning or effort parameters exist, isolate them in a runtime profile.
 
-Current vendor guidance converges on this. OpenAI states that instructing a reasoning model to "think step by step" "may not enhance performance (and can sometimes hinder it)", and its current-generation guidance asks for persistence instead: "bias towards action and carry the user's intended task to completion," while completing "the work that is already authorized from context" before asking a clarifying question (checked 2026-11-03). Anthropic's lever is section structure plus explicit success criteria, not a magic phrase. Write reasoning control as goal, constraints, and verification, and let the runtime own effort settings.
+Current vendor guidance converges on this. OpenAI states that instructing a reasoning model to "think step by step" "may not enhance performance (and can sometimes hinder it)", and its current-generation guidance (`Using GPT-6.2`) asks for persistence instead: "Bias towards action, and persist until you've completed the task the user asked for. Avoid stopping to end the turn while the task is incomplete or if there is an authorized next step you can take" (checked 2026-12-10). Anthropic's lever is section structure plus explicit success criteria, not a magic phrase. Write reasoning control as goal, constraints, and verification, and let the runtime own effort settings.
 
-Verbosity is a parameter before it is a sentence. OpenAI exposes `text.verbosity` (`low` / `medium` / `high`) to set the default level of detail per request, and its migration guidance warns that broad brevity instructions such as "Be concise" or "Keep it short" may no longer be useful after a model upgrade; keep them only where they reliably produce the output the application needs. Prefer the parameter, keep the instruction for shape (structure, ordering, what to omit) rather than length.
+Verbosity is a parameter before it is a sentence, though defaults vary by model. OpenAI exposes `text.verbosity` (`low` / `medium` / `high`) in the Responses API (and `model_verbosity` in Codex), while its GPT-6.2 guide notes that "the model's writing tends to be more concise and direct by default" and advises revisiting "be concise" instructions on migration. By contrast, Anthropic's prompting guide notes that Claude Opus 5 default responses can run long and lowering `effort` does not reliably shorten them, so prompt explicitly for conciseness when needed. Prefer parameters where supported, verify after model upgrades, and keep prose instructions for shape (structure, ordering, what to omit) rather than length.
 
 | Need | Instruction |
 |---|---|
@@ -71,7 +71,7 @@ Write tool instructions as capabilities, not product names.
 | shell/test | "Run the minimum verification command the claim needs and read the output" |
 | subagents | "Delegate in parallel only independent, bounded investigation or verification"; see [`parallel-workflows.md`](parallel-workflows.md) for detail |
 
-Tool count is part of the instruction, not a separate configuration detail. Anthropic names "bloated tool sets that cover too much functionality" as one of the most common failure modes and gives the test to apply: if a human engineer cannot definitively say which tool applies in a situation, the model cannot either (checked 2026-11-03). When a tool must be withdrawn mid-task, mask it rather than removing its definition, because the definition sits in the cached prefix ([`context-management.md`](context-management.md) §3).
+Tool count is part of the instruction, not a separate configuration detail. Anthropic names "bloated tool sets that cover too much functionality" as one of the most common failure modes and gives the test to apply: if a human engineer cannot definitively say which tool applies in a situation, the model cannot either (checked 2026-12-10). When a tool must be withdrawn mid-task, mask it rather than removing its definition, because the definition sits in the cached prefix ([`context-management.md`](context-management.md) §3).
 
 ## 6. Long-context ordering
 
@@ -107,12 +107,14 @@ Treat an instruction change like code: look at the diff and the regression risk.
 
 ## Sources
 
-> Sources checked 2026-11-03 unless a row gives a later date.
+> Sources checked 2026-12-10.
 
 | Claim | Source | Published / updated |
 |---|---|---|
-| Avoid chain-of-thought prompts for reasoning models; "think step by step" can hinder | <https://developers.openai.com/api/docs/guides/reasoning-best-practices> | undated page, checked 2026-11-03 |
-| Persistence and "bias towards action" guidance, `text.verbosity` as the per-request default level of detail | <https://developers.openai.com/api/docs/guides/latest-model> | undated page, checked 2026-11-04 |
-| Long documents first, query at the end, up to 30 percent improvement | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | undated page, checked 2026-11-03 |
-| Context first, instructions last, transition phrase | <https://aistudio.google.com/docs/prompting-strategies> | checked 2026-11-04 |
-| Shuffled haystacks beat coherent ones; selection before ordering | <https://www.trychroma.com/research/context-rot> | 2025-07-14 |
+| Avoid chain-of-thought prompts for reasoning models; "think step by step" can hinder | <https://developers.openai.com/api/docs/guides/reasoning-best-practices> | last modified 2026-12-09, checked 2026-12-10 |
+| GPT-6.2 persistence ("Bias towards action") and default conciseness migration guidance | <https://developers.openai.com/api/docs/guides/latest-model> | undated page, checked 2026-12-10 |
+| `text.verbosity` (`low`/`medium`/`high`) in OpenAI Responses API and `model_verbosity` in Codex | <https://developers.openai.com/api/docs/guides/prompt-caching>, <https://learn.chatgpt.com/docs/config-file/config-reference> | last modified 2026-12-09, checked 2026-12-10 |
+| Long documents first, query at the end, up to 30 percent improvement; Claude Opus 5 explicit conciseness guidance | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | undated page, checked 2026-12-10 |
+| Bloated tool sets failure mode and human-engineer tool-selection test | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2025-09-29, revised 2026-10-18, checked 2026-12-10 |
+| Context first, instructions last, transition phrase, always include few-shot examples; Gemini 4 and 3.6+ ignore custom `top-k` | <https://aistudio.google.com/docs/prompting-strategies.md> | checked 2026-12-10 |
+| Shuffled haystacks beat coherent ones; selection before ordering | <https://www.trychroma.com/research/context-rot> | 2025-07-14, checked 2026-12-10 |

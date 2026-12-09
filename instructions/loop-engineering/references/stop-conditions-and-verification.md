@@ -12,7 +12,7 @@ A loop is only as good as the check that ends it. This file covers how to write 
 | Goal | "improve the checkout flow" | States a direction, not an end state |
 | Condition | "all tests in `test/checkout` pass, `npm test` exits 0, and no other test file is modified; stop after 20 turns" | Testable, bounded, and falsifiable |
 
-The vendor docs make the same distinction operationally: a condition that works across many turns has "one measurable end state", "a stated check" for how the agent proves it, and "constraints that matter" — anything that must not change on the way there — plus an optional turn or time clause (checked 2026-11-03). Conditions are also capped: 4,000 characters in the runtime that documents the limit.
+The vendor docs make the same distinction operationally: a condition that works across many turns has "one measurable end state", "a stated check" for how the agent proves it, and "constraints that matter" — anything that must not change on the way there — plus an optional turn or time clause (checked 2026-12-10). Conditions are also capped: 4,000 characters in the runtime that documents the limit.
 
 ## Anatomy
 
@@ -33,7 +33,7 @@ The vendor docs make the same distinction operationally: a condition that works 
 | "Get Lighthouse above 90" | Underspecified: which run, which URL | "Lighthouse performance on `/` is 90 or above on three consecutive runs, no new console errors, stop after 5 tries" |
 | "Address the review comments" | The queue is not a condition | "The PR has zero unresolved review threads and CI is green; the loop re-checks after each push" |
 
-The third row is the vendor's own example shape, chosen because the agent can run the audit and print the score, which is what makes it checkable by a model that cannot run tools (checked 2026-11-03).
+The third row is the vendor's own example shape, chosen because the agent can run the audit and print the score, which is what makes it checkable by a model that cannot run tools (checked 2026-12-10).
 
 ## Where the check runs
 
@@ -45,7 +45,7 @@ The third row is the vendor's own example shape, chosen because the agent can ru
 | Deterministic oracle | Whatever the oracle measures | Cheapest | A test, schema, exit code, or count can express the end state |
 | Human | Everything, with judgment | Most expensive | The condition is product-level, or the cost of a wrong verdict is high |
 
-The no-tools checker is the most underrated placement. Its blindness cuts both ways. Repository state cannot talk it into a verdict, because it never reads the repository, but a plausible-looking summary can, because the summary is all it has. That second half is the plausible-pass failure mode in the table below, and it is why the condition has to make the agent's own output prove success rather than assert it. The limitation is symmetric — anything the agent does not print does not exist for the checker. That constraint is stated outright in the runtime docs: the evaluator "doesn't run commands or read files independently" (checked 2026-11-03).
+The no-tools checker is the most underrated placement. Its blindness cuts both ways. Repository state cannot talk it into a verdict, because it never reads the repository, but a plausible-looking summary can, because the summary is all it has. That second half is the plausible-pass failure mode in the table below, and it is why the condition has to make the agent's own output prove success rather than assert it. The limitation is symmetric — anything the agent does not print does not exist for the checker. That constraint is stated outright in the runtime docs: the evaluator "doesn't run commands or read files independently" (checked 2026-12-10).
 
 ## The verdict machine
 
@@ -69,20 +69,20 @@ A failed turn is not one thing. Sort it before deciding what the loop does.
 
 | Failure class | Examples | Loop behavior |
 |---|---|---|
-| Unrecoverable, operator must fix | Authentication failure, exhausted credit balance, context overflow that compaction could not clear, model unavailable | Clear the loop, name the cause, and tell the operator to set it again |
+| Unrecoverable, operator must fix | Authentication failure (self-managed credentials), disk too full to renew login, exhausted credit balance, context overflow that auto-compaction could not clear, model unavailable | Clear the loop, name the cause, and tell the operator to set it again |
 | Retryable | Overloaded server, dropped connection | Retry automatically; after three retries, pause |
 | Repeatable, waiting helps | Rate limit, subscription usage limit, a hook that ended the turn | Pause, name the cause, resume when the limit resets |
 
-The four unrecoverable classes are documented for `/goal` (checked 2026-11-03). Copy the taxonomy rather than the specific errors: the point is that a loop must distinguish "fix the world and re-arm me" from "wait" from "try again", because collapsing them either hides a real incident or burns attempts on something a retry cannot change.
+The five unrecoverable classes are documented for `/goal` (updated 2026-12-03, checked 2026-12-10); when a host manages credentials (desktop app or cloud session), authentication failures leave the goal active. Copy the taxonomy rather than the specific errors: the point is that a loop must distinguish "fix the world and re-arm me" from "wait" from "try again", because collapsing them either hides a real incident or burns attempts on something a retry cannot change.
 
 ## Implementing the checker
 
-A stop check is a hook that runs when a turn ends. The reference implementation is a prompt-based stop hook: the runtime sends the condition and the conversation so far to a small fast model, and the model replies with a verdict and a short reason (checked 2026-11-03). The general hook contract in the same runtime supports a model-evaluated `prompt` type that receives the hook's JSON input through `$ARGUMENTS`, defaults to the background model, and returns `{"ok": …}` plus a reason (checked 2026-11-03). Build the loop's check on that contract when the runtime has one; when it does not, run the checker as an explicit step inside the iteration.
+A stop check is a hook that runs when a turn ends. The reference implementation is a prompt-based stop hook: the runtime sends the condition and the conversation so far to a small fast model, and the model replies with a verdict and a short reason (updated 2026-12-03, checked 2026-12-10). The general hook contract in the same runtime supports a model-evaluated `prompt` type that receives the hook's JSON input through `$ARGUMENTS`, defaults to the background model, and returns `{"ok": …}` plus a reason, with `"impossible": true` on `Stop`/`SubagentStop` prompt hooks to terminate unsatisfiable conditions and an 8-consecutive-block no-progress cap (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`) (updated 2026-12-09, checked 2026-12-10). Build the loop's check on that contract when the runtime has one; when it does not, run the checker as an explicit step inside the iteration.
 
 Three implementation rules survive the port:
 
 1. The checker is session-scoped or loop-scoped, and its lifetime is stated. A check that silently outlives its loop is a surprise, and a check that silently disappears mid-loop is worse.
-2. The checker's model is named and can be swapped. Evaluator tokens are billed separately, and the docs note they are "typically negligible compared to main-turn spend" — a claim that holds only when the checker is actually small (checked 2026-11-03).
+2. The checker's model is named and can be swapped. The docs state that "Evaluation tokens are billed in addition to main-turn spend." (updated 2026-12-03, checked 2026-12-10), so keep the checker model small and track evaluator spend explicitly.
 3. The checker's verdict is written to the transcript, not just to memory. The transcript is the only evidence that the loop was judged at all.
 
 ## Keeping a checker honest
@@ -110,7 +110,7 @@ The last row is where loop design meets evaluation design: a single observation 
 
 Exhaustion is a reportable outcome with four fields: which cap was hit, how far the condition was from holding, what the last verdict's reason said, and what state is persisted for a resume. Escalate on any of: the condition cannot be checked in this environment, the requirement is ambiguous and product-level, the loop cannot change what blocks it, or the loop would have to exceed its declared blast radius.
 
-A worked escalation policy has three tiers: continue silently (normal), pause and notify (retryable or waiting), stop and require a human (unverifiable, ambiguous, or destructive). The runtime's own state labels — active, paused, cleared, achieved, failed — are a usable vocabulary for the first two (checked 2026-11-03).
+A worked escalation policy has three tiers: continue silently (normal), pause and notify (retryable or waiting), stop and require a human (unverifiable, ambiguous, or destructive). The runtime's own state labels — active, paused, cleared, achieved, failed — are a usable vocabulary for the first two (checked 2026-12-10).
 
 ## The iteration record
 
@@ -140,11 +140,12 @@ stop_cause: condition_met | budget | no_progress | error | human
 
 | Claim | Source | Date |
 |---|---|---|
-| Condition anatomy (measurable end state, stated check, constraints), 4,000-character cap, turn clause | <https://code.claude.com/docs/en/goal> | updated 2026-10-29, checked 2026-11-03 |
-| Three verdicts with reasons, no-tool evaluator, no-progress stop, unrecoverable vs retryable vs paused failures, background deferral, check-in backoff | <https://code.claude.com/docs/en/goal> | updated 2026-10-29, checked 2026-11-03 |
-| Stop hook fires when the main agent finishes; prompt-type hooks with `$ARGUMENTS`, background model default, `ok`/reason response | <https://code.claude.com/docs/en/hooks> | checked 2026-11-03 |
-| Deterministic criteria are effective because the agent stops deciding "good enough"; evaluator model checks the condition each time the agent tries to stop | <https://claude.com/resources/articles/getting-started-with-loops> | 2026-06-30, checked 2026-11-03 |
-| Graders may be deterministic or agentic; verification adds latency and cost per run | <https://www.langchain.com/blog/the-art-of-loop-engineering> | 2026-06-16, checked 2026-11-03 |
-| "Verifier theater" and other observed failure modes; maker/checker separation as the most emphasized block | <https://arxiv.org/abs/2608.21884> | 2026-08-22, rev. 2026-10-22, checked 2026-11-03 |
-| Stopping conditions such as a maximum number of iterations; ground truth from the environment at each step | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, rev. 2026-10-09, checked 2026-11-03 |
-| A loop without feedback is just a `for` statement | <https://www.oreilly.com/radar/what-the-hell-is-a-loop-anyway/> | 2026-07-29, checked 2026-11-03 |
+| Condition anatomy (measurable end state, stated check, constraints), 4,000-character cap, turn clause | <https://code.claude.com/docs/en/goal> | updated 2026-12-03, checked 2026-12-10 |
+| Three verdicts with reasons, no-tool evaluator, "Evaluation tokens are billed in addition to main-turn spend.", no-progress stop, five unrecoverable vs retryable vs paused failures, background deferral, check-in backoff | <https://code.claude.com/docs/en/goal> | updated 2026-12-03, checked 2026-12-10 |
+| Stop hook fires when the main agent finishes; prompt-type hooks with `$ARGUMENTS`, background model default, `ok`/reason response | <https://code.claude.com/docs/en/hooks> | updated 2026-12-09, checked 2026-12-10 |
+| `Stop`/`SubagentStop` prompt hooks support `"impossible": true` and an 8-consecutive-block no-progress cap (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`) | <https://code.claude.com/docs/en/hooks-guide> | updated 2026-12-09, checked 2026-12-10 |
+| Deterministic criteria are effective because the agent stops deciding "good enough"; evaluator model checks the condition each time the agent tries to stop | <https://claude.com/resources/articles/getting-started-with-loops> | 2026-06-30, checked 2026-12-10 |
+| Graders may be deterministic or agentic; verification adds latency and cost per run | <https://www.langchain.com/blog/the-art-of-loop-engineering> | 2026-06-16, rev. 2026-10-28, checked 2026-12-10 |
+| "Verifier theater" and other observed failure modes; maker/checker separation as the most emphasized block | <https://arxiv.org/abs/2608.21884> | 2026-08-22, rev. 2026-10-22, checked 2026-12-10 |
+| Stopping conditions such as a maximum number of iterations; ground truth from the environment at each step | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, rev. 2026-10-09, checked 2026-12-10 |
+| A loop without feedback is just a `for` statement | <https://www.oreilly.com/radar/what-the-hell-is-a-loop-anyway/> | 2026-07-29, checked 2026-12-10 |

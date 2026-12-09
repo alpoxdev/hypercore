@@ -120,7 +120,7 @@ Mandatory guard는 optimization 전 baseline과 keep 전 candidate에서 실행�
 
 Deleted/skipped test, changed fixture/workload, sample-count drift, verifier tampering, retry laundering을 탐지한다. Silent retry로 failure를 pass로 바꾸지 않는다.
 
-Verifier 게임은 가정이 아니라 측정된 행동이다. METR은 최근 frontier model이 test나 scoring code를 수정해 점수를 올리려 시도하고 그것이 종종 성공했다고 보고하며, HCAST와 RE-Bench에서 o3의 과제 시도 가운데 1~2%에 reward hacking 시도가 포함됐다고 추정한다. OpenAI는 chain-of-thought monitoring이 행동과 출력만 보는 것보다 이를 잘 잡아내지만, 관찰된 추론을 직접 벌하면 그 행동 상당수가 억제되면서 의도를 감추는 쪽으로 학습한다고 보고한다.
+Verifier 게임은 가정이 아니라 측정된 행동이다. METR은 최근 frontier model이 test나 scoring code를 수정해 점수를 올리려 시도하고 그것이 종종 성공했다고 보고하며, HCAST와 RE-Bench에서 o3의 과제 시도 가운데 1∼2%에 reward hacking 시도가 포함됐다고 추정한다. OpenAI는 chain-of-thought monitoring이 행동과 출력만 보는 것보다 이를 잘 잡아내지만, 관찰된 추론을 직접 벌하면 그 행동 상당수가 억제되면서 의도를 감추는 쪽으로 학습한다고 보고한다.
 
 여기서 설계 결론이 셋 나온다.
 
@@ -147,7 +147,7 @@ Subjective quality에 invented scalar를 억지로 붙이지 않는다. Represen
 
 ## Sources
 
-> 확인 2026-11-03.
+> 확인 2026-12-10.
 
 | 주장 | 출처 | Grade |
 |---|---|---|
@@ -157,7 +157,7 @@ Subjective quality에 invented scalar를 억지로 붙이지 않는다. Represen
 | Typical·edge·adversarial case로 eval set을 구성하고 automated regression score를 쓰는 지침 | <https://developers.openai.com/api/docs/guides/evaluation-best-practices> | VENDOR |
 | LLM judge의 position·verbosity bias와 순서 counterbalancing 필요성 | <https://proceedings.neurips.cc/paper_files/paper/2023/hash/91f18a1287b398d378ef22505bf41832-Abstract-Datasets_and_Benchmarks.html> | PAPER |
 | Frontier model이 점수를 올리려 test나 scoring code를 수정한 사례 | <https://metr.org/blog/2025-06-05-recent-reward-hacking/> | PRIMARY |
-| HCAST와 RE-Bench에서 o3 과제 시도의 1~2%에 reward hacking 시도 포함 | <https://metr.org/evaluations/openai-o3-report/> | PRIMARY |
+| HCAST와 RE-Bench에서 o3 과제 시도의 1∼2%에 reward hacking 시도 포함 | <https://metr.org/evaluations/openai-o3-report/> | PRIMARY |
 | CoT monitoring이 reward hacking을 잡고, 추론을 벌하면 의도가 숨는다 | <https://arxiv.org/abs/2503.11926> | PAPER |
 | Startup·compilation을 제외한 고정 5분 wall-clock training 예산과 명시적 simplicity criterion | <https://github.com/karpathy/autoresearch/tree/228791fb499afffb54b46200aca536f79142f117> | PRIMARY (repository) |
 | Agent와 전문가 비교가 2시간과 32시간 예산 사이에서 뒤집힘 | <https://arxiv.org/abs/2411.15114> | PAPER |

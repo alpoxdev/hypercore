@@ -36,7 +36,9 @@ MLE-bench also shows the ceiling of external calibration. The benchmark itself i
 
 - **AI Scientist-v2** (2025-04) runs hypotheses, experiments, analysis, and manuscript writing end to end, and reports the first entirely AI-generated paper to clear a workshop peer-review threshold. That is a workshop-level acceptance, not validation of the system's scientific claims.
 - **Kosmos** (2025-11) reports runs of up to about 12 hours and roughly 200 agent rollouts per objective, with a structured world model to carry information between steps. Its stated constraint is the number of actions an agent can take before losing coherence.
-- **Co-Scientist** (2025-02) generates and ranks hypotheses through a multi-agent tournament, with in-vitro validation of selected hypotheses reported by the authors.
+- **Co-Scientist** (2025-02, *Nature* 2026, rev. 2026-06) generates and ranks hypotheses through a multi-agent tournament; selected hypotheses were validated in vitro by human experimentalists in a peer-reviewed *Nature* publication (scientist-in-the-loop rather than unattended execution).
+- **Fork-and-Flush** (2026-10) addresses idea-basin plateaus in autoresearch agents by branching fresh hypotheses and flushing stale context, reporting +66.0% over single-run and +44.4% over best-of-N across 13 long-horizon tasks; it directly motivates the fork-and-flush plateau recovery in `uditgoenka/autoresearch`.
+- **Stateless Language Agents** (2026-10) externalizes research state into the harness with a stateless Advisor (<0.6% of tokens) and parallel Workers scaling up to 1B tokens (>84% fewer tokens on a kernel baseline), reinforcing harness-owned frontier state over in-context memory.
 
 The design lesson is not "run longer." It is that long autonomous runs are bounded by coherence and by human validation of the output, so the run must checkpoint: an uninterrupted multi-hour loop with no persisted frontier and no resumable state is unrecoverable on failure, and its findings cannot be separated from its own drift.
 
@@ -46,7 +48,7 @@ The design lesson is not "run longer." It is that long autonomous runs are bound
 
 ## 5. What this evidence does not support
 
-- No peer-reviewed result shows an unattended loop producing validated scientific discovery at production scale. The strongest public claim is a workshop-level acceptance.
+- No peer-reviewed result shows an unattended loop producing validated scientific discovery at production scale. For fully autonomous end-to-end research and manuscript generation, the strongest public claim remains a workshop-level acceptance (AI Scientist-v2); Co-Scientist's *Nature* (2026) publication relies on human-executed laboratory validation.
 - Benchmark scores do not transfer to a project metric. MLE-bench medals and RE-Bench normalized scores are calibrations against human baselines on public tasks, not predictions for your workload.
 - The `karpathy/autoresearch` experiment is single-GPU and platform-specific by its own statement; its 12-experiments-per-hour and 100-per-overnight figures are estimates, and its results are explicitly not comparable across compute platforms. Its README frames the training setup as a simplified single-GPU implementation of the author's `nanochat`, and no successor repository replaces it: the pinned commit is still the repository head.
 - ShinkaEvolve's sample-efficiency result is per problem family; it is not a universal evaluation budget.
@@ -64,7 +66,7 @@ The design lesson is not "run longer." It is that long autonomous runs are bound
 
 ## Sources
 
-> Checked 2026-11-03.
+> Checked 2026-12-10.
 
 | Claim | Source | Grade |
 |---|---|---|
@@ -76,9 +78,11 @@ The design lesson is not "run longer." It is that long autonomous runs are bound
 | 7 environments, 71 eight-hour expert attempts, 4× at two hours, humans narrowly ahead at eight hours and about 2× at 32 hours | <https://arxiv.org/abs/2411.15114> | PAPER |
 | End-to-end agentic research system, workshop-level acceptance | <https://arxiv.org/abs/2504.08066> | PAPER |
 | Up to 12-hour runs, ~200 rollouts, coherence limit | <https://arxiv.org/abs/2511.02824> | PAPER |
-| Multi-agent hypothesis tournament with in-vitro validation | <https://arxiv.org/abs/2502.18864> | PAPER |
-| Reflective prompt evolution, 6% average / up to 20% over GRPO across six tasks with up to 35× fewer rollouts (current abstract, checked 2026-11-04; v1 reported 10% across four tasks) | <https://arxiv.org/abs/2507.19457> | PAPER (ICLR 2026 oral) |
+| Multi-agent hypothesis tournament with peer-reviewed *Nature* (2026) human-executed in-vitro validation | <https://arxiv.org/abs/2502.18864> | PAPER (*Nature* 2026; arXiv v2 2026-06-29) |
+| Fork-and-flush plateau recovery across 13 long-horizon tasks (+66.0% vs single-run, +44.4% vs best-of-N) | <https://arxiv.org/abs/2610.07447> | PAPER |
+| Harness-owned research state with stateless Advisor (<0.6% tokens) and parallel Workers up to 1B tokens (>84% fewer tokens on kernel baseline) | <https://arxiv.org/abs/2610.07625> | PAPER |
+| Reflective prompt evolution, 6% average / up to 20% over GRPO across six tasks with up to 35× fewer rollouts (current abstract, checked 2026-12-10; v1 reported 10% across four tasks) | <https://arxiv.org/abs/2507.19457> | PAPER (ICLR 2026 oral) |
 | Single-GPU loop, fixed 5-minute budget, `val_bpb`, `results.tsv`, platform dependence, read-only `prepare.py` | <https://github.com/karpathy/autoresearch/tree/228791fb499afffb54b46200aca536f79142f117> | PRIMARY (repository) |
-| Fourteen-command harness, hook coverage per runtime, bounded-by-default iterations | <https://github.com/uditgoenka/autoresearch/tree/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa> | PRIMARY (repository) |
+| Fourteen-command harness (v2.3.01), hook coverage per runtime, bounded-by-default iterations, `pending_verify` gate, fork-and-flush | <https://github.com/uditgoenka/autoresearch/tree/e3504cd43ba326393b8f273adad8093e0d53d234> | PRIMARY (repository) |
 
 Every system above is third-party evidence about its own harness. Repository authority, this project's safety rules, and explicit user instructions remain controlling.

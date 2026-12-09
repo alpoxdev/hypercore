@@ -30,18 +30,18 @@ compatibility: Optional runtime/dependency requirements.
 
 ### Spec 필드와 제약
 
-Agent Skills specification 기준입니다(<https://agentskills.io/specification>, 확인 2026-11-03).
+Agent Skills specification 기준입니다(<https://agentskills.io/specification>, 확인 2026-12-10).
 
 | 필드 | 필수 | 제약 |
 |---|---|---|
-| `name` | 필수 | 1~64자. 소문자 `a-z`, 숫자, 하이픈만. 앞뒤에 하이픈을 둘 수 없고 연속 하이픈(`--`)도 안 됩니다. **상위 디렉터리 이름과 일치해야 합니다** |
-| `description` | 필수 | 1~1024자. 무엇을 하는지와 언제 쓰는지를 함께 담습니다 |
+| `name` | 필수 | 1∼64자. 소문자 `a-z`, 숫자, 하이픈만. 앞뒤에 하이픈을 둘 수 없고 연속 하이픈(`--`)도 안 됩니다. **상위 디렉터리 이름과 일치해야 합니다** |
+| `description` | 필수 | 1∼1024자. 무엇을 하는지와 언제 쓰는지를 함께 담습니다 |
 | `license` | 선택 | 라이선스 이름 또는 번들 라이선스 파일 참조. 짧게 유지합니다 |
-| `compatibility` | 선택 | 값이 있을 때 1~500자. 대상 제품, 시스템 패키지, network 접근 같은 환경 요구가 있을 때만 씁니다 |
+| `compatibility` | 선택 | 값이 있을 때 1∼500자. 대상 제품, 시스템 패키지, network 접근 같은 환경 요구가 있을 때만 씁니다 |
 | `metadata` | 선택 | spec이 정의하지 않은 속성을 담는 문자열 key-value map. 충돌을 피하려면 key를 고유하게 유지합니다 |
 | `allowed-tools` | 선택 | 미리 승인된 도구를 공백으로 이은 문자열. **Experimental이라 구현마다 지원이 다릅니다** |
 
-목록은 이게 전부입니다. 필드 여섯 개 중 필수는 두 개입니다. Anthropic 플랫폼 문서는 spec 표에 명시되지 않은 제약을 두 가지 더 둡니다. `name`에는 XML 태그와 예약어 `anthropic`, `claude`를 쓸 수 없고, `description`에는 XML 태그를 쓸 수 없습니다(<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>, 확인 2026-11-03).
+목록은 이게 전부입니다. 필드 여섯 개 중 필수는 두 개입니다. Anthropic 플랫폼 문서는 spec 표에 명시되지 않은 제약을 두 가지 더 둡니다. `name`에는 XML 태그와 예약어 `anthropic`, `claude`를 쓸 수 없고, `description`에는 XML 태그를 쓸 수 없습니다(<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>, 확인 2026-12-10).
 
 ### 런타임 확장 필드
 
@@ -58,18 +58,20 @@ Agent Skills specification 기준입니다(<https://agentskills.io/specification
 | Claude Code | `paths`, `shell`, `metadata`, `license`, `compatibility` | 경로 glob 활성화 제한, inline shell 선택, 그리고 spec이 이미 정의한 필드 |
 | Codex | `agents/openai.yaml`(frontmatter가 아닌 파일) | `interface` 문구와 아이콘, `policy.allow_implicit_invocation`, `dependencies.tools` |
 
-이식 비용은 실제입니다. claude.ai 업로드와 Skills API는 spec의 여섯 필드 밖 필드를 **hard error로 거부**하므로, 런타임 확장을 담은 skill은 그대로 올릴 수 없습니다(<https://code.claude.com/docs/en/skills>, 확인 2026-11-03).
+이식 비용은 실제입니다. claude.ai 업로드와 Skills API는 spec의 여섯 필드 밖 필드를 **hard error로 거부**하므로, 런타임 확장을 담은 skill은 그대로 올릴 수 없습니다(<https://code.claude.com/docs/en/skills>, 확인 2026-12-10).
 
 ### Progressive disclosure 예산
 
 단계별 예산은 [`progressive-disclosure.ko.md`](progressive-disclosure.ko.md) §1, `SKILL.md` 줄 수 한도와 저장소 gate는 §5, 런타임별 목록 예산은 §7에 있습니다. 이 절은 frontmatter와 파일 배치에 필요한 부분만 다시 적습니다.
 
-- **Codex**는 초기 목록을 모델 컨텍스트의 2%, 컨텍스트 크기를 모를 때는 8,000자로 제한하고, `skills.max_context_tokens`로 최대 10,000토큰까지 올릴 수 있습니다. skill이 많으면 설명을 먼저 줄이고, **일부 skill을 초기 목록에서 통째로 생략하며 경고를 띄울 수 있습니다**(<https://learn.chatgpt.com/docs/build-skills>, 확인 2026-11-03). 핵심 트리거를 앞에 둡니다.
-- **Claude Code**는 목록을 모델 컨텍스트의 1%로 잡고, 항목마다 `description`과 `when_to_use`를 합친 길이를 1,536자로 제한하며, 목록이 넘치면 호출 빈도가 낮은 skill부터 설명을 버립니다. `skillListingBudgetFraction`, `SLASH_COMMAND_TOOL_CHAR_BUDGET`, `skillListingMaxDescChars`가 이 예산을 바꿉니다(<https://code.claude.com/docs/en/skills>, 확인 2026-11-03).
+- **Codex**는 초기 목록을 모델 컨텍스트의 2%, 컨텍스트 크기를 모를 때는 8,000자로 제한하고, `skills.max_context_tokens`로 최대 10,000토큰까지 올릴 수 있습니다. skill이 많으면 설명을 먼저 줄이고, **일부 skill을 초기 목록에서 통째로 생략하며 경고를 띄울 수 있습니다**(<https://learn.chatgpt.com/docs/build-skills>, 확인 2026-12-10). 핵심 트리거를 앞에 둡니다.
+- **Claude Code**는 목록을 모델 컨텍스트의 1%로 잡고, 항목마다 `description`과 `when_to_use`를 합친 길이를 1,536자로 제한하며, 목록이 넘치면 호출 빈도가 낮은 skill부터 설명을 버립니다. `skillListingBudgetFraction`, `SLASH_COMMAND_TOOL_CHAR_BUDGET`, `skillListingMaxDescChars`가 이 예산을 바꿉니다(<https://code.claude.com/docs/en/skills>, 확인 2026-12-10).
 
 두 런타임 모두 설명이 잘린 사실을 오류로 알리지 않습니다. 그래서 목록에는 있지만 키워드를 잃은 skill은 아예 매칭되지 않은 skill과 구별되지 않습니다.
 
-**Codex 런타임 탐색 (2026-11-03 보고, `VENDOR`).** Codex는 현재 작업 디렉터리에서 저장소 루트까지의 모든 디렉터리에 있는 `.agents/skills`와 `$HOME/.agents/skills`(user), `/etc/codex/skills`(admin), 번들 system skill을 읽습니다. 같은 `name`의 skill 두 개는 **병합하지 않고** 둘 다 선택기에 나타날 수 있습니다. symlink skill 폴더는 대상까지 따라갑니다. `agents/openai.yaml`의 `policy.allow_implicit_invocation`을 `false`로 두면 암시 호출이 꺼져 `$skill` 명시 호출만 동작하고, `~/.codex/config.toml`의 `[[skills.config]]`는 절대 `path` 또는 `name`으로 skill을 끕니다. 이것들은 Codex의 동작이지 보편 규칙이 아닙니다.
+**Codex 런타임 탐색 (확인 2026-12-10, `VENDOR`).** Codex는 현재 작업 디렉터리에서 저장소 루트까지의 모든 디렉터리에 있는 `.agents/skills`와 `$HOME/.agents/skills`(user), `/etc/codex/skills`(admin), 번들 system skill을 읽습니다. 같은 `name`의 skill 두 개는 **병합하지 않고** 둘 다 선택기에 나타날 수 있습니다. symlink skill 폴더는 대상까지 따라갑니다. `agents/openai.yaml`의 `policy.allow_implicit_invocation`을 `false`로 두면 암시 호출이 꺼져 `$skill` 명시 호출만 동작하고, `~/.codex/config.toml`의 `[[skills.config]]`는 절대 `path` 또는 `name`으로 skill을 끕니다. 이것들은 Codex의 동작이지 보편 규칙이 아닙니다.
+
+**Claude Code 런타임 탐색 (확인 2026-12-10, `VENDOR`).** Claude Code는 enterprise, 개인(`~/.claude/skills/`), 프로젝트, 중첩, `--add-dir`, plugin, claude.ai 계정 위치에서 skill을 로드합니다. `v2.1.273+`부터는 claude.ai 계정 skill이 `~/.claude/skills/synced/`로 단방향 동기화됩니다(내려받기 전용이며 역업로드되지 않고, `synced`와 `anthropic-skills`는 예약어입니다). 문서 간 충돌에 유의합니다. `platform.claude.com/.../enterprise`는 여전히 표면 간 비동기화를 안내하며, API skill은 계속 동기화되지 않습니다.
 
 ### 규칙
 
@@ -105,7 +107,7 @@ skills-ref validate ./my-skill
 8. 검증 checklist
 9. 금지·필수 행동 요약
 
-긴 API 설명, 많은 예시, 공식 문서 요약, 환경별 선택지는 core body에서 빼야 합니다. 본문은 한 번 로드되면 공짜가 아닙니다. Claude Code는 호출된 skill의 내용을 이후 turn에도 컨텍스트에 유지하고 파일을 다시 읽지 않으므로, 모든 줄이 반복 비용이고 가장 중요한 지시는 앞부분에 두어야 합니다(<https://code.claude.com/docs/en/skills>, 확인 2026-11-03).
+긴 API 설명, 많은 예시, 공식 문서 요약, 환경별 선택지는 core body에서 빼야 합니다. 본문은 한 번 로드되면 공짜가 아닙니다. Claude Code는 호출된 skill의 내용을 이후 turn에도 파일을 다시 읽지 않고 컨텍스트에 유지하며, 자동 압축 뒤에도 **재부착된 skill당 첫 5,000토큰, 합계 25,000토큰**까지만 남기므로, 모든 줄이 반복 비용이고 가장 중요한 지시는 앞부분에 두어야 합니다(<https://code.claude.com/docs/en/skills>, 확인 2026-12-10).
 
 ## 4. Rule 파일의 책임
 
@@ -187,16 +189,16 @@ Asset은 추론을 대신하지 않습니다. 사용 조건과 채우는 규칙�
 
 ## Sources
 
-> 링크는 다시 읽고 확인 2026-11-03.
+> 링크는 다시 읽고 확인 2026-12-10.
 
 | 주장 | 출처 |
 |---|---|
-| Frontmatter 필드 표와 제약(`compatibility` 1~500자 범위 포함), 3단계 disclosure 모델 | <https://agentskills.io/specification> |
+| Frontmatter 필드 표와 제약(`compatibility` 1∼500자 범위 포함), 3단계 disclosure 모델 | <https://agentskills.io/specification> |
 | 5,000토큰·500줄 지시 예산 | <https://agentskills.io/skill-creation/best-practices> |
 | `name`·`description`의 예약어와 XML 태그 제한, metadata 약 100토큰, sandbox 제약 | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview> |
 | 컨텍스트 2%/8,000자 목록 예산, `skills.max_context_tokens`, `.agents/skills` 탐색, user/admin/system 범위, 같은 `name` 비병합, symlink 추적, `[[skills.config]]`, `agents/openai.yaml` | <https://learn.chatgpt.com/docs/build-skills> |
-| 컨텍스트 1% 목록 예산, 항목당 1,536자 제한, frontmatter 확장 전체 목록, 비-spec 필드의 hard error, 컨텍스트 내 lifecycle, `claude plugin validate` | <https://code.claude.com/docs/en/skills> |
+| 컨텍스트 1% 목록 예산, 항목당 1,536자 제한, claude.ai 단방향 동기화(`~/.claude/skills/synced/`, `v2.1.273+`), 자동 압축 뒤 재부착 상한(5,000/25,000토큰), frontmatter 확장 목록, 비-spec 필드의 hard error, 컨텍스트 내 lifecycle, `claude plugin validate` | <https://code.claude.com/docs/en/skills> |
 
 ### 근거 등급
 
-Frontmatter 제약은 specification이 직접 밝히므로 `PRIMARY`입니다. `compatibility`의 1~500자 범위는 이제 specification이 직접 밝히므로("Must be 1-500 characters if provided"), 하한이 출처에 없다는 이전 주석은 폐기했습니다. 런타임 확장 표와 탐색 동작은 제품별 `VENDOR` 주장이므로 그렇게 적었습니다.
+Frontmatter 제약은 specification이 직접 밝히므로 `PRIMARY`이며, `compatibility`의 1∼500자 범위("Must be 1-500 characters if provided")도 specification에 명시돼 있습니다. 런타임 확장 표와 탐색 동작은 제품별 `VENDOR` 주장이므로 그렇게 적었습니다.

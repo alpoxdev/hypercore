@@ -2,13 +2,13 @@
 
 > 영어판: [`CONTEXT_ENGINEERING.md`](CONTEXT_ENGINEERING.md)
 
-Codex, Claude Code, Cursor, GitHub Copilot 등 여러 에이전트 런타임이 같은 의도로 작업하도록 instruction, context, tools, memory, validation을 설계하는 기준이다.
+Codex, Claude Code, Grok Build(구 Cursor), GitHub Copilot 등 여러 에이전트 런타임이 같은 의도로 작업하도록 instruction, context, tools, memory, validation을 설계하는 기준이다.
 
 ## 핵심 정의
 
 Context engineering은 “좋은 문장으로 프롬프트를 꾸미는 일”이 아니라, 모델이 작업을 수행할 때 받는 **목표, 범위, 근거, 도구, 제약, 검증 기준**을 실행 가능한 시스템으로 설계하는 일이다. 역할 프롬프트도 마찬가지로 페르소나 선언이 아니라, 역할이 책임져야 할 성공 기준과 검증 가능한 행동 계약이어야 한다.
 
-Anthropic은 이를 “추론 중에 최적의 토큰 집합을 선별하고 유지하는 전략의 모음”이라고 정의하고, “프롬프트 엔지니어링의 자연스러운 다음 단계”라고 부른다(2025-09-29 발행, 2026-10-18 갱신, 확인 2026-11-03). 분량 기준은 “기대하는 동작을 온전히 규정하는 최소한의 정보”이며, “최소가 반드시 짧다는 뜻은 아니다”라는 단서가 붙는다. Chroma는 그 경험적 근거를 제공한다. 네 계열 모델 18종에서 작업 난이도를 고정해도 입력 길이가 늘면 성능이 떨어졌다. 컨텍스트 크기는 비용 변수이면서 품질 변수다([`references/core-principles.ko.md`](references/core-principles.ko.md) 2절).
+Anthropic은 이를 “추론 중에 최적의 토큰 집합을 선별하고 유지하는 전략의 모음”이라고 정의하고, “프롬프트 엔지니어링의 자연스러운 다음 단계”라고 부른다(2025-09-29 발행, 2026-10-18 갱신, 확인 2026-12-10). 분량 기준은 “기대하는 동작을 온전히 규정하는 최소한의 정보”이며, “최소가 반드시 짧다는 뜻은 아니다”라는 단서가 붙는다. Chroma는 그 경험적 근거를 제공한다. 네 계열 모델 18종에서 작업 난이도를 고정해도 입력 길이가 늘면 성능이 떨어졌다. 컨텍스트 크기는 비용 변수이면서 품질 변수다([`references/core-principles.ko.md`](references/core-principles.ko.md) 2절).
 
 ## Core Contract
 
@@ -25,7 +25,7 @@ Anthropic은 이를 “추론 중에 최적의 토큰 집합을 선별하고 유
 
 ## Context Lifecycle
 
-계약은 한 턴을 지배한다. 긴 작업에는 LangChain이 이름 붙인 네 가지 수단이 함께 필요하다. write, select, compress, isolate다(확인 2026-11-03). 실행이 나빠지는데 모델 탓이 아닐 때 이 목록으로 점검한다.
+계약은 한 턴을 지배한다. 긴 작업에는 LangChain이 이름 붙인 네 가지 수단이 함께 필요하다. write, select, compress, isolate다(확인 2026-12-10). 실행이 나빠지는데 모델 탓이 아닐 때 이 목록으로 점검한다.
 
 | 수단 | 하는 일 | 구체적 방법 | 빠뜨리면 |
 |---|---|---|---|
@@ -59,8 +59,7 @@ Anthropic은 이를 “추론 중에 최적의 토큰 집합을 선별하고 유
 </task_contract>
 ```
 
-XML 태그는 Claude 계열의 문서화된 기본값으로 남아 있다. 현행 지침은 XML 태그가 “복잡한 프롬프트를 모호함 없이 해석하도록” 돕는다고 적고(확인 2026-11-03), 에이전트 지침은 프롬프트를 XML 태그나 Markdown 헤더로 구획하도록 권하면서 다만 “모델이 더 유능해지면서 형식의 정확한 모양은 점점 덜 중요해질 것”이라고 덧붙인다. 핵심은 XML 자체가 아니라 **구획 분리**다. Codex/AGENTS.md, Cursor Rules, Copilot instructions에서는 Markdown heading과 표로 같은 구조를 표현해도 된다.
-
+XML 태그는 Claude 계열의 문서화된 기본값으로 남아 있다. 현행 지침은 XML 태그가 “복잡한 프롬프트를 모호함 없이 해석하도록” 돕는다고 적고(확인 2026-12-10), 에이전트 지침은 프롬프트를 XML 태그나 Markdown 헤더로 구획하도록 권하면서 다만 “모델이 더 유능해지면서 형식의 정확한 모양은 점점 덜 중요해질 것”이라고 덧붙인다. 핵심은 XML 자체가 아니라 **구획 분리**다. Codex/AGENTS.md, Grok Build(구 Cursor) Rules, Copilot instructions에서는 Markdown heading과 표로 같은 구조를 표현해도 된다.
 
 ## Prompt Authoring Contract
 
@@ -81,7 +80,7 @@ XML 태그는 Claude 계열의 문서화된 기본값으로 남아 있다. 현�
 |---|---|---|---|
 | Project root | `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` | 프로젝트 공통 규칙 | 짧고 강하게 |
 | Instructions base | `instructions/**` | 공통 방법론, 검증, 소싱 | reference로 JIT 로딩 |
-| Runtime rules | `.cursor/rules`, Codex config, Claude memory | 도구별 동작 차이 | 중복 최소화 |
+| Runtime rules | `.cursor/rules`, `.grok/rules`, Codex config, Claude memory | 도구별 동작 차이 | 중복 최소화 |
 | Skill/command | `skills/**/SKILL.md`, slash command | 특정 작업 워크플로 | 좁고 실행 가능하게 |
 | Task prompt | 현재 사용자 요청 | 최신 우선순위와 구체 요구 | 이전 규칙과 충돌하면 명시적으로 해소 |
 
@@ -121,33 +120,33 @@ XML 태그는 Claude 계열의 문서화된 기본값으로 남아 있다. 현�
 
 ## Sources
 
-> 2026-11-03 표기가 붙은 주장은 그날 다시 읽었다. 더 이른 확인 날짜가 남은 행은 이번 개정에서 다시 읽지 않았으므로, 새 날짜를 물려주지 않고 원래 날짜를 유지한다.
+> 아래 모든 출처는 2026-12-10에 다시 읽고 확인했다.
 
 | 주장 | 출처 | 확인 |
 |---|---|---|
-| “최적의 토큰 집합을 선별하고 유지하는” 컨텍스트 엔지니어링 정의, 최소 집합 기준, right altitude, 압축, 노트 필기, 서브에이전트 압축 | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2026-11-03(2025-09-29 발행, 2026-10-18 갱신) |
-| XML 태그, 긴 문서 먼저, 질의는 마지막, Claude 4.6 이후 프리필 미지원 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | 2026-11-03 |
-| 컨텍스트 편집과 도구 결과 비우기 파라미터 | <https://platform.claude.com/docs/en/build-with-claude/context-editing> | 2026-11-03 |
-| 압축 방식과 모델 제외 조건 | <https://platform.claude.com/docs/en/build-with-claude/compaction> | 2026-11-03 |
-| `context_management`·`compact_threshold` 기반 압축 | <https://developers.openai.com/api/docs/guides/compaction> | 2026-11-03 |
-| 6단계 지시 위계, 신뢰할 수 없는 데이터는 “기본 권한이 없다” | <https://model-spec.openai.com/2026-10-29.html> | 2026-11-03 |
-| 입력 길이가 늘면 모델 18종의 성능이 떨어지고, 방해 문서는 하락을 키운다 | <https://www.trychroma.com/research/context-rot> | 2026-11-03(2025-07-14 발행) |
-| 네 가지 수단: write, select, compress, isolate | <https://www.langchain.com/blog/context-engineering-for-agents> | 2026-11-03(2025-07-02 발행) |
-| 멀티 에이전트 토큰 배수와 공유 컨텍스트의 한계 | <https://www.anthropic.com/research/multi-agent-research-system> | 2026-11-03(2025-06-13 발행) |
-| Codex instruction 집계와 AGENTS.md 동작 | <https://learn.chatgpt.com/docs/agent-configuration/agents-md> | 2026-07-29 |
-| AGENTS.md 포맷과 중첩 우선순위(“가장 가까운 파일이 이김, 사용자 채팅 지시가 최상위”). Linux Foundation 산하 Agentic AI Foundation이 관리 | <https://agents.md/> | 2026-07-29 |
-| Claude Code subagents / agent teams | <https://code.claude.com/docs/en/sub-agents>, <https://code.claude.com/docs/en/agent-teams> | 2026-07-29 |
-| Google 프롬프트 설계 전략(맥락 먼저, 지시 마지막, few-shot) | <https://aistudio.google.com/docs/prompting-strategies> | 2026-11-04 |
-| Cursor Rules(Always Apply / Apply Intelligently / Apply to Specific Files / Apply Manually), 중첩 `AGENTS.md`, Memories 기능은 문서에 없음 | <https://cursor.com/docs/rules> | 2026-11-03 |
-| GitHub Copilot repository / path-specific(`applyTo`) / agent instructions와 우선순위(personal > repository > organization) | <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions> | 2026-07-29 |
-| MCP 보안 원칙과 prompt/tool 경계. tool annotation은 신뢰할 수 있는 서버가 아니면 untrusted로 간주해야 한다(MUST) | <https://modelcontextprotocol.io/specification/2026-07-28> | 2026-09-19 |
-| MCP `2026-07-28` breaking change(stateless 전환, `server/discover`, MRTR, Roots·Sampling·Logging deprecation) | <https://modelcontextprotocol.io/specification/2026-07-28/changelog> | 2026-09-19 |
-| OpenAI evaluation 지침. Evals 플랫폼은 **폐기 예정**(2026-10-31 read-only, 2026-11-30 종료, 후속은 Datasets)이고 agent-evals 지침은 현재 유효하다 | <https://developers.openai.com/api/docs/guides/evals>, <https://developers.openai.com/api/docs/guides/agent-evals> | 2026-07-29 |
-| Anthropic 성공 기준 정의와 eval 구축 | <https://platform.claude.com/docs/en/test-and-evaluate/develop-tests> | 2026-07-29 |
-| Google Vertex Gen AI evaluation adaptive rubrics | <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-overview?hl=en> | 2026-07-29 |
-| LangSmith evaluation datasets/evaluators | <https://docs.langchain.com/langsmith/evaluation> | 2026-07-29 |
-| Promptfoo LLM-as-a-judge / red teaming | <https://www.promptfoo.dev/docs/guides/llm-as-a-judge/>, <https://www.promptfoo.dev/docs/red-team/> | 2026-07-29 |
+| “최적의 토큰 집합을 선별하고 유지하는” 컨텍스트 엔지니어링 정의, 최소 집합 기준, right altitude, 압축, 노트 필기, 서브에이전트 압축 | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2026-12-10(2025-09-29 발행, 2026-10-18 갱신) |
+| XML 태그, 긴 문서 먼저, 질의는 마지막, Claude 4.6 이후 프리필 미지원 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | 2026-12-10 |
+| 컨텍스트 편집과 도구 결과 비우기 파라미터 | <https://platform.claude.com/docs/en/build-with-claude/context-editing> | 2026-12-10 |
+| 압축 방식과 모델 제외 조건 | <https://platform.claude.com/docs/en/build-with-claude/compaction> | 2026-12-10 |
+| `context_management`·`compact_threshold` 기반 압축, `/responses/compact`, 명시적 `{"type": "compaction_trigger"}` | <https://developers.openai.com/api/docs/guides/compaction> | 2026-12-10 |
+| 6단계 지시 위계, 신뢰할 수 없는 데이터는 “기본 권한이 없다” | <https://model-spec.openai.com/2026-10-29.html> | 2026-12-10 |
+| 입력 길이가 늘면 모델 18종의 성능이 떨어지고, 방해 문서는 하락을 키운다 | <https://www.trychroma.com/research/context-rot> | 2026-12-10(2025-07-14 발행) |
+| 네 가지 수단: write, select, compress, isolate | <https://www.langchain.com/blog/context-engineering-for-agents> | 2026-12-10(2025-07-02 발행, 2026-04-27 갱신) |
+| 멀티 에이전트 토큰 배수와 공유 컨텍스트의 한계 | <https://www.anthropic.com/research/multi-agent-research-system> | 2026-12-10(2025-06-13 발행, 2026-10-09 갱신) |
+| Codex instruction 집계와 AGENTS.md 동작 | <https://learn.chatgpt.com/docs/agent-configuration/agents-md> | 2026-12-10 |
+| AGENTS.md 포맷과 중첩 우선순위(“가장 가까운 파일이 이김, 사용자 채팅 지시가 최상위”). Linux Foundation 산하 Agentic AI Foundation이 관리 | <https://agents.md/> | 2026-12-10 |
+| Claude Code subagents / agent teams | <https://code.claude.com/docs/en/sub-agents>, <https://code.claude.com/docs/en/agent-teams> | 2026-12-10 |
+| Google 프롬프트 설계 전략(맥락 먼저, 지시 마지막, few-shot 예시 포함 권장, Gemini 4 및 3.6+는 사용자 지정 `top-k` 무시) | <https://aistudio.google.com/docs/prompting-strategies.md> | 2026-12-10 |
+| Grok Build(구 Cursor) Rules: Agents Window의 `.cursor/rules/*.mdc`(4가지 모드, Team > Project > User Rules, 중첩 `AGENTS.md`, Memories 기능 문서에 없음)와 Terminal UI의 `.grok/rules/*.md`(`.mdc` 무시) | <https://docs.grok.com/build/agents-window/rules>, <https://docs.grok.com/build/features/project-rules> | 2026-12-10 |
+| GitHub Copilot 저장소·경로별(`applyTo`)·에이전트 지시(Copilot cloud agent 포함)와 표면별 우선순위(GitHub.com Chat은 `personal > repository > organization`, CLI·VS Code·Visual Studio는 일반 우선순위 없이 해당 파일 결합) | <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions>, <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 2026-12-10 |
+| MCP 보안 원칙과 prompt/tool 경계. tool annotation은 신뢰할 수 있는 서버가 아니면 untrusted로 간주해야 한다(MUST) | <https://modelcontextprotocol.io/specification/2026-07-28>, <https://modelcontextprotocol.io/specification/2026-07-28/server/tools> | 2026-12-10 |
+| MCP `2026-07-28` breaking change(stateless 전환, `server/discover`, MRTR, Roots·Sampling·Logging deprecation) | <https://modelcontextprotocol.io/specification/2026-07-28/changelog> | 2026-12-10 |
+| OpenAI evaluation 지침. OpenAI Evals API·대시보드, Datasets, prompt optimizer, eval grader가 모두 2026-11-30에 종료됐고(공식 이전 대상은 Promptfoo), agent-evals 지침은 현재 유효하다 | <https://developers.openai.com/api/docs/guides/evals>, <https://developers.openai.com/api/docs/guides/agent-evals>, <https://developers.openai.com/api/docs/deprecations> | 2026-12-10 |
+| Anthropic 성공 기준 정의와 eval 구축 | <https://platform.claude.com/docs/en/test-and-evaluate/develop-tests> | 2026-12-10 |
+| Google Gemini platform(구 Vertex AI) Gen AI evaluation service adaptive rubrics | <https://docs.cloud.google.com/gemini/platform/models/evaluation> | 2026-12-10 |
+| LangSmith evaluation datasets/evaluators | <https://docs.langchain.com/langsmith/evaluation> | 2026-12-10 |
+| Promptfoo LLM-as-a-judge / red teaming | <https://www.promptfoo.dev/docs/guides/llm-as-a-judge/>, <https://www.promptfoo.dev/docs/red-team/> | 2026-12-10 |
 
-**정정**: 이전 판은 Cursor의 “Memories”를 instruction 표면으로 적었다. Cursor Rules 문서에는 그런 기능이 없으므로 런타임 프로필에서도 그 주장을 뺐다. Gemini API 프롬프트 안내는 이제 `aistudio.google.com/docs/prompting-strategies`에서 응답하며(`ai.google.dev` 경로가 그쪽으로 301 리다이렉트된다), 표에는 그 최종 URL을 적는다.
+**정정**: Cursor는 Grok Build로 리브랜딩됐고 규칙 문서가 `docs.grok.com/build/agents-window/rules`(Terminal UI 규칙은 `docs.grok.com/build/features/project-rules`)로 옮겨졌다. Rules 문서에는 여전히 Memories 기능이 없으므로 런타임 프로필에서도 이를 주장하지 않는다. 이전 판의 OpenAI Evals 행은 Datasets를 후속으로 잘못 적었으나, Datasets도 Evals와 함께 2026-11-30에 종료됐고 OpenAI의 공식 이전 대상은 Promptfoo다. Gemini API 프롬프트 안내는 정본 Markdown URL인 `aistudio.google.com/docs/prompting-strategies.md`로 인용한다.
 
 로컬 재검증 노트는 `.hyper/research/` 아래 미추적 파일로 둔다. `.gitignore`가 저장소에서 빼므로 다른 clone에는 없다. 반면 `.hyper/`에는 추적 중인 파일도 있어 디렉터리 자체는 clone에 존재한다. 위 URL이 근거이며 로컬 노트가 이를 대체하지 않는다.

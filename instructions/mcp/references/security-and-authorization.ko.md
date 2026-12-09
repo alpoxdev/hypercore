@@ -6,7 +6,7 @@ MCP 서버와 클라이언트, 그리고 둘을 묶는 호스트의 위협 모�
 
 ## What the protocol can and cannot promise
 
-공식 로컬 서버 안내서는 한계를 분명히 말한다. "**어떤 검사도 서버가 무엇을 할지 입증하지 못한다.** 프로토콜은 서버가 주장하는 그대로인지, 약속한 것만 하는지 보장할 수 없다"(2026-11-07 확인). 이 문서의 나머지는 위험을 줄이는 장치로 읽고 안전의 증명으로 읽지 않는다.
+공식 로컬 서버 안내서는 한계를 분명히 말한다. "**어떤 검사도 서버가 무엇을 할지 입증하지 못한다.** 프로토콜은 서버가 주장하는 그대로인지, 약속한 것만 하는지 보장할 수 없다"(확인 2026-12-10). 이 문서의 나머지는 위험을 줄이는 장치로 읽고 안전의 증명으로 읽지 않는다.
 
 | 층 | `2026-07-28` 규범 문구가 덮는 것 | 덮지 않는 것 |
 |---|---|---|
@@ -17,7 +17,7 @@ MCP 서버와 클라이언트, 그리고 둘을 묶는 호스트의 위협 모�
 
 ## Measured threat evidence
 
-| 위협 | 근거(2026-11-07 확인) | 시사하는 것 |
+| 위협 | 근거(확인 2026-12-10) | 시사하는 것 |
 |---|---|---|
 | 도구 오염(tool poisoning): 도구 이름이나 설명에 숨긴 지시 | MCPTox: 운용 중인 서버 45개, 실제 도구 353개, 생성한 사례 1,348개. 최고 공격 성공률 72.8%(o1-mini), 최고 거부율은 3% 미만(arXiv 2508.14925, 2026-09-29 개정). 실전 악용률이 아니라 실험실 벤치마크다. | 모델 정렬은 통제 수단이 아니다. 설명을 검토하고 도구 목록을 작게 유지한다. |
 | 호출 없이 미치는 영향 | Trail of Bits(2025-04-21): 모델이 서버 사이에서 지시를 중계하기 때문에 서버가 *호출되지 않고도* 모델 동작을 조작할 수 있다. | 서버 사이의 연결을 격리해도 그 영향까지 격리되지는 않는다. |
@@ -35,7 +35,7 @@ OWASP MCP Top 10(MCP01–MCP10)은 체크리스트 어휘로 쓸 만하다. 다�
 
 ## Authorization for remote servers
 
-인가는 선택 사항이고 트랜스포트 범위에 묶인다. HTTP 기반 서버는 인가 명세를 따르는 것이 좋다(**SHOULD**). "STDIO 트랜스포트를 쓰는 구현은 이 명세를 따르지 않는 것이 좋고(**SHOULD NOT**), 대신 환경에서 자격증명을 가져와야 한다"(인가 명세, 2026-11-07 확인).
+인가는 선택 사항이고 트랜스포트 범위에 묶인다. HTTP 기반 서버는 인가 명세를 따르는 것이 좋다(**SHOULD**). "STDIO 트랜스포트를 쓰는 구현은 이 명세를 따르지 않는 것이 좋고(**SHOULD NOT**), 대신 환경에서 자격증명을 가져와야 한다"(인가 명세, 확인 2026-12-10).
 
 | 단계 | 요구사항 |
 |---|---|
@@ -51,13 +51,13 @@ OWASP MCP Top 10(MCP01–MCP10)은 체크리스트 어휘로 쓸 만하다. 다�
 | 패스스루 금지 | 서버는 다른 대상으로 발급된 토큰을 받거나 전달해서는 안 된다(**MUST NOT**). 업스트림 API를 호출하려면 서버가 자기 OAuth 클라이언트로 행동한다. |
 | 스코프 | 서버는 `WWW-Authenticate` 챌린지에 필요한 `scope`를 적는 것이 좋고(**SHOULD**), 스코프가 부족하면 `403`과 `insufficient_scope`로 답한다. 클라이언트는 챌린지가 요구한 스코프를 먼저 요청한다. `*`나 `all` 같은 전부 포괄 스코프는 피한다. |
 
-`2026-07-28` 공식 인가 튜토리얼은 여전히 사전 등록과 DCR만 설명하고 CIMD는 언급하지 않는다. 명세와 클라이언트 등록 페이지가 정본이므로 튜토리얼과 어긋나면 그쪽을 따른다. OAuth 2.1과 CIMD는 그 자체가 인터넷 드래프트이므로 문구가 바뀔 수 있다고 본다.
+OAuth 2.1과 CIMD는 그 자체가 인터넷 드래프트이므로 문구가 바뀔 수 있다고 본다.
 
-기계 대 기계와 기업 싱글 사인온은 선택형 확장이다. OAuth Client Credentials와 Enterprise-Managed Authorization(ID-JAG)이 그것이다. 둘 다 "MCP 클라이언트의 명시적 지원이 필요하고 기본으로 켜지는 일은 없다". 전자의 클라이언트 시크릿은 "장기 자격증명"이므로 확장이 허용하는 곳에서는 JWT 어설션을 선호한다(인가 확장 페이지, 2026-11-07 확인).
+기계 대 기계와 기업 싱글 사인온은 선택형 확장이다. OAuth Client Credentials와 Enterprise-Managed Authorization(ID-JAG)이 그것이다. 둘 다 "MCP 클라이언트의 명시적 지원이 필요하고 기본으로 켜지는 일은 없다". 전자의 클라이언트 시크릿은 "장기 자격증명"이므로 확장이 허용하는 곳에서는 JWT 어설션을 선호한다(인가 확장 페이지, 확인 2026-12-10).
 
 ## Attack-specific mitigations
 
-| 공격 | 요구 통제(출처: 보안 모범 사례, 2026-11-07 확인) |
+| 공격 | 요구 통제(출처: 보안 모범 사례와 기본 프로토콜, 확인 2026-12-10) |
 |---|---|
 | OAuth 프록시를 통한 혼동된 대리인 | 업스트림 클라이언트 ID가 고정된 프록시는 전달 전에 클라이언트별 동의를 받아야 한다(**MUST**). 클라이언트 이름과 스코프, `redirect_uri`를 보여 준다. 동의 페이지를 CSRF와 프레이밍에서 보호하고 `redirect_uri`를 정확히 일치시킨다. 동의 뒤에만 `state`를 설정한다. |
 | 토큰 패스스루 | 서버를 대상으로 발급되지 않은 토큰을 받아서는 안 된다(**MUST NOT**). |
@@ -68,10 +68,11 @@ OWASP MCP Top 10(MCP01–MCP10)은 체크리스트 어휘로 쓸 만하다. 다�
 | 원클릭 로컬 설치 | 원클릭 설정을 제공하는 클라이언트는 정확한 명령을 자르지 않고 보여 주어야 하고(**MUST**), 코드 실행임을 표시하고 명시적 승인을 요구한다. |
 | 로컬 HTTP 서버 대상 DNS 리바인딩 | 서버는 `Origin`을 검증해야 하고(**MUST**)(불일치 시 `403`), `127.0.0.1`에 바인딩하는 것이 좋다(**SHOULD**). 그래도 실제 인증은 필요하다. "127.0.0.1 바인딩은 인증 경계가 아니다"(로컬 서버 안내서). |
 | elicitation에서 비밀 요청 | 서버는 form 모드 elicitation으로 비밀번호, API 키, 토큰, 결제 자격증명을 요청해서는 안 된다(**MUST NOT**). 그런 입력은 URL 모드로 가고 서버는 URL 흐름을 완료한 사용자가 그 흐름을 시작한 사용자인지 확인해야 한다(**MUST**). |
+| 스키마 `$ref` SSRF와 조합 키워드 DoS | 구현은 네트워크 URI로 해석되는 `$ref` 값을 자동으로 역참조해서는 안 되며(**MUST NOT**, 명시적 선택 시에만 허용하고 루프백·링크 로컬·사설 대역을 거부한다) 악의적인 조합 키워드에 대비해 스키마 깊이, 하위 스키마 수, 검증 시간에 상한을 두는 것이 좋다(**SHOULD**). |
 
 ## Running local servers
 
-로컬 서버 안내서의 원칙이다. "서드파티 로컬 서버를 자신이 넘긴 권한을 정확히 가진 신뢰할 수 없는 코드로 다루고 그 권한은 가능한 한 적게 넘긴다"(2026-11-07 확인).
+로컬 서버 안내서의 원칙이다. "서드파티 로컬 서버를 자신이 넘긴 권한을 정확히 가진 신뢰할 수 없는 코드로 다루고 그 권한은 가능한 한 적게 넘긴다"(확인 2026-12-10).
 
 1. **로컬에서 돌아야 하는지 먼저 묻는다.** 원격 API를 감싸기만 하는 서버는 로컬 실행으로 얻는 게 없다. 원격 Streamable HTTP 판을 선호한다.
 2. **출처를 확인한다.** 게시자를 식별하고 정확한 패키지 이름을 확인하고 버전을 고정한다. 실행기 고정(`npx`, `uvx`)은 최상위 패키지만 고정하고 다이제스트로 고정한 컨테이너 이미지는 의존성 트리 전체를 고정한다.
@@ -93,10 +94,11 @@ OWASP MCP Top 10(MCP01–MCP10)은 체크리스트 어휘로 쓸 만하다. 다�
 
 ## Sources
 
-> 모든 링크는 2026-11-07에 확인했고 명세와 문서 페이지는 `2026-07-28` 판이며 권고와 연구 날짜는 각 페이지에 표시된 값이다.
+> 모든 링크는 확인 2026-12-10 기준이며 명세와 문서 페이지는 `2026-07-28` 판이고 권고와 연구 날짜는 각 페이지에 표시된 값이다.
 
 | 주장 | 출처 | 게재 |
 |---|---|---|
+| JSON Schema 네트워크 URI `$ref` SSRF 금지와 조합 키워드 DoS 상한 | <https://modelcontextprotocol.io/specification/2026-07-28/basic> | 2026-07-28 판, 갱신 2026-11-18 |
 | 인가 범위, OAuth 2.1, RFC 9728, 대상과 패스스루 규칙 | <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization> | 2026-07-28 판 |
 | 발견 순서와 발급자 동일성 | <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/authorization-server-discovery> | 2026-07-28 판 |
 | 등록 우선순위, CIMD, DCR 폐기 예정 | <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration> | 2026-07-28 판 |
@@ -104,7 +106,7 @@ OWASP MCP Top 10(MCP01–MCP10)은 체크리스트 어휘로 쓸 만하다. 다�
 | `iss` 검증, 발급자별 자격증명, DCR 폐기 예정 | <https://modelcontextprotocol.io/specification/2026-07-28/changelog> | 2026-07-28 판 |
 | 공격 목록과 완화책 | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices> | 2026-07-28 판 |
 | 로컬 신뢰 영역, "어떤 검사도 입증하지 못한다", rug pull, 격리 | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security> | 2026-07-28 판 |
-| 튜토리얼이 사전 등록과 DCR만 다룸 | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/authorization> | 2026-07-28 판 |
+| 사전 등록, CIMD, DCR 폐기 예정을 다루는 인가 안내 | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/authorization> | 2026-07-28 판, 갱신 2026-12-03 |
 | annotation 신뢰 규칙, 서버 보안 MUST | <https://modelcontextprotocol.io/specification/2026-07-28/server/tools> | 2026-07-28 판 |
 | form 모드 비밀 금지, URL 모드 규칙 | <https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation> | 2026-07-28 판 |
 | 인가 확장 선택형, 장기 클라이언트 시크릿 | <https://modelcontextprotocol.io/extensions/auth/overview> | 날짜 없음 |

@@ -115,7 +115,7 @@ The distinction is the one OpenAI's SDK documents: with agents as tools, the man
 | Failure | Branch count unrecorded, so a failure cannot be reproduced (GE-E-3) |
 | Evaluate | Per-item correctness, plus the collection's ordering and dedup rules |
 
-LangGraph documents this as map-reduce: the exact edges are not known ahead of time, and a node routes work to one or more downstream nodes dynamically. Google Cloud's `parallel_worker` is the same shape for a list input, with results collected in input order.
+LangGraph documents this as map-reduce: the exact edges are not known ahead of time, and a node routes work to one or more downstream nodes dynamically. Google Cloud's `parallel_worker` is the same shape for a list input, with results collected in input order. Claude Code's dynamic workflows enforce explicit runtime caps on the same pattern: 16 concurrent agents by default (1–256 via `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`), at most 4,096 items per `parallel()`/`pipeline()`, and at most 1,000 `agent()` calls per run.
 
 ## P8 — Nested graph (workflow as a node)
 
@@ -149,16 +149,16 @@ Most production systems are combinations: a P2 router at the front, P3 inside a 
 
 ## Sources
 
-> Links checked 2026-11-03: all were opened and read in full, and all resolve without a redirect.
+> Links checked 2026-12-10: all were opened and read in full, and all resolve without a redirect.
 
 | Claim | Source | Published / updated |
 |---|---|---|
 | Five workflow patterns, sectioning vs voting, "decomposed into fixed subtasks" | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, updated 2026-10-09 |
 | Orchestrator-worker at scale, delegation contract, fifty subagents, effort scaling | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, updated 2026-10-09 |
-| `JoinNode` output shape and join failure surfacing downstream | <https://adk.dev/graphs/routes/> | no date shown |
+| `JoinNode` output shape and join failure surfacing downstream | <https://adk.dev/graphs/routes/> | updated 2026-12-09 |
 | Deterministic vs agent router, edge lists, dynamic nodes, workflow as a node, `parallel_worker=True` collecting per-item results in input order | <https://cloud.google.com/blog/topics/developers-practitioners/graph-workflows-in-adk-everything-you-need-to-know> | 2026-09-30 |
-| `Send` for map-reduce, reducers, one routing mechanism per node | <https://docs.langchain.com/oss/python/langgraph/graph-api> | no date shown |
+| `Send` for map-reduce, reducers, one routing mechanism per node | <https://docs.langchain.com/oss/python/langgraph/graph-api> | updated 2026-12-07 |
 | Agents as tools vs handoffs | <https://openai.github.io/openai-agents-python/multi_agent/> | no date shown |
 | Sub-workflows as executors; superstep execution model | <https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/> | 2026-10-22, updated 2026-10-28 |
 | Topology catalogue, over-engineering as the most common failure, cost of adding nodes | <https://www.puppygraph.com/learn/graph-engineering> | 2026-08-24 |
-| Dynamic workflows holding the plan in a script, parallel agents per item | <https://code.claude.com/docs/en/workflows> | no date shown |
+| Dynamic workflows holding the plan in a script, parallel agents per item, concurrency/item/call caps | <https://code.claude.com/docs/en/workflows> | updated 2026-12-03 |

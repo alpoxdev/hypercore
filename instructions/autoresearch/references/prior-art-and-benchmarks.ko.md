@@ -36,7 +36,9 @@ MLE-bench는 외부 보정의 한계도 보여준다. Benchmark 자체가 공개
 
 - **AI Scientist-v2**(2025-04)는 가설 설정, 실험, 분석, 원고 작성을 end-to-end로 수행하고, workshop peer review 기준을 통과한 최초의 완전 AI 생성 논문을 보고한다. 이는 workshop 수준의 채택이며 그 시스템의 과학적 주장에 대한 검증이 아니다.
 - **Kosmos**(2025-11)는 목표 하나에 최대 약 12시간, 약 200회의 agent rollout을 보고하고, 단계 사이 정보를 나르는 structured world model을 쓴다. 저자가 밝힌 제약은 agent가 일관성을 잃기 전까지 수행할 수 있는 행동 수다.
-- **Co-Scientist**(2025-02)는 multi-agent tournament로 가설을 생성하고 순위를 매기며, 저자는 선별한 가설의 in-vitro 검증 결과를 보고한다.
+- **Co-Scientist**(2025-02, *Nature* 2026, 2026-06 개정)는 multi-agent tournament로 가설을 생성하고 순위를 매기며, 선별한 가설은 peer-reviewed *Nature* 논문에서 인간 실험자가 in-vitro로 검증했다(무인 실행이 아니라 연구자 개입형 구조다).
+- **Fork-and-Flush**(2026-10)는 새 가설 분기와 오래된 컨텍스트 비우기로 autoresearch agent의 아이디어 정체 구간을 벗어나는 기법으로, 13개 장기 과제에서 단일 실행 대비 +66.0%, best-of-N 대비 +44.4% 개선을 보고하며 `uditgoenka/autoresearch`의 fork-and-flush 정체 복구 설계를 직접 뒷받침한다.
+- **Stateless Language Agents**(2026-10)는 연구 상태를 harness에 외부화하고 무상태 Advisor(토큰 0.6% 미만)와 병렬 Worker로 10억 토큰 규모까지 확장(커널 기준선 대비 토큰 84% 이상 절감)해, 컨텍스트 기억 대신 harness 소유 frontier 상태의 필요성을 뒷받침한다.
 
 설계 교훈은 “더 오래 돌린다”가 아니다. 장기 자율 실행은 일관성과 사람의 결과 검증으로 제한되므로 실행은 checkpoint를 남겨야 한다. frontier를 저장하지 않고 재개 상태도 없는 무중단 다시간 loop는 실패 시 복구할 수 없고, 그 발견을 스스로의 표류와 분리할 수도 없다.
 
@@ -46,7 +48,7 @@ MLE-bench는 외부 보정의 한계도 보여준다. Benchmark 자체가 공개
 
 ## 5. 이 근거가 뒷받침하지 않는 것
 
-- 무인 loop가 생산 규모에서 검증된 과학적 발견을 낸다는 peer-reviewed 결과는 없다. 가장 강한 공개 주장은 workshop 수준의 채택이다.
+- 무인 loop가 생산 규모에서 검증된 과학적 발견을 낸다는 peer-reviewed 결과는 없다. 완전 자율 end-to-end 연구와 원고 작성에서 가장 강한 공개 주장은 여전히 workshop 수준 채택(AI Scientist-v2)이며, Co-Scientist의 *Nature*(2026) 논문은 인간이 수행한 실험실 검증에 의존한다.
 - Benchmark 점수는 프로젝트 metric으로 전이되지 않는다. MLE-bench medal과 RE-Bench 정규화 점수는 공개 과제에서 사람 baseline에 대한 보정이며, 특정 workload에 대한 예측이 아니다.
 - `karpathy/autoresearch` 실험은 저자 스스로 밝힌 대로 single-GPU이며 platform-specific하다. 시간당 12회, 하룻밤 100회는 추정치이고 결과는 연산 platform이 다르면 비교할 수 없다고 명시한다. README는 training 구성을 저자의 `nanochat`을 단순화한 single-GPU 구현으로 소개하며, 이를 대체하는 후속 저장소는 없다. 고정한 commit이 여전히 저장소 head다.
 - ShinkaEvolve의 sample efficiency 결과는 문제 계열별 결과이며 universal evaluation budget이 아니다.
@@ -64,7 +66,7 @@ MLE-bench는 외부 보정의 한계도 보여준다. Benchmark 자체가 공개
 
 ## Sources
 
-> 확인 2026-11-03.
+> 확인 2026-12-10.
 
 | 주장 | 출처 | Grade |
 |---|---|---|
@@ -76,9 +78,11 @@ MLE-bench는 외부 보정의 한계도 보여준다. Benchmark 자체가 공개
 | 환경 7개, 전문가 8시간 시도 71회, 2시간에서 4배, 8시간에서 사람이 근소하게 앞서고 32시간에서 사람이 약 2배 | <https://arxiv.org/abs/2411.15114> | PAPER |
 | End-to-end agentic 연구 시스템, workshop 수준 채택 | <https://arxiv.org/abs/2504.08066> | PAPER |
 | 최대 12시간 실행, rollout 약 200회, 일관성 한계 | <https://arxiv.org/abs/2511.02824> | PAPER |
-| in-vitro 검증을 포함한 multi-agent 가설 tournament | <https://arxiv.org/abs/2502.18864> | PAPER |
-| 반성적 prompt evolution, 과제 6개에서 GRPO 대비 평균 6%·최대 20%, rollout 최대 35배 절감(현재 초록, 확인 2026-11-04. v1은 과제 4개에서 10%로 보고) | <https://arxiv.org/abs/2507.19457> | PAPER (ICLR 2026 oral) |
+| Peer-reviewed *Nature*(2026) 인간 수행 in-vitro 검증을 포함한 multi-agent 가설 tournament | <https://arxiv.org/abs/2502.18864> | PAPER (*Nature* 2026; arXiv v2 2026-06-29) |
+| 13개 장기 과제의 fork-and-flush 정체 복구(단일 실행 대비 +66.0%, best-of-N 대비 +44.4%) | <https://arxiv.org/abs/2610.07447> | PAPER |
+| 무상태 Advisor(토큰 0.6% 미만)와 병렬 Worker로 10억 토큰까지 확장하는 harness 소유 연구 상태(커널 기준선 대비 토큰 84% 이상 절감) | <https://arxiv.org/abs/2610.07625> | PAPER |
+| 반성적 prompt evolution, 과제 6개에서 GRPO 대비 평균 6%·최대 20%, rollout 최대 35배 절감(현재 초록, 확인 2026-12-10. v1은 과제 4개에서 10%로 보고) | <https://arxiv.org/abs/2507.19457> | PAPER (ICLR 2026 oral) |
 | Single-GPU loop, 고정 5분 예산, `val_bpb`, `results.tsv`, platform 의존, `prepare.py` read-only | <https://github.com/karpathy/autoresearch/tree/228791fb499afffb54b46200aca536f79142f117> | PRIMARY (repository) |
-| Command 14개 harness, runtime별 hook 범위, 기본이 유한 iteration | <https://github.com/uditgoenka/autoresearch/tree/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa> | PRIMARY (repository) |
+| Command 14개 harness(v2.3.01), runtime별 hook 범위, 기본이 유한 iteration, `pending_verify` gate, fork-and-flush | <https://github.com/uditgoenka/autoresearch/tree/e3504cd43ba326393b8f273adad8093e0d53d234> | PRIMARY (repository) |
 
 위 시스템은 모두 자기 harness에 대한 제3자 근거다. 저장소 권한 체계, 이 프로젝트의 안전 규칙, 명시적 사용자 지시가 여전히 우선한다.

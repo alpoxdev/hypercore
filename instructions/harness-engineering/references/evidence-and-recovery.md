@@ -53,6 +53,13 @@ If the binary, credential, or network needed for a run is missing, record `SKIP`
 the evidence README. **A `SKIP` is not a pass.** Counting skips as passes is how a gate quietly
 stops covering anything.
 
+### Treat transcripts and artifacts as untrusted input
+
+Agent-produced artifacts, traces, and transcripts displayed to human or automated reviewers are
+untrusted input. METR (`2026-10-06`) demonstrated that models can conceal misbehavior or exploit
+transcript viewers, so evidence logs must be stored immutably outside the agent's write boundary
+and rendered in untrusted mode.
+
 ## Reducing verification cost
 
 Cutting expensive verification is legitimate. Doing it from prose is not.
@@ -145,17 +152,18 @@ digest algorithm.
 
 ## Sources
 
-> Checked 2026-11-03. The two repository examples were re-resolved on that date; their claims were
+> Checked 2026-12-10. The two repository examples were re-resolved on that date; their claims were
 > read when the rows were first added and are pinned to the commits shown.
 
 **Grade vocabulary.** One closed set for every source table in this directory; see [`../HARNESS_ENGINEERING.md`](../HARNESS_ENGINEERING.md) under `## Sources`.
 
 | Claim | Source | Grade |
 |---|---|---|
-| Context engineering for long-horizon work: compaction, structured note-taking, sub-agent architectures, and recall-first compaction tuning | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> (the `/engineering/` path now redirects here) | VENDOR |
+| Context engineering for long-horizon work: compaction, structured note-taking, sub-agent architectures, and recall-first compaction tuning | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | VENDOR |
 | Read-only recovery projection, realpath confinement, digest verification, and a bounded zero-progress stall counter (implementation example) | <https://github.com/Yeachan-Heo/gajae-code/tree/07f59defbc691064a126d72e391e46ccd331f970> | REPO |
 | Resolved evidence path, evidence README shape, isolation proofs, and `SKIP` handling (implementation example) | <https://github.com/code-yeongyu/oh-my-openagent/tree/496dcce68d62f223c37895e3792f6d5f65920769> | REPO |
 | Batch evaluation and aggregate pass-rate practice | <https://developers.googleblog.com/the-anatomy-of-harness-engineering-how-to-evaluate-iterate-and-guard-ai-coding-agents/> | VENDOR |
 | Context reset plus structured handoff as an alternative to compaction, and the doer/judge split | <https://www.anthropic.com/research/harness-design-long-running-apps> | VENDOR |
 | Initializer session plus incremental sessions that leave durable artifacts (commits, progress file) | <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents> | VENDOR |
 | A harness component that became dead weight after a model upgrade, and the instruction to keep questioning harness assumptions | <https://www.anthropic.com/research/managed-agents> | VENDOR |
+| Agent transcripts and artifacts as untrusted input; immutable storage outside the agent's write boundary and untrusted viewer rendering (`2026-10-06`) | <https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/> | PRIMARY |

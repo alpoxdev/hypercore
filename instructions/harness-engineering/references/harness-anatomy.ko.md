@@ -7,7 +7,7 @@
 
 ## 작업 정의
 
-2025~2026년의 1차 출처는 모두 같은 모양으로 수렴했다. 하네스는 한 실행에서 모델이 아닌 전부다.
+2025∼2026년의 1차 출처는 모두 같은 모양으로 수렴했다. 하네스는 한 실행에서 모델이 아닌 전부다.
 
 | 출처 | 진술 |
 |---|---|
@@ -38,7 +38,7 @@ can't access in-context while running effectively doesn't exist."이다. 위키�
 | 실행 경계 | 모델이 쓴 코드와 명령이 실제로 도는 장소 | 잘못된 단계가 프로덕션이나 자격증명에 닿는다 | 격리 증거, HE-E-5 |
 | 검증기·센서 | 에이전트가 틀렸다는 사실을 행동 가능한 형태로 알려 주는 것 | 스스로를 긍정 평가하고 일찍 멈춘다 | HE-R-4, red-team 케이스 |
 | trace·모니터 | 무엇을 어떤 순서로 어떤 인자로 시도했는지 | 실패가 보이지 않고 최종 답만 검토된다 | `## Trace Fields` |
-| 게이트 | 언제 merge·ship이 가능한지 | 마지막 실행이 좋아 보인다는 이유로 회귀가 들어온다 | HE-J-1 ~ HE-J-7 |
+| 게이트 | 언제 merge·ship이 가능한지 | 마지막 실행이 좋아 보인다는 이유로 회귀가 들어온다 | HE-J-1∼HE-J-7 |
 | 예산·상한 | 얼마나 오래, 얼마나 깊게, 몇 토큰까지 | 열린 요청 하나가 몇 시간을 쓴다 | 반복 상한, [`instructions/loop-engineering/LOOP_ENGINEERING.ko.md`](../../loop-engineering/LOOP_ENGINEERING.ko.md) |
 
 ## 가이드와 센서
@@ -150,7 +150,7 @@ the agent judging it proves to be a strong lever"이며, 이것이 HE-R-4의 근
 
 ## Sources
 
-> 확인 2026-11-03.
+> 확인 2026-12-10.
 
 **등급 어휘.** 이 디렉터리의 모든 출처 표가 쓰는 하나의 닫힌 집합이다. [`../HARNESS_ENGINEERING.ko.md`](../HARNESS_ENGINEERING.ko.md)의 `## Sources`를 본다.
 
@@ -158,7 +158,7 @@ the agent judging it proves to be a strong lever"이며, 이것이 HE-R-4의 근
 |---|---|---|
 | "the layer around the model … the term agentic harness refers to" | <https://code.claude.com/docs/en/how-claude-code-works> | VENDOR |
 | "That surrounding execution system is the harness", ARC-AGI-3 13.3% → 38.3%, 출력 토큰 6분의 1 | <https://developers.openai.com/blog/codex-as-a-platform> (2026-08-19 게시) | VENDOR |
-| "Humans steer. Agents execute.", 지도 대 설명서 규칙, "anything it can't access in-context while running effectively doesn't exist" | <https://openai.com/index/harness-engineering> (2026-02-11) | VENDOR |
+| "Humans steer. Agents execute.", 지도 대 설명서 규칙, "anything it can't access in-context while running effectively doesn't exist" | <https://openai.com/index/harness-engineering/> (2026-02-11) | VENDOR |
 | "Agent = Model + Harness"와 부품 분류 | <https://www.vtrivedy.com/posts/the-anatomy-of-an-agent-harness> (2026-03-10) | PRACTITIONER |
 | "A raw model is not an agent…", 래칫, 강제로서의 훅, "success is silent", 일하는 자와 심판의 분리 | <https://addyosmani.com/blog/agent-harness-engineering/> (2026-04-19) | PRACTITIONER |
 | 가이드 대 센서, LLM이 소비하기 좋은 센서 출력, "not every codebase is equally amenable" | <https://martinfowler.com/articles/harness-engineering.html> (2026-04-02) | PRACTITIONER |
@@ -167,7 +167,7 @@ the agent judging it proves to be a strong lever"이며, 이것이 HE-R-4의 근
 | 초기화 에이전트와 증분 세션, 서술적 커밋, 진행 파일 | <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents> (2025-11-26) | VENDOR |
 | "every component in a harness encodes an assumption…", 리셋과 구조화된 인계, 일하는 자와 심판의 분리, 20분·9달러 대 6시간·200달러 | <https://www.anthropic.com/research/harness-design-long-running-apps> (2026-03-24) | VENDOR |
 | 모델 교체 후 컨텍스트 리셋이 dead weight가 된 사례, 하네스 가정을 자주 의심해야 한다는 지적 | <https://www.anthropic.com/research/managed-agents> (2026-04-08) | VENDOR |
-| Radar 기법으로서의 피드백 센서와 그 주변의 하네스 평가 관행 | <https://www.thoughtworks.com/radar/techniques/feedback-sensors-for-coding-agents> | PRACTITIONER |
+| Radar 기법으로서의 피드백 센서와 그 주변의 하네스 평가 관행 | <https://www.thoughtworks.com/radar/techniques/feedback-sensors-for-coding-agents> (2026-04-15, Trial, 현재 "NOT ON THE CURRENT EDITION" 표시) | PRACTITIONER |
 
 벤더 행의 날짜는 페이지에 표시된 게시일이다. Claude Code 문서 페이지에는 게시일이나 수정일이 보이지
 않으므로 그 페이지에는 날짜를 주장하지 않는다.

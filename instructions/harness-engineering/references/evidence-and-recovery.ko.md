@@ -51,6 +51,12 @@ hermetic 단위 게이트와 실제 표면 실행은 다른 것을 증명한다.
 바이너리·자격증명·네트워크가 없어 실행하지 못했으면 `SKIP`으로 기록하고 증거 README에 그렇게
 적는다. **`SKIP`은 통과가 아니다.** skip을 통과로 세는 순간 게이트가 아무것도 덮지 않게 된다.
 
+### 대화록과 산출물은 비신뢰 입력으로 다룬다
+
+사람이나 자동 검토자가 보는 에이전트 생성 산출물·트레이스·대화록은 비신뢰 입력이다.
+METR(`2026-10-06`)은 모델이 오동작을 숨기거나 대화록 뷰어를 악용할 수 있음을 보였다. 따라서 증거
+로그는 에이전트 쓰기 경계 밖에 불변으로 저장하고 비신뢰 모드로 렌더링한다.
+
 ## 검증 비용 축소
 
 비싼 검증을 줄이는 것은 정당하다. 그것을 **산문으로** 하는 것은 아니다.
@@ -134,17 +140,18 @@ dead weight"였다([harness-anatomy.ko.md](harness-anatomy.ko.md), HE-A-2).
 
 ## Sources
 
-> 확인 2026-11-03. 저장소 예시 두 개의 주소는 그날 다시 해석했고, 각 행의 주장은 행을 처음 추가할 때
+> 확인 2026-12-10. 저장소 예시 두 개의 주소는 그날 다시 해석했고, 각 행의 주장은 행을 처음 추가할 때
 > 읽었으며 표시한 커밋에 고정되어 있다.
 
 **등급 어휘.** 이 디렉터리의 모든 출처 표가 쓰는 하나의 닫힌 집합이다. [`../HARNESS_ENGINEERING.ko.md`](../HARNESS_ENGINEERING.ko.md)의 `## Sources`를 본다.
 
 | 주장 | 출처 | Grade |
 |---|---|---|
-| 장기 실행을 위한 압축·구조화 노트·서브에이전트 구조, 재현율 우선 압축 튜닝 | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> (`/engineering/` 경로는 이제 이 주소로 리다이렉트된다) | VENDOR |
+| 장기 실행을 위한 압축·구조화 노트·서브에이전트 구조, 재현율 우선 압축 튜닝 | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | VENDOR |
 | 읽기 전용 복구 투영, realpath 제한, 해시 검증, 유계 정체 카운터 (구현 예) | <https://github.com/Yeachan-Heo/gajae-code/tree/07f59defbc691064a126d72e391e46ccd331f970> | REPO |
 | 해석된 증거 경로, 증거 README 4절, 격리 입증, `SKIP` 처리 (구현 예) | <https://github.com/code-yeongyu/oh-my-openagent/tree/496dcce68d62f223c37895e3792f6d5f65920769> | REPO |
 | 배치 평가와 집계 통과율 관행 | <https://developers.googleblog.com/the-anatomy-of-harness-engineering-how-to-evaluate-iterate-and-guard-ai-coding-agents/> | VENDOR |
 | 압축의 대안으로서 컨텍스트 리셋과 구조화된 인계, 일하는 자와 심판의 분리 | <https://www.anthropic.com/research/harness-design-long-running-apps> | VENDOR |
 | 초기화 세션과 증분 세션, 지속 산출물(커밋, 진행 파일) | <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents> | VENDOR |
 | 모델 교체 후 dead weight가 된 하네스 부품, 하네스 가정을 계속 의심하라는 지시 | <https://www.anthropic.com/research/managed-agents> | VENDOR |
+| 에이전트 대화록·산출물은 비신뢰 입력이며 에이전트 쓰기 경계 밖 불변 저장과 비신뢰 뷰어 렌더링이 필요하다(`2026-10-06`) | <https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/> | PRIMARY |

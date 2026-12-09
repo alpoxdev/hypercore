@@ -76,17 +76,17 @@ Three rules govern the transition from store to authority.
 
 ## 7. Runtime surfaces
 
-Parameters below were verified against vendor docs on 2026-11-03. They change; re-check before depending on a specific name or default.
+Parameters below were verified against vendor docs on 2026-12-10. They change; re-check before depending on a specific name or default.
 
 | Runtime | Compaction | Clearing | Memory / long-term |
 |---|---|---|---|
-| Claude API | Server-side compaction, either on demand or at a token threshold | Context editing with `clear_tool_uses_20250919`: `trigger` (default 100,000 input tokens), `keep` (default 3 tool uses), `exclude_tools`, `clear_tool_inputs` | Memory tool, file-based, `memory_20250818` |
-| OpenAI Responses API | `context_management: [{type: "compaction", compact_threshold: N}]` for server-side compaction; standalone `/responses/compact` for explicit control (do not prune its output); items are opaque | Prune by not sending history; `previous_response_id` chains turns but all prior tokens are still billed as input | Conversations API; reasoning continuity via `reasoning.context` |
+| Claude API | Server-side compaction, either on demand (`compact-2026-09-04`) or at a token threshold (client-side `compaction_control` deprecated in TS/Ruby and removed in Python v1.0) | Context editing (beta header `context-management-2025-06-27`) with `clear_tool_uses_20250919`: `trigger` (default 100,000 input tokens), `keep` (default 3 tool uses), `exclude_tools`, `clear_tool_inputs` | Memory tool, file-based, `memory_20250818` |
+| OpenAI Responses API | `context_management: [{type: "compaction", compact_threshold: N}]` for server-side compaction; standalone `/responses/compact` for explicit control (do not prune its output); explicit `{"type": "compaction_trigger"}` input item; items are opaque | Prune by not sending history (on GPT-6.2+, prefix edits drop reasoning items); `previous_response_id` chains turns but all prior tokens are still billed as input | Conversations API; reasoning continuity via `reasoning.context` |
 | Google ADK | `EventsCompactionConfig`: `token_threshold`, `event_retention_size`, `overlap_size`, `compaction_interval`; token-based wins over sliding-window when both are set | Session events stay in the durable log; only the prompt view is trimmed | Memory layer and artifacts addressed by name, separate from the session |
-| Claude Code | `/compact [focus]`; auto-compact at a model-dependent window (`/autocompact 500k` to set it); re-reads up to five most recently modified files after a summary | Old tool results are cleared from context | `CLAUDE.md` and auto memory are re-injected from disk after compaction |
-| Claude Agent SDK | Automatic compaction emits a `compact_boundary` system message; `/compact` as a prompt string for manual; `PreCompact`/`PostCompact` hooks (archiving the transcript is the documented use) | Same as Claude Code | Sessions persist the conversation, not the filesystem |
+| Claude Code | `/compact [focus]`; native 1M models default to `auto` compaction near 400K tokens (~367K actual; `/autocompact 1M` opts out, `/autocompact 500k` sets a limit); re-reads up to five most recently modified files after a summary (files >5,000 tokens return a path reference only) | Old tool results are cleared from context | `CLAUDE.md` and auto memory are re-injected from disk after compaction |
+| Claude Agent SDK | Automatic compaction emits a `compact_boundary` system message; `/compact` as a prompt string for manual; `PreCompact` (Python & TypeScript SDKs) and `PostCompact` (TypeScript SDK only; also supported in Claude Code CLI hooks) — archiving the transcript is the documented use | Same as Claude Code | Sessions persist the conversation, not the filesystem |
 
-Model and version exclusions apply per vendor page. Read them there rather than trusting this table: Anthropic's compaction modes exclude several older models, and Google's explicit cache objects are not available on the newest generation.
+Model and version exclusions apply per vendor page. Read them there rather than trusting this table: Anthropic's compaction modes exclude several older models, and Google Gemini 4 models support implicit caching only (explicit cache objects support Gemini 2.5–3.8; TTL cache control arrives 2027-01-12 for Gemini 4 Hydrogen+).
 
 ## 8. Checklist
 
@@ -100,24 +100,26 @@ Model and version exclusions apply per vendor page. Read them there rather than 
 
 ## Sources
 
-> Sources checked 2026-11-03.
+> Sources checked 2026-12-10.
 
 | Claim | Source | Published / updated | Grade |
 |---|---|---|---|
 | Context engineering definition, minimal-set sizing, compaction recall-then-precision, tool-result clearing, note-taking, subagent compression | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2025-09-29, revised 2026-10-18 | official |
-| Context editing parameters and defaults (`clear_tool_uses_20250919`) | <https://platform.claude.com/docs/en/build-with-claude/context-editing> | undated page, checked 2026-11-03 | official |
-| Compaction overview, both modes and their beta headers | <https://platform.claude.com/docs/en/build-with-claude/compaction> | undated page, checked 2026-11-03 | official |
-| Memory tool commands and status | <https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool> | undated page, checked 2026-11-03 | official |
-| Server-side compaction via `context_management` / `compact_threshold`, `/responses/compact`, `reasoning.context` | <https://developers.openai.com/api/docs/guides/compaction> | undated page, checked 2026-11-03 | official |
-| `previous_response_id` billing behavior | <https://developers.openai.com/api/docs/guides/conversation-state> | undated page, checked 2026-11-03 | official |
-| ADK `EventsCompactionConfig`, `token_threshold`, `overlap_size`, strategy priority | <https://adk.dev/context/compaction/> | undated page, checked 2026-11-03 | official |
-| Claude Code `/compact`, `/autocompact`, auto-compact windows, what survives compaction | <https://code.claude.com/docs/en/context-window>, <https://code.claude.com/docs/en/model-config> | undated pages, checked 2026-11-03 | official |
-| Compaction invalidates the cached conversation prefix | <https://code.claude.com/docs/en/prompt-caching> | undated page, checked 2026-11-03 | official |
-| SDK `compact_boundary`, `PreCompact`/`PostCompact` hooks, subagent context isolation | <https://code.claude.com/docs/en/agent-sdk/agent-loop>, <https://code.claude.com/docs/en/agent-sdk/subagents> | undated pages, checked 2026-11-03 | official |
+| Context editing parameters, beta header `context-management-2025-06-27`, defaults (`clear_tool_uses_20250919`), `compaction_control` deprecation | <https://platform.claude.com/docs/en/build-with-claude/context-editing> | undated page, checked 2026-12-10 | official |
+| Compaction overview, on-demand (`compact-2026-09-04`) and threshold modes | <https://platform.claude.com/docs/en/build-with-claude/compaction> | undated page, checked 2026-12-10 | official |
+| Memory tool commands and GA status | <https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool> | undated page, checked 2026-12-10 | official |
+| Server-side compaction via `context_management` / `compact_threshold`, `/responses/compact`, explicit `{"type": "compaction_trigger"}` | <https://developers.openai.com/api/docs/guides/compaction> | last modified 2026-12-09, checked 2026-12-10 | official |
+| `previous_response_id` billing behavior, Conversations API, `reasoning.context` | <https://developers.openai.com/api/docs/guides/conversation-state>, <https://developers.openai.com/api/docs/guides/reasoning> | last modified 2026-12-09, checked 2026-12-10 | official |
+| GPT-6.2+ prefix edits drop reasoning items | <https://developers.openai.com/api/docs/guides/latest-model> | undated page, checked 2026-12-10 | official |
+| ADK `EventsCompactionConfig`, `token_threshold`, `overlap_size`, strategy priority (session log and memory/artifacts live on separate ADK docs) | <https://adk.dev/context/compaction/> | last modified 2026-12-09, checked 2026-12-10 | official |
+| Gemini 4 implicit-only caching; explicit cache objects limited to Gemini 2.5–3.8; TTL cache control starting 2027-01-12 for Gemini 4 Hydrogen+ | <https://docs.cloud.google.com/gemini/platform/models/capabilities/context-caching?hl=en> | updated 2026-12-09, checked 2026-12-10 | official |
+| Claude Code `/compact`, `/autocompact`, ~400K default auto-compaction (~367K actual) on native 1M models, 5-file re-read (>5,000 tokens path-only), what survives compaction | <https://code.claude.com/docs/en/context-window>, <https://code.claude.com/docs/en/model-config> | modified 2026-12-08 / 2026-12-09, checked 2026-12-10 | official |
+| Compaction invalidates the cached conversation prefix | <https://code.claude.com/docs/en/prompt-caching> | modified 2026-12-04, checked 2026-12-10 | official |
+| SDK `compact_boundary`, `PreCompact` (Python & TS) / `PostCompact` (TS SDK & CLI hooks), subagent context isolation | <https://code.claude.com/docs/en/agent-sdk/agent-loop>, <https://code.claude.com/docs/en/agent-sdk/hooks>, <https://code.claude.com/docs/en/hooks>, <https://code.claude.com/docs/en/agent-sdk/subagents> | modified 2026-12-03 to 2026-12-09, checked 2026-12-10 | official |
 | KV-cache hit rate, mask-don't-remove, file system as context, `todo.md` recitation, keep failures | <https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus> | 2025-07-18 | practitioner |
 | Input length degrades performance across 18 models with difficulty held constant | <https://www.trychroma.com/research/context-rot> | 2025-07-14 | paper (vendor technical report) |
 | Token multipliers, 80% variance, 90.2% internal gain, shared-context caveat | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, revised 2026-10-09 | official (self-reported eval) |
-| Opposing position: parallel subagents make conflicting decisions | <https://cognition.com/blog/dont-build-multi-agents> | 2025-06-12 | practitioner |
+| Opposing position: parallel subagents make conflicting decisions | <https://cognition.com/blog/dont-build-multi-agents> | 2025-06-12, updated 2026-03-15 | practitioner |
 | Memory relevance gate, durable-vs-ephemeral filter, contradiction resolution | dbc-hbin/omp-ulw @ 74df40f (2026-11-09), re-authored idea source; no copied text | 2026-11-09 | idea source |
 
 Cost figures quoted from Manus (cached versus uncached input pricing) reflect that post's 2025 pricing and are illustrative only. Current prices belong to the vendor pricing pages, not to this document.

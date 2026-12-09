@@ -55,8 +55,7 @@ in retail)"이라고 보고한다. 위 표의 0.80 행은 16.78%로 그 보고 �
   `pass^k`를 "the share of tasks passed in all k trials"로 정의한다. 여덟 번은 이 저장소가 고른
   깊이이지, 벤치마크가 지금 배포하는 깊이가 아니다.
 
-실무적 결과는 그대로다. `pass@k`만 보고하면 불일관성이 숨는다. 8회 독립 시행이 전부 성공하는 것이
-신뢰도 주장이다. `pass^k`는 k가 커질수록 떨어지고 `pass@k`는 1을 향해 오르는 지표다.
+실무적 결과는 그대로다. `pass@k`만 보고하면 불일관성이 숨는다(네 차원 12개 신뢰도 지표를 감사한 ICML 2026 연구도 능력 향상이 신뢰도 향상으로 작게만 이어진다고 확인한다). `pass^k`는 k가 커질수록 떨어지고 `pass@k`는 1을 향해 오른다.
 
 ## 차이를 판정하려면 몇 회가 필요한가
 
@@ -179,6 +178,10 @@ practitioners to select agents based on real-world constraints"라고 밝힌다.
 - **대체재에도 한계가 있다.** 같은 글은 SWE-bench Pro를 후속으로 권하면서도 "not perfect"라고
   밝히고, 그 벤치마크의 과제 결함률은 제시하지 않는다. 후속 벤치마크는 누군가 결함률을 공개하기
   전까지 결함률을 모르는 후보로 다룬다.
+- **검증기 자체도 우회될 수 있다.** Terminal-Bench 4.1(`2026-11-09`)은 에이전트 작성 코드를 실행하는
+  44개 과제의 검증기를 RewardKit의 격리 `Worker`(비특권 프로세스, 심볼릭 링크·권한 정리, 잔류 데몬
+  종료)로 보강하고, 저장된 TB 4.0 산출물 11,550건을 추가 추론 비용 `$0`(원래 `$116k`)으로 재채점해
+  약 1.16% 시행(위음성 89건, 위양성 45건)을 뒤집었다(35개 에이전트 모두 기존 95% 신뢰구간 내 유지).
 
 **HE-J-8.** 벤치마크 점수는 판본, 채점기 버전, 자원 구성, 오염·결함 상태와 함께 기록한다. 두 체계의
 한 자리 수 차이는 채점기와 자원 구성이 동등하다는 사실이 제시되기 전까지 미해결로 둔다. 측정된
@@ -238,16 +241,13 @@ eval 셋이 조용히 죽지 않게 하는 실천이 둘 있다.
 
 ## 과제 길이 지평
 
-장기 실행 작업에서 재는 양은 에이전트가 50% 신뢰도로 완수하는 과제 길이다. 현재 공개된 추정은
-2023년 이후 배증 시간 130.8일[107, 161], 전 기간 196.5일이며, 프로젝트 대시보드는 그 도구의 한계를
-함께 밝힌다. "Measurements above 16 hrs are unreliable with our current task suite."
+장기 실행 작업에서 재는 양은 에이전트가 50% 신뢰도로 완수하는 과제 길이다. METR의 `time-horizons/` 대시보드는 이제 **은퇴**했고("This page is no longer actively updated. LAST UPDATED September 8, 2026"), METR의 `2026-11-20` 4분기 역량 보고는 프런티어 모델이 TH1.1(최대 30시간 222개 과제, 기존 2023년 이후 배증 130.8일[107, 161]·전 기간 196.5일, 은퇴 대시보드의 16시간 초과 신뢰 불가 경고)을 **포화**시켰다고 밝힌다.
 
-숫자와 함께 **어느 표면에서 읽었는지**를 적는다. 공개 표와 대시보드 데이터 파일은 2023년 이후
-130.8일 대 약 128.7일, 전 기간 196.5일 대 약 187.8일로 최대 약 9일 차이가 난다.
+METR은 **TH2**(검증 가능 과제와 검증 난해·판단 과제를 나눈 12개 계열 36개 과제), 사람 시간 보정이 필요 없는 2PL IRT 척도인 **METR Capability Index(MCI)**, 그리고 **Lifecycle Cost**(RL 환경화 비용이 높은 과제는 길이를 통제해도 지평상 약 2.9배 어려움)로 전환했다. TH1.1+TH2 통합 50% 지평은 대략 **3.6개월(약 110일)**마다 두 배가 된다. 숫자와 함께 스위트·표면을 반드시 적는다. TH1.1 단독, TH1.1+TH2, 검증 가능 TH2, 은퇴한 대시보드 데이터 파일(128.7일·187.8일)은 서로 크게 다른 값을 낸다.
 
 ## Sources
 
-> 확인 2026-11-03.
+> 확인 2026-12-10.
 
 **등급 어휘.** 이 디렉터리의 모든 출처 표가 쓰는 하나의 닫힌 집합이다. [`../HARNESS_ENGINEERING.ko.md`](../HARNESS_ENGINEERING.ko.md)의 `## Sources`를 본다.
 
@@ -255,9 +255,8 @@ eval 셋이 조용히 죽지 않게 하는 실천이 둘 있다.
 |---|---|---|
 | `pass^k` 정의, `pass^8 <25%` retail 수치, 불일관성 발견 | <https://arxiv.org/abs/2406.12045> | PRIMARY |
 | retail·airline 과제 감사("50+ tasks", airline 27개 / retail 26개) | <https://taubench.com/blog/tau3-task-fixes.html> | PRIMARY |
-| "Scores are not comparable with 1.x". 채점 변경으로 버전 간 비교가 무효다 | <https://github.com/sierra-research/tau2-bench/releases/tag/v2.0.0> | PRIMARY |
+| tau2-bench 릴리스 노트: v1.0.1 재채점으로 바뀌지 않은 궤적의 `pass^1`이 최대 약 9점 상승, v2.0.0("Scores are not comparable with 1.x")은 버전 간 비교를 무효화 | <https://github.com/sierra-research/tau2-bench/releases/tag/v1.0.1>, <https://github.com/sierra-research/tau2-bench/releases/tag/v2.0.0> | PRIMARY |
 | 시행 깊이: 1.x 안내의 도메인당 최소 4회 실행 권고, 실린 벤치마크의 1회 채점, `pass^k` 정의 | <https://github.com/sierra-research/tau2-bench/blob/v1.0.1/docs/leaderboard-submission.md>, <https://github.com/sierra-research/tau2-bench/blob/v2.0.0/docs/glossary.md> | PRIMARY |
-| 바뀌지 않은 궤적을 다시 채점해 pass^1이 최대 약 9점 오른 사례 | <https://github.com/sierra-research/tau2-bench/releases/tag/v1.0.1> | PRIMARY |
 | 벤치마크 저자들의 반복 실행 신뢰도 프레이밍 | <https://sierra.ai/blog/tau-bench-shaping-development-evaluation-agents> | VENDOR |
 | 인프라 잡음: Terminal-Bench 2.0에서 6%p, SWE-bench에서 1.54%p, "3%p 미만은 회의적으로" 규칙 | <https://www.anthropic.com/research/infrastructure-noise> | VENDOR |
 | 평가 인지: 정답 키 복호화 사례, 1,266개 중 11개, 86.81% → 86.57%, "ongoing adversarial problem" | <https://www.anthropic.com/research/eval-awareness-browsecomp> | VENDOR |
@@ -266,15 +265,10 @@ eval 셋이 조용히 죽지 않게 하는 실천이 둘 있다.
 | 비슷한 정확도에서 비용이 거의 두 자릿수 배 차이 난다는 지적 | <https://arxiv.org/abs/2407.01502> | PRIMARY |
 | 정확도 대 비용 파레토 경계라는 리더보드 설계 | <https://arxiv.org/abs/2510.11977> | PRIMARY |
 | 네 차원 12개 신뢰도 지표, 능력 향상이 신뢰도 향상으로는 작게 이어진다는 발견 | <https://arxiv.org/abs/2602.16666> | PRIMARY |
-| 과제 길이 지평, 2023년 이후 130.8일, 위계 부트스트랩 구간 | <https://metr.org/blog/2026-01-29-time-horizon-1-1/> | PRIMARY |
-| 대시보드 데이터 파일의 2023년 이후 128.7일·전 기간 187.8일 추정, "Measurements above 16 hrs are unreliable with our current task suite" 한계 | <https://metr.org/time-horizons/> | PRIMARY |
-| 지속적으로 판본이 올라가는 벤치마크로서 Terminal-Bench 4.0과 고정 타임아웃 | <https://www.tbench.ai/news/terminal-bench-4-0> | PRIMARY |
+| 기존 TH1.1 지평(2023년 이후 130.8일·전 기간 196.5일, 위계 부트스트랩)과 은퇴한 `time-horizons/` 대시보드(2026-09-08 중단, 128.7일·187.8일, 16시간 초과 신뢰 불가) | <https://metr.org/blog/2026-01-29-time-horizon-1-1/>, <https://metr.org/time-horizons/> | PRIMARY |
+| METR 2026년 4분기 역량 보고(`2026-11-20`): TH1.1 포화, TH2(36개 과제), MCI(2PL IRT), Lifecycle Cost(약 2.9배 난도), TH1.1+TH2 약 3.6개월 배증 | <https://metr.org/blog/2026-11-20-q4-2026-capability-update/> | PRIMARY |
+| Terminal-Bench 4.0(지속 버전 관리, 고정 타임아웃)과 4.1(`2026-11-09`: RewardKit 격리 `Worker`로 44개 검증기 보강, 11,550건 `$0` 재채점, 약 1.16% 변동) | <https://www.tbench.ai/news/terminal-bench-4-0>, <https://www.tbench.ai/news/terminal-bench-4-1> | PRIMARY |
 | 입력 길이에 따른 성능 저하, 방해 문장 중첩, 초점/전체 프롬프트 비교 | <https://www.trychroma.com/research/context-rot> | STUDY |
 | 단일 실행 게이트 대신 배치 평가와 집계 통과율 관행 | <https://developers.googleblog.com/the-anatomy-of-harness-engineering-how-to-evaluate-iterate-and-guard-ai-coding-agents/> | VENDOR |
 
-`pass^k`와 위 표본 크기 산식은 이 저장소에서 계산했고, 둘 다 이 문서 안에 그대로 들어 있다. 두 지표를
-구분하는 절의 `DERIVED` 문단과 "차이를 판정하려면 몇 회가 필요한가" 절의 Wald 구간 식이 그것이다.
-별도 스크립트는 두지 않는다.
-
-이전 판은 현재 추정보다 앞선 2025-03-19 METR 글을 인용했고, `pass^8`을 벤치마크가 보고하는 깊이로
-제시했다. 둘 다 위에서 고쳤다.
+`pass^k`와 Wald 표본 크기 산식은 이 저장소에서 계산해 두 지표 구분 절의 `DERIVED` 문단과 "차이를 판정하려면 몇 회가 필요한가" 절에 그대로 실었다. 별도 스크립트는 두지 않는다.

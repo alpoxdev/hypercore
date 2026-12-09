@@ -6,7 +6,7 @@ MCP 서버가 무엇을 노출할지(도구, 리소스, 프롬프트, 오류, �
 
 ## Pick the primitive by who controls it
 
-서버 개요는 각 프리미티브를 누가 언제 쓰는지 누가 결정하는지를 확정한다(2026-11-07 확인).
+서버 개요는 각 프리미티브를 누가 언제 쓰는지 누가 결정하는지를 확정한다(확인 2026-12-10).
 
 | 프리미티브 | 제어 주체 | 쓰는 곳 | 쓰지 않는 곳 |
 |---|---|---|---|
@@ -16,19 +16,19 @@ MCP 서버가 무엇을 노출할지(도구, 리소스, 프롬프트, 오류, �
 
 "사용자 제어"는 프롬프트를 *언제* 쓰는지 정하지 *내용을 누가 쓰는지* 정하지 않는다. 프롬프트 내용은 서버가 쓰므로 프롬프트는 다른 것과 마찬가지로 서버가 공급하는 텍스트다.
 
-호출 가능한 작업이 아니라 워크플로 지식이 필요하면 Skills 확장(`io.modelcontextprotocol/skills`, Beta)이 에이전트 스킬을 호스트가 지연해서 읽는 리소스로 제공한다. "호스트는 필요하기 전에 파일을 가져와서는 안 된다(**MUST NOT**)"(skills 확장 페이지, 2026-11-07 확인). 선택제이고 호스트 지원이 고르지 않으니 대상 호스트를 확인하지 않고 의존하지 않는다.
+호출 가능한 작업이 아니라 워크플로 지식이 필요하면 Skills 확장(`io.modelcontextprotocol/skills`, SEP-2640 Final, Beta 확장)이 에이전트 스킬을 호스트가 지연해서 읽는 리소스로 제공한다. "호스트는 필요하기 전에 파일을 가져와서는 안 된다(**MUST NOT**)"(skills 확장 페이지, 확인 2026-12-10). 선택제이고 호스트 지원이 고르지 않으니 대상 호스트를 확인하지 않고 의존하지 않는다.
 
 ## Tool surface
 
-규범 규칙(도구 페이지, 2026-11-07 확인):
+규범 규칙(도구 페이지, 확인 2026-12-10):
 
-- 이름은 1~128자에 대소문자를 구분하고 `A-Z a-z 0-9 _ - .`만 쓰며 서버 안에서 유일한 것이 좋다(**SHOULD**). SEP-986은 원래 `/`를 허용하는 1~64자를 제안했지만 명세 본문이 그것을 대체한다.
+- 이름은 1∼128자에 대소문자를 구분하고 `A-Z a-z 0-9 _ - .`만 쓰며 서버 안에서 유일한 것이 좋다(**SHOULD**). SEP-986은 원래 `/`를 허용하는 1∼64자를 제안했지만 명세 본문이 그것을 대체한다.
 - `tools/list`는 연결마다 또는 다른 요청의 부수 효과로 달라져서는 안 된다(**MUST NOT**). 요청의 인가에 따라 달라지는 것은 달라져도 된다(**MAY**). 호출자의 스코프가 허용하는 도구만 돌려주는 경우가 그렇다.
 - 도구는 결정적인 순서로 돌아오는 것이 좋다(**SHOULD**). "도구가 모델 컨텍스트에 포함될 때 LLM 프롬프트 캐시 적중률이 좋아진다".
 - `inputSchema`는 유효한 JSON 스키마 객체여야 한다(**MUST**)(기본 2020-12이고 2020-12 키워드를 모두 쓸 수 있다). 매개변수가 없는 도구는 `{"type": "object", "additionalProperties": false}`를 쓴다.
 - `outputSchema`가 있으면 서버는 그에 맞는 `structuredContent`를 돌려주어야 하고(**MUST**), 하위 호환을 위해 직렬화한 JSON을 텍스트 블록에도 돌려주는 것이 좋다(**SHOULD**).
 
-Anthropic의 도구 평가 작업("Writing effective tools for agents", 2025-09-11, 2026-11-07 확인)에서 온 설계 지침이다. 프로토콜이 아니라 벤더 관행이다.
+Anthropic의 도구 평가 작업("Writing effective tools for agents", 2025-09-11, 확인 2026-12-10)에서 온 설계 지침이다. 프로토콜이 아니라 벤더 관행이다.
 
 | 지침 | 구체적 형태 |
 |---|---|
@@ -38,11 +38,11 @@ Anthropic의 도구 평가 작업("Writing effective tools for agents", 2025-09-
 | 응답 크기에 상한을 둔다 | 합리적인 기본값으로 페이지를 나누고 거르고 잘라낸다. 잘린 출력에는 더 받는 방법을 적는다. |
 | 매개변수 이름을 모호하지 않게 짓는다 | `user`가 아니라 `user_id`다. 새로 온 동료에게 설명하듯 각 도구를 설명한다. |
 
-호스트는 자체 상한을 적용한다. Claude Code는 도구 출력이 10,000 토큰을 넘으면 경고하고 기본으로 25,000 토큰에서 자른다(Claude Code MCP 문서, 2026-11-07 확인). 호출자가 감당할 수 있는 양보다 많이 돌려주는 서버는 명세가 무엇을 허용하든 그 호출자에게는 고장 난 서버다.
+호스트는 자체 상한을 적용한다. Claude Code는 도구 출력이 10,000 토큰을 넘으면 경고하고 기본으로 25,000 토큰에서 자르며, `_meta["anthropic/maxResultSizeChars"]`로 최대 500,000자까지 올리지 않으면 50,000자를 넘는 출력을 디스크 파일로 내보낸다(Claude Code MCP 문서, 확인 2026-12-10). 호출자가 감당할 수 있는 양보다 많이 돌려주는 서버는 명세가 무엇을 허용하든 그 호출자에게는 고장 난 서버다.
 
 ## Errors
 
-도구 페이지는 두 채널을 구분한다(2026-11-07 확인).
+도구 페이지는 두 채널을 구분한다(확인 2026-12-10).
 
 | 채널 | 쓰는 곳 | 형태 |
 |---|---|---|
@@ -53,7 +53,7 @@ Anthropic의 도구 평가 작업("Writing effective tools for agents", 2025-09-
 
 ## State across calls
 
-프로토콜 세션은 없다. 호출 사이에 상태가 필요한 서버는 만드는 도구에서 명시적 핸들을 돌려주고 이후 호출에서 인수로 받는다. 도구 페이지는 이것을 규범이 아닌 설계 지침으로 제시한다(2026-11-07 확인).
+프로토콜 세션은 없다. 호출 사이에 상태가 필요한 서버는 만드는 도구에서 명시적 핸들을 돌려주고 이후 호출에서 인수로 받는다. 도구 페이지는 이것을 규범이 아닌 설계 지침으로 제시한다(확인 2026-12-10).
 
 - **핸들은 이름이지 자격 증명이 아니다.** 인증 서버는 호출마다 호출자와 핸들을 대조해 확인한다. 인증이 없는 서버는 핸들을 고엔트로피(UUIDv4 등)로 만들고 수명을 짧게 둔다.
 - **핸들은 불투명하게 유지한다.** 구조를 인코딩하면 파싱과 추측을 부른다.
@@ -81,7 +81,7 @@ Anthropic의 도구 평가 작업("Writing effective tools for agents", 2025-09-
 
 ## Server instructions
 
-`server/discover`는 `instructions`를 돌려줄 수 있다. 호스트가 모델 컨텍스트에 넣어 서버 기능이 어떻게 맞물리는지 설명할 수 있는 텍스트다(discover 페이지, 2026-11-07 확인). 유지보수자의 지침(server-instructions 글, 2025-11-03, 2026-11-07 확인):
+`server/discover`는 `instructions`를 돌려줄 수 있다. 호스트가 모델 컨텍스트에 넣어 서버 기능이 어떻게 맞물리는지 설명할 수 있는 텍스트다(discover 페이지, 확인 2026-12-10). 유지보수자의 지침(server-instructions 글, 2025-11-03, 확인 2026-12-10):
 
 - 도구와 리소스가 스스로 전달할 수 없는 것을 적는다. 도구 사이의 순서, 도구 사이 관계, 속도 한도, 운용 제약이다.
 - 도구 설명을 반복하지 않는다. 마케팅 문구를 넣지 않는다. 일반적인 행동 지침을 주지 않는다. 설명서를 쓰지 않는다.
@@ -92,7 +92,7 @@ Anthropic의 도구 평가 작업("Writing effective tools for agents", 2025-09-
 
 ## Annotations
 
-`ToolAnnotations`는 네 가지 힌트와 `title`을 담는다. 힌트는 `readOnlyHint`(기본 `false`), `destructiveHint`(기본 `true`), `idempotentHint`(기본 `false`), `openWorldHint`(기본 `true`)다. 기본값은 최악을 가정하고 클라이언트는 서버를 신뢰하지 않는 한 annotation을 신뢰할 수 없는 것으로 다뤄야 한다(**MUST**)(도구 페이지, annotation 글 2026-03-16, 2026-11-07 확인).
+`ToolAnnotations`는 네 가지 힌트와 `title`을 담는다. 힌트는 `readOnlyHint`(기본 `false`), `destructiveHint`(기본 `true`), `idempotentHint`(기본 `false`), `openWorldHint`(기본 `true`)다. 기본값은 최악을 가정하고 클라이언트는 서버를 신뢰하지 않는 한 annotation을 신뢰할 수 없는 것으로 다뤄야 한다(**MUST**)(도구 페이지, annotation 글 2026-03-16, 확인 2026-12-10).
 
 - 사실대로 설정한다. 읽기 전용 도구에는 `readOnlyHint: true`, 추가만 하는 도구에는 `destructiveHint: false`, 닫힌 영역 도구에는 `openWorldHint: false`다. 호스트는 이것으로 언제 확인을 요구할지 정한다.
 - 안전을 이것에 기대지 않는다. "신뢰할 수 없는 서버는 거짓말할 수 있다", 그리고 "도구가 데이터를 유출할 수 없다는 보장이 필요하면 그것은 네트워크 제어나 샌드박스의 일이지 불리언 힌트의 일이 아니다."
@@ -100,24 +100,26 @@ Anthropic의 도구 평가 작업("Writing effective tools for agents", 2025-09-
 
 ## Extensions
 
-확장은 `{vendor-prefix}/{extension-name}` 식별자로 코어 밖 능력을 더하고 "항상 기본으로 꺼져 있으며 명시적 선택이 필요하다"(확장 개요, 2026-11-07 확인). 한쪽이 확장을 갖지 않으면 다른 쪽은 코어 동작으로 물러나거나 요청을 거부해야 한다(**MUST**).
+확장은 `{vendor-prefix}/{extension-name}` 식별자로 코어 밖 능력을 더하고, SEP-3392의 3단계 수명주기(`Experimental → Beta → Stable`, 또는 코어 승격)를 따르며, "항상 기본으로 꺼져 있으며 명시적 선택이 필요하다"(확장 개요, 확인 2026-12-10). 한쪽이 확장을 갖지 않으면 다른 쪽은 코어 동작으로 물러나거나 요청을 거부해야 한다(**MUST**).
 
-| 확장 | 상태(2026-11-07) | 쓰는 때 |
+| 확장 | 상태(2026-12-10) | 쓰는 때 |
 |---|---|---|
 | MCP Apps(`io.modelcontextprotocol/ui`) | Stable | 도구 결과가 호스트가 샌드박스 프레임에 렌더링하는 대화형 UI일 때 |
 | Tasks(`io.modelcontextprotocol/tasks`) | Beta, 코어로 이동 중 | 클라이언트가 `tasks/get`으로 폴링하는 장기 작업. 지원을 선언한 클라이언트에만 작업을 돌려준다 |
-| Skills(`io.modelcontextprotocol/skills`) | Beta | 에이전트 스킬을 지연해서 읽는 리소스로 제공할 때 |
+| Skills(`io.modelcontextprotocol/skills`) | Beta(SEP-2640 Final) | 에이전트 스킬을 지연해서 읽는 리소스로 제공할 때 |
+| Server Cards(`modelcontextprotocol/ext-server-card`) | Beta | 클라이언트가 연결 전에 서버를 살펴볼 수 있도록 서버 메타데이터를 게시할 때 |
+| Events(`modelcontextprotocol/ext-events`) | Beta | 폴링, 푸시, 웹훅으로 전달되는 업스트림 이벤트를 구독할 때 |
 | OAuth Client Credentials, Enterprise-Managed Authorization | Stable | 기계 대 기계 접근과 기업 ID 공급자 정책 |
 
-커뮤니티 클라이언트 지원 표와 Apps 개요는 어떤 호스트가 어떤 확장을 구현했는지가 서로 다르다. 두 목록 대신 대상 호스트에서 확인한다.
+실험 단계 인큐베이션 저장소(`experimental-ext-*`, 2026-11-10 공개된 File Uploads `io.modelcontextprotocol/files` 포함)는 예고 없이 바뀔 수 있으므로 시험할 때는 정확한 커밋이나 태그에 고정한다. 커뮤니티 클라이언트 지원 표와 Apps 개요는 어떤 호스트가 어떤 확장을 구현했는지가 서로 다르다. 두 목록 대신 대상 호스트에서 확인한다.
 
 ## Verify the design
 
-프로토콜 준수([`build-test-ship.ko.md`](build-test-ship.ko.md))는 모델이 도구를 쓸 수 있다는 것을 보여주지 않는다. Anthropic의 도구 평가 방법(2026-11-07 확인): 여러 번, 때로는 수십 번의 도구 호출이 필요한 현실적인 과업을 만들고 각 과업에 검증 가능한 결과를 붙인다. 서식 때문에 정답을 거부하는 검증기를 피하고 시험 세트를 남겨 둔다. 정확도와 함께 호출 수, 토큰, 오류를 추적한다. 실행 기록은 하네스가 요구하는 방식으로 남긴다([`../../harness-engineering/HARNESS_ENGINEERING.ko.md`](../../harness-engineering/HARNESS_ENGINEERING.ko.md)).
+프로토콜 준수([`build-test-ship.ko.md`](build-test-ship.ko.md))는 모델이 도구를 쓸 수 있다는 것을 보여주지 않는다. Anthropic의 도구 평가 방법(확인 2026-12-10): 여러 번, 때로는 수십 번의 도구 호출이 필요한 현실적인 과업을 만들고 각 과업에 검증 가능한 결과를 붙인다. 서식 때문에 정답을 거부하는 검증기를 피하고 시험 세트를 남겨 둔다. 정확도와 함께 호출 수, 토큰, 오류를 추적한다. 실행 기록은 하네스가 요구하는 방식으로 남긴다([`../../harness-engineering/HARNESS_ENGINEERING.ko.md`](../../harness-engineering/HARNESS_ENGINEERING.ko.md)).
 
 ## Sources
 
-> 모든 링크는 2026-11-07에 확인했고 명세 페이지는 `2026-07-28` 판이며 블로그 날짜는 각 페이지에 표시된 값이다.
+> 모든 링크는 확인 2026-12-10 기준이며 명세 페이지는 `2026-07-28` 판이고 블로그 날짜는 각 페이지에 표시된 값이다.
 
 | 주장 | 출처 | 게재 |
 |---|---|---|
@@ -131,7 +133,8 @@ Anthropic의 도구 평가 작업("Writing effective tools for agents", 2025-09-
 | 최초 도구 이름 제안 | <https://modelcontextprotocol.io/seps/986-specify-format-for-tool-names> | 최종 SEP |
 | 서버 지침 지침과 평가 | <https://blog.modelcontextprotocol.io/posts/2025-11-03-using-server-instructions/> | 2025-11-03 |
 | annotation 의미와 한계 | <https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/> | 2026-03-16 |
-| 확장 식별자, 선택제, 상태 | <https://modelcontextprotocol.io/extensions/overview> | 날짜 없음 |
-| Skills 확장의 지연 검색 | <https://modelcontextprotocol.io/extensions/skills/overview> | 날짜 없음 |
-| 도구 설계와 평가 방법 | <https://www.anthropic.com/research/writing-tools-for-agents> | 2025-09-11 |
-| 호스트 출력 경고와 상한 | <https://code.claude.com/docs/en/mcp> | 2026-11-07 확인 |
+| 확장 식별자, 선택제, SEP-3392 수명주기, Beta Server Cards와 Events, 실험 저장소 | <https://modelcontextprotocol.io/extensions/overview> | 갱신 2026-11-20 |
+| Skills 확장의 지연 검색(SEP-2640 Final) | <https://modelcontextprotocol.io/extensions/skills/overview> | 갱신 2026-11-08 |
+| 실험 단계 File Uploads 확장(`io.modelcontextprotocol/files`) | <https://blog.modelcontextprotocol.io/posts/exploring-file-uploads-and-downloads-in-mcp/> | 2026-11-10 |
+| 도구 설계와 평가 방법 | <https://www.anthropic.com/research/writing-tools-for-agents> | 2025-09-11, 갱신 2026-11-29 |
+| 호스트 출력 경고, 상한, 50,000자 디스크 내보내기 임계값 | <https://code.claude.com/docs/en/mcp> | 확인 2026-12-10 |

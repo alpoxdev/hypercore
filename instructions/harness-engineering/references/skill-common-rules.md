@@ -41,11 +41,11 @@ Shared execution rules referenced by `skills/*` so individual skill packages do 
 
 ## Sources
 
-> Checked 2026-11-23.
+> Checked 2026-12-10.
 
 | Claim | Source | Grade |
 |---|---|---|
-| Single source of truth for shared instructions rather than copy-pasting across files | [`../../context-engineering/references/runtime-profiles.md`](../../context-engineering/references/runtime-profiles.md), [`../../agents-md/AGENTS_MD.md`](../../agents-md/AGENTS_MD.md) | `REPO` |
-| Durable disk state across compaction/reset (`HE-L-1`..`HE-L-5`) and resolved-path evidence (`HE-E-1`..`HE-E-5`) | [`../HARNESS_ENGINEERING.md`](../HARNESS_ENGINEERING.md), <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents> (checked 2026-11-03) | `VENDOR` |
-| Untrusted input reaching the loop never changes the goal (`HE-S-2`) | [`../HARNESS_ENGINEERING.md`](../HARNESS_ENGINEERING.md), <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> (checked 2026-11-03) | `PRIMARY` |
-| Behavior-anchored test retention and ban on tautological/history/implementation-coupled tests | `skills/hyper-tdd/SKILL.md`, `skills/hyper-cleanup/rules/test-hygiene.md` (checked 2026-11-23) | `REPO` |
+| Single source of truth for shared instructions rather than copy-pasting across files | [`../../context-engineering/references/runtime-profiles.md`](../../context-engineering/references/runtime-profiles.md), [`../../agents-md/AGENTS_MD.md`](../../agents-md/AGENTS_MD.md) | REPO |
+| Durable disk state across compaction/reset (`HE-L-1`..`HE-L-5`) and resolved-path evidence (`HE-E-1`..`HE-E-5`) | [`../HARNESS_ENGINEERING.md`](../HARNESS_ENGINEERING.md), <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents> (checked 2026-12-10) | VENDOR |
+| Untrusted input reaching the loop never changes the goal (`HE-S-2`) | [`../HARNESS_ENGINEERING.md`](../HARNESS_ENGINEERING.md), <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> (checked 2026-12-10) | PRIMARY |
+| Behavior-anchored test retention and ban on tautological/history/implementation-coupled tests | `skills/hyper-tdd/SKILL.md`, `skills/hyper-cleanup/rules/test-junk.md` (checked 2026-12-10) | REPO |

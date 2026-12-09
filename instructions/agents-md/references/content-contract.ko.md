@@ -25,7 +25,7 @@ Anthropic은 두 번째 관문을 받아들이는 규칙과 쳐내는 규칙으�
 
 > "the file works best when it only holds what Claude couldn't work out from the code itself"
 
-파괴적으로 적용한다. 이 테스트의 기본 결론은 삭제이며, 현재 문서는 그 판단을 기계에도 맡긴다: "`/doctor` suggests cuts for anything Claude can already work out from the code."
+파괴적으로 적용한다. 이 테스트의 기본 결론은 삭제이며, 현재 문서는 그 판단을 자동화한다: "`/doctor` suggests cuts for anything Claude can already work out from the code"이고, `/doctor prompt-audit`(v2.1.283+)는 구형 모델용 지시, 깨진 경로·명령, 서로 모순되는 파일도 함께 짚어 낸다.
 
 ---
 
@@ -99,6 +99,8 @@ GitHub 문서는 이 중 셋을 피할 것으로 명시한다:
 - 모든 규칙에 범위나 관측 가능한 검사를 명시한다.
 - 개념마다 용어 하나를 쓰고, 프로젝트의 기존 어휘를 유지한다.
 - 판단을 바꿀 때만 이유를 적는다. 동기 부여성 산문은 뺀다.
+- 조건절("If you..., then...")보다 직접 명령문(또는 직접 규칙에 짧은 이유를 붙인 형태)을 쓴다. Tsuchida 등(arXiv:2611.04367)은 시험한 하네스–모델 조합 전반에서 조건절 표현의 준수율이 일관되게 낮음을 측정했다.
+- `IMPORTANT`나 전부 대문자 강조를 뺀다. 현재 Claude Code 지침은 최신 모델이 평이한 규칙도 잘 따르며 강조된 규칙은 오히려 과잉 적용한다고 적고, 예외 없는 규칙은 hook이나 deny 규칙에 두라고 안내한다.
 - MUST / SHOULD / MAY는 그 구분이 실제로 행동을 바꿀 때만 나눈다.
 - 저장소 루트에서 실행하지 않는 명령은 작업 디렉터리를 명시한다.
 
@@ -111,7 +113,7 @@ GitHub 문서는 이 중 셋을 피할 것으로 명시한다:
 작성 측면의 두 가지 귀결:
 
 1. **강조하려고 규칙을 반복하지 않는다.** 규칙마다 정본 위치는 하나다. 반복은 강조가 아니라 drift를 만든다.
-2. **완전함보다 progressive disclosure.** 항상 로드되는 파일을 키우는 대신, 전문 절차는 skill이나 링크 문서에 두고 참조한다. Anthropic이 명시한 탈출구가 정확히 이것이다: "Move reference material to skills, which load on-demand."
+2. **완전함보다 progressive disclosure.** 항상 로드되는 파일을 키우는 대신, 전문 절차는 skill이나 링크 문서에 두고 참조한다. Anthropic이 명시한 탈출구가 정확히 이것이다: "Move reference material to skills, which load on demand."
 
 ---
 
@@ -133,12 +135,13 @@ GitHub 문서는 이 중 셋을 피할 것으로 명시한다:
 
 | 출처 | URL | 확인일 |
 |---|---|---|
-| Anthropic — Claude Code best practices | <https://code.claude.com/docs/en/best-practices> | 확인 2026-11-03 |
-| Anthropic — effective context engineering | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 확인 2026-11-03 |
-| Claude Code memory 문서 | <https://code.claude.com/docs/en/memory> | 확인 2026-11-03 |
-| Claude Code features overview | <https://code.claude.com/docs/en/features-overview> | 확인 2026-11-03 |
-| New rules of context engineering (Claude 5) | <https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/> | 확인 2026-11-03 |
-| GitHub Copilot custom instructions | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 확인 2026-11-03 |
+| Anthropic — Claude Code best practices | <https://code.claude.com/docs/en/best-practices> | 확인 2026-12-10 |
+| Anthropic — effective context engineering | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 확인 2026-12-10 |
+| Claude Code memory 문서 | <https://code.claude.com/docs/en/memory> | 확인 2026-12-10 |
+| Claude Code features overview | <https://code.claude.com/docs/en/features-overview> | 확인 2026-12-10 |
+| New rules of context engineering (Claude 5) | <https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/> | 확인 2026-12-10 |
+| GitHub Copilot custom instructions | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 확인 2026-12-10 |
+| Tsuchida 등 — 정책 표현과 준수율 (arXiv:2611.04367) | <https://arxiv.org/html/2611.04367v1> | 확인 2026-12-10 |
 
 ## 함께 읽을 문서
 

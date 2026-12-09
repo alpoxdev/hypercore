@@ -59,7 +59,7 @@ Skill validation은 skill이 "잘 읽힌다"는 것을 증명하는 일이 아�
 
 세트는 아래 그룹을 모두 덮어야 합니다. 그룹별 행 수는 여기서 고정하지 않습니다. 출처가 검증된 개수를 밝히지 않으므로 이 파일은 개수 대신 구성 요구를 둡니다.
 
-이 작업에는 두 수치가 돌아다니고, 둘은 다른 것을 측정합니다. evaluating-skills 페이지의 시작점은 **test case 2~3개**이고, 이는 행동 eval case입니다. Case마다 산출물을 만들어 assertion 단위로 채점합니다(§4). [`trigger-design.ko.md`](trigger-design.ko.md) §3의 **프롬프트 10~20개**는 OpenAI skill eval 지침에서 온 수치로 **트리거 질의**를 셉니다. 트리거 질의는 skill이 켜지는지만 묻고 trigger rate로 판정합니다(`SK-J-1`~`SK-J-6`). 행동 case는 산출물을 채점하고, 트리거 질의는 선택을 채점합니다. 어느 수치도 다른 수치를 대체하지 않으며, 이 파일의 case 수 목표도 아닙니다.
+이 작업에는 두 수치가 돌아다니고, 둘은 다른 것을 측정합니다. evaluating-skills 페이지의 시작점은 **test case 2∼3개**이고, 이는 행동 eval case입니다. Case마다 산출물을 만들어 assertion 단위로 채점합니다(§4). [`trigger-design.ko.md`](trigger-design.ko.md) §3의 **프롬프트 10∼20개**는 OpenAI skill eval 지침에서 온 수치로 **트리거 질의**를 셉니다. 트리거 질의는 skill이 켜지는지만 묻고 trigger rate로 판정합니다(`SK-J-1`∼`SK-J-6`). 행동 case는 산출물을 채점하고, 트리거 질의는 선택을 채점합니다. 어느 수치도 다른 수치를 대체하지 않으며, 이 파일의 case 수 목표도 아닙니다.
 
 - should-trigger
 - should-not-trigger
@@ -154,7 +154,7 @@ Skill이 "성능이 올랐다", "벤치마크를 통과한다", "agentic coding�
 - Deterministic verifier 또는 LLM judge rubric
 - 알려진 누출, 약한 oracle, contamination caveat
 
-짝지은 설계의 실제 사례가 있으니 효용을 주장하기 전에 읽어 볼 만합니다. SWE-Skills-Bench는 skill마다 저장소 commit을 고정하고 요구사항을 도출해 실행 verifier를 만들고, skill별 paired delta를 보고합니다. 그 결과는 공개 skill 98개 중 92개가 통계적으로 유의미한 효과가 없었고 평균 통과율이 76.6%에서 76.9%로 움직였다는 것이었습니다. Skill eval이 낼 수 있어야 하는 답의 형태이자, skill이 도움이 된다고 가정하면 안 된다는 경고입니다(<https://arxiv.org/abs/2603.15401>, 발행 2026-03-16).
+짝지은 설계의 실제 사례가 있으니 효용을 주장하기 전에 읽어 볼 만합니다. SWE-Skills-Bench는 skill마다 저장소 commit을 고정하고 요구사항을 도출해 실행 verifier를 만들고, skill별 paired delta를 보고합니다. 그 결과는 공개 skill 98개 중 92개가 통계적으로 유의미한 효과가 없었고 평균 통과율이 76.6%에서 76.9%로 움직였다는 것이었습니다. Skill eval이 낼 수 있어야 하는 답의 형태이자, skill이 도움이 된다고 가정하면 안 된다는 경고입니다(<https://arxiv.org/abs/2603.15401>, 발행 2026-03-16; v2 2026-10-27).
 
 ## 8. 안전 eval 설계
 
@@ -213,21 +213,21 @@ Skill이 "성능이 올랐다", "벤치마크를 통과한다", "agentic coding�
 | Anthropic `skill-creator`(Skill/plugin) | Eval 세트를 나누고, case마다 새 세션이나 subagent에서 실행하고, assertion을 근거와 함께 채점하며, `benchmark.json`을 집계하고, 두 버전의 blind A/B를 돌리고, 설명 수정안을 제안합니다 | Skill 디렉터리 안 `evals/evals.json`의 test case |
 | `claude plugin eval` | 프롬프트마다 plugin을 켠 경우와 끈 경우를 격리된 세션에서 실행하고, 정의한 grader로 채점하며, threshold 아래면 non-zero로 종료해 CI gate로 쓸 수 있습니다 | Plugin. 트리거 측정에는 `tool_used: Skill` grader |
 
-어느 쪽이든 실행마다 새 세션이 필수입니다. Skill을 작성하며 남은 컨텍스트가 문서에 적힌 지시의 빈틈을 가리기 때문입니다(<https://code.claude.com/docs/en/skills>, 확인 2026-11-03).
+어느 쪽이든 실행마다 새 세션이 필수입니다. Skill을 작성하며 남은 컨텍스트가 문서에 적힌 지시의 빈틈을 가리기 때문입니다(<https://code.claude.com/docs/en/skills>, 확인 2026-12-10).
 
 ## Sources
 
-> 링크는 다시 읽고 확인 2026-11-03.
+> 링크는 다시 읽고 확인 2026-12-10.
 
 | 주장 | 출처 |
 |---|---|
-| with/without 기준선을 핵심 패턴으로 두는 것, 이전 버전 스냅샷을 기준선으로 쓰는 것, 기준선 없는 개선 주장 금지, 두 조건 모두 통과하는 assertion 제거 — `SK-V-1`~`SK-V-4`의 근거 | <https://agentskills.io/skill-creation/evaluating-skills> |
-| 점수 옆의 사람 검토, case별 구체적 feedback, test case 2~3개 시작 — `SK-V-5`의 근거 | <https://agentskills.io/skill-creation/evaluating-skills> |
+| with/without 기준선을 핵심 패턴으로 두는 것, 이전 버전 스냅샷을 기준선으로 쓰는 것, 기준선 없는 개선 주장 금지, 두 조건 모두 통과하는 assertion 제거 — `SK-V-1`∼`SK-V-4`의 근거 | <https://agentskills.io/skill-creation/evaluating-skills> |
+| 점수 옆의 사람 검토, case별 구체적 feedback, test case 2∼3개 시작 — `SK-V-5`의 근거 | <https://agentskills.io/skill-creation/evaluating-skills> |
 | 반복 횟수, threshold, trigger rate를 트리거 지표로 쓰는 것 | <https://agentskills.io/skill-creation/optimizing-descriptions> |
-| 네 가지 호출 모드, 프롬프트 세트 구성, 트리거 질의 10~20개 수치 | <https://developers.openai.com/blog/eval-skills> |
+| 네 가지 호출 모드, 프롬프트 세트 구성, 트리거 질의 10∼20개 수치 | <https://developers.openai.com/blog/eval-skills> |
 | Skill별 paired delta 설계, 98개 중 92개 결과, 76.6%에서 76.9% 평균 | <https://arxiv.org/abs/2603.15401> |
 | `skill-creator`, `evals/evals.json`, blind A/B 비교, `claude plugin eval`, 새 세션 규칙, CI 종료 코드 | <https://code.claude.com/docs/en/skills> |
 
 ### 근거 등급
 
-위 기준선 규칙은 evaluating-skills 페이지에서 오므로 `PRIMARY`이고, 그 페이지는 with/without 쌍을 선택 사항이 아니라 **핵심 패턴**이라고 부릅니다. 이 파일은 **규범적 case 수를 두지 않습니다**. 확인한 출처 중 검증된 개수를 밝힌 것이 없어 구성 요구가 그 자리를 대신하며, 2~3개라는 값은 출처가 밝힌 시작점으로 인용했습니다. Benchmark 사례는 2026년 논문 하나이며, 모든 skill에 일반화되는 결과가 아니라 따라 만들 설계로 제시했습니다.
+위 기준선 규칙은 evaluating-skills 페이지에서 오므로 `PRIMARY`이고, 그 페이지는 with/without 쌍을 선택 사항이 아니라 **핵심 패턴**이라고 부릅니다. 이 파일은 **규범적 case 수를 두지 않습니다**. 확인한 출처 중 검증된 개수를 밝힌 것이 없어 구성 요구가 그 자리를 대신하며, 2∼3개라는 값은 출처가 밝힌 시작점으로 인용했습니다. Benchmark 사례는 2026년 논문 하나이며, 모든 skill에 일반화되는 결과가 아니라 따라 만들 설계로 제시했습니다.

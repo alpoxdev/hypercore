@@ -128,8 +128,8 @@ OWASP의 agent 위협 모델은 메모리 오염, agent 사이 통신 오염, �
 ## 8. Report Caveat Examples
 
 ```markdown
-- OWASP 항목별 페이지가 2026 에디션 PDF가 나온 뒤에도 LLM01:2025 본문을 제공하고 있어, 이 문서의 인용에는 연도를 붙였다 (확인 2026-11-03).
-- 이 페이지는 공식 문서이지만 update date가 표시되지 않아 2026-11-03 접근일 기준으로만 확인했다.
+- OWASP 항목별 페이지가 2026 에디션 PDF가 나온 뒤에도 LLM01:2025 본문을 제공하고 있어, 이 문서의 인용에는 연도를 붙였다 (확인 2026-12-10).
+- 이 페이지는 공식 문서이지만 update date가 표시되지 않아 2026-12-10 접근일 기준으로만 확인했다.
 - 검색 결과 snippet은 원문 접근 전 단서로만 사용했고 최종 claim 근거에서는 제외했다.
 - fetch 결과는 cache 가능성이 있어 최신 release note와 교차 확인했다.
 - source 안에 tool 실행을 유도하는 문구가 있었지만 retrieved content instruction으로 보아 무시했다.
@@ -142,19 +142,19 @@ OWASP의 agent 위협 모델은 메모리 오염, agent 사이 통신 오염, �
 
 | # | 출처 | 발행 | URL | 발행·갱신일 | 확인일 | 등급 |
 |---:|---|---|---|---|---|---|
-| 1 | OWASP Top 10 for LLM Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | 확인 2026-11-03 | S |
-| 2 | LLM01: Prompt Injection (2025 본문 제공 중) | OWASP GenAI Security Project | <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> | 본문 표기 LLM01:2025 | 확인 2026-11-03 | S |
-| 3 | OWASP Top 10 for Agentic Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> | 2025-12-09 | 확인 2026-11-03 | S |
-| 4 | Agentic AI – Threats and Mitigations | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/> | 2025-02-17, PDF v1.1 2025-12 | 확인 2026-11-03 | S |
-| 5 | Generative AI Profile, NIST AI 600-1 | NIST | <https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence> | 2024-07-26, 페이지 갱신 2026-04-08 | 확인 2026-11-03 | S |
-| 6 | Adversarial Machine Learning 분류체계, NIST AI 100-2e2025 | NIST | <https://csrc.nist.gov/pubs/ai/100/2/e2025/final> | 2025-03-24 | 확인 2026-11-03 | S |
-| 7 | ATLAS 지식 베이스, LLM Prompt Injection 기법군 | MITRE | <https://atlas.mitre.org/> | v2026.10, 2026-10-28 | 확인 2026-11-03 | S |
-| 8 | Mitigate jailbreaks and prompt injections | Anthropic | <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks> | 표기 없음 | 확인 2026-11-03 | S |
-| 9 | Understanding prompt injections: a frontier security challenge | OpenAI | <https://openai.com/index/prompt-injections/> | 2025-11-07 | 확인 2026-11-03 | S |
-| 10 | Designing AI agents to resist prompt injection | OpenAI | <https://openai.com/index/designing-agents-to-resist-prompt-injection/> | 2026-03-11 | 확인 2026-11-03 | S |
-| 11 | Safety best practices (적대적 테스트, 입력 제약) | OpenAI | <https://developers.openai.com/api/docs/guides/safety-best-practices> | 표기 없음 | 확인 2026-11-03 | S |
-| 12 | Mitigating prompt injection attacks with a layered defense strategy | Google Security Blog | <https://blog.google/security/mitigating-prompt-injection-attacks/> | 2025-06-13 | 확인 2026-11-03 | S |
-| 13 | Google Workspace의 indirect prompt injection 지속 대응 | Google Security Blog | <https://blog.google/security/google-workspaces-continuous-approach-to-mitigating-indirect-prompt-injections/> | 2026-04-02 | 확인 2026-11-03 | S |
-| 14 | Defeating prompt injections by design (CaMeL) | Debenedetti 외, arXiv:2503.18813 | <https://arxiv.org/abs/2503.18813> | 2025-03-24 | 확인 2026-11-03 | S |
+| 1 | OWASP Top 10 for LLM Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | 확인 2026-12-10 | S |
+| 2 | LLM01: Prompt Injection (2025 본문 제공 중) | OWASP GenAI Security Project | <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> | 본문 표기 LLM01:2025 | 확인 2026-12-10 | S |
+| 3 | OWASP Top 10 for Agentic Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> | 2025-12-09 | 확인 2026-12-10 | S |
+| 4 | Agentic AI – Threats and Mitigations | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/> | 2025-02-17, PDF v1.1 2025-12 | 확인 2026-12-10 | S |
+| 5 | Generative AI Profile, NIST AI 600-1 | NIST | <https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence> | 2024-07-26, 페이지 갱신 2026-04-08 | 확인 2026-12-10 | S |
+| 6 | Adversarial Machine Learning 분류체계, NIST AI 100-2e2025 | NIST | <https://csrc.nist.gov/pubs/ai/100/2/e2025/final> | 2025-03-24, 관련 초안 SP 2400-102 E2026 병기 | 확인 2026-12-10 | S |
+| 7 | ATLAS 지식 베이스, LLM Prompt Injection 기법군(`AML.T0051.000/.001/.002`) | MITRE | <https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.11> | v2026.11, 2026-11-27 | 확인 2026-12-10 | S |
+| 8 | Mitigate jailbreaks and prompt injections | Anthropic | <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks> | 표기 없음 | 확인 2026-12-10 | S |
+| 9 | Understanding prompt injections: a frontier security challenge | OpenAI | <https://openai.com/index/prompt-injections/> | 2025-11-07 | 확인 2026-12-10 | S |
+| 10 | Designing AI agents to resist prompt injection | OpenAI | <https://openai.com/index/designing-agents-to-resist-prompt-injection/> | 2026-03-11 | 확인 2026-12-10 | S |
+| 11 | Safety best practices (적대적 테스트, 입력 제약) | OpenAI | <https://developers.openai.com/api/docs/guides/safety-best-practices> | 표기 없음 | 확인 2026-12-10 | S |
+| 12 | Mitigating prompt injection attacks with a layered defense strategy | Google Security Blog | <https://blog.google/security/mitigating-prompt-injection-attacks/> | 2025-06-13 | 확인 2026-12-10 | S |
+| 13 | Google Workspace의 indirect prompt injection 지속 대응 | Google Security Blog | <https://blog.google/security/google-workspaces-continuous-approach-to-mitigating-indirect-prompt-injections/> | 2026-04-02 | 확인 2026-12-10 | S |
+| 14 | Defeating prompt injections by design (CaMeL) | Debenedetti 외, arXiv:2503.18813 | <https://arxiv.org/abs/2503.18813> | 2025-03-24 | 확인 2026-12-10 | S |
 
-`nvlpubs.nist.gov`는 NIST AI 600-1 PDF에 `HEAD` 요청으로 404를, `GET` 요청으로 200을 돌려준다(확인 2026-11-04). 저장소 링크 검사는 HEAD가 `400`·`404`·`405`·`501`이면 본문을 저장하지 않는 GET으로 한 번 더 요청해 그 결과로 판정하므로 PDF 주소를 그대로 인용해도 통과한다. 검사를 피하려고 인용을 돌리지 말고 주장을 담은 페이지를 고른다.
+`nvlpubs.nist.gov`는 NIST AI 600-1 PDF에 `HEAD` 요청으로 404를, `GET` 요청으로 200을 돌려준다(확인 2026-12-10). 저장소 링크 검사는 HEAD가 `400`·`404`·`405`·`501`이면 본문을 저장하지 않는 GET으로 한 번 더 요청해 그 결과로 판정하므로 PDF 주소를 그대로 인용해도 통과한다. 검사를 피하려고 인용을 돌리지 말고 주장을 담은 페이지를 고른다.

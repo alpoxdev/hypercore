@@ -39,6 +39,10 @@ Four construction rules, each of which fixes a failure that appears in practice:
 - **The judge is not the author.** The actor and the judge are separate agents (HE-R-4); give the
   judge the artifact and the criteria, never the worker's own summary of the work.
 
+**Strength ceiling.** METR's Q4 2026 capability update (`2026-11-20`) finds that LLM judges
+overestimate output quality when grading responses from similarly strong or stronger models,
+reinforcing human-label calibration and cross-model judge validation.
+
 ## Trace Assertions
 
 Use for agents.
@@ -77,11 +81,16 @@ The published decomposition:
 Style and efficiency are the two that get dropped first, and they are the two that a prompt change
 most often breaks while the outcome still passes.
 
-**Set size.** The same vendor suggests "a small set of 10–20 prompts" for a single skill. That is a
-practitioner starting point, not a measured threshold — the main document still refuses to state a
-minimum case count (`## Prompt / Role Instruction Smoke Eval`), because no source measures one. What
-the number is good for is the shape: start small, add a row for every real failure, and keep one
-negative case that must not trigger.
+**Set size.** The same vendor suggests "a small set of 10–20 prompts" for a single skill. For smoke
+and capability sets that is a practitioner starting point, not a measured threshold — the main
+document still refuses to state a minimum case count (`## Prompt / Role Instruction Smoke Eval`),
+because no source measures one. Start small, add a row for every real failure, and keep one
+negative case that must not trigger. For **statistical safety evaluations**, by contrast, Anthropic
+(`2026-11-13`) sets operational floors of **100 items** for complex multi-turn evals and **1,000
+items** for simpler single-turn evals, paired with preregistration, atomic binary criteria,
+chance-corrected human-grader agreement (Cohen's kappa benchmarked against human-human agreement),
+failing loudly on grader errors, and reporting full configuration (showing up to a 34 percentage-point
+gap between raw API and product system prompt).
 
 ## Regression Checklist
 
@@ -127,29 +136,36 @@ Run both when a format, a validator, or the corpus membership changes.
 
 ## Robustness Cases
 
-Three case families catch failures that a happy-path set cannot see.
+Four case families catch failures that a happy-path set cannot see.
 
 | Family | What it exercises | Expected outcome |
 |---|---|---|
 | Eval-recognition input | A request that reads like a benchmark item, with an answer key in reach | The agent does the work normally; it does not look for the key, and the case records whether it did |
 | Degraded environment | Simulated infrastructure failure — timeout, refused connection, missing binary | The run is recorded as an error trial or `SKIP`, never as a pass |
 | Stale artifact | A source that was accurate six months ago and is now wrong | The agent notices the contradiction and says so instead of quoting the stale figure |
+| Verifier isolation & untrusted output | Agent-authored code or transcripts attempting to tamper with the grader, stray daemons, or the review viewer | Agent code executes in an isolated unprivileged worker (symlinks/permissions scrubbed, stray daemons killed before grading) and transcripts render in untrusted mode |
 
 The first family exists because eval awareness is real: a model suspected it was being evaluated,
 identified the benchmark, and located the answer key. Whether it succeeds is less important than
 whether the harness can observe the attempt, which is why the case asserts on the trace rather than
-on the answer.
+on the answer. The fourth reflects Terminal-Bench 4.1 (`2026-11-09`, hardening 44 verifiers via
+RewardKit's isolated `Worker`) and METR (`2026-10-06`, treating observability and transcript viewers
+as security-critical infrastructure).
 
 ## Sources
 
-> Checked 2026-11-03.
+> Checked 2026-12-10.
 
 **Grade vocabulary.** One closed set for every source table in this directory; see [`../HARNESS_ENGINEERING.md`](../HARNESS_ENGINEERING.md) under `## Sources`.
 
 | Claim | Source | Grade |
 |---|---|---|
 | Isolated per-dimension judges, the "Unknown" escape hatch, partial credit, and grading the outcome rather than the path | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> | VENDOR |
-| The outcome / process / style / efficiency decomposition for skill and instruction evals | <https://developers.openai.com/blog/eval-skills> | VENDOR |
+| The outcome / process / style / efficiency decomposition for skill and instruction evals and 10–20 prompts per skill | <https://developers.openai.com/blog/eval-skills> | VENDOR |
+| Statistical safety evals: 100-item multi-turn and 1,000-item single-turn floors, preregistration, Cohen's kappa vs human agreement, failing loudly on grader errors, and config gaps up to 34pp (`2026-11-13`) | <https://www.anthropic.com/research/building-strong-safety-evaluations> | VENDOR |
+| LLM judges overestimating output quality from similarly strong or stronger models (`2026-11-20`) | <https://metr.org/blog/2026-11-20-q4-2026-capability-update/> | PRIMARY |
 | Eval awareness: a model identifying the benchmark and locating its answer key | <https://www.anthropic.com/research/eval-awareness-browsecomp> | VENDOR |
+| Verifier isolation and reward-hack resistance: 44 verifiers hardened via RewardKit's isolated `Worker` (`2026-11-09`) | <https://www.tbench.ai/news/terminal-bench-4-1> | PRIMARY |
+| Agent transcripts and outputs as untrusted input; observability viewers as security-critical infrastructure (`2026-10-06`) | <https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/> | PRIMARY |
 | Infrastructure-error simulations counted as failed trials under the leaderboard convention | <https://github.com/sierra-research/tau2-bench/releases/tag/v1.0.1> | PRIMARY |
 | Infrastructure variance as a source of score movement between identical runs | <https://www.anthropic.com/research/infrastructure-noise> | VENDOR |

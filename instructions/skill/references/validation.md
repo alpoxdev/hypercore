@@ -154,7 +154,7 @@ Required records:
 - Deterministic verifier or LLM judge rubric
 - Known leakage, weak oracle, and contamination caveats
 
-A worked example of the paired design exists and is worth reading before making a utility claim: SWE-Skills-Bench pins each skill to a repository commit, derives requirements, builds executable verifiers, and reports a per-skill paired delta. Its result — 92 of 98 skills with no statistically significant effect, and an average pass ratio moving from 76.6% to 76.9% — is the kind of answer a skill eval should be able to produce, and it is a warning against assuming a skill helps (<https://arxiv.org/abs/2603.15401>, published 2026-03-16).
+A worked example of the paired design exists and is worth reading before making a utility claim: SWE-Skills-Bench pins each skill to a repository commit, derives requirements, builds executable verifiers, and reports a per-skill paired delta. Its result — 92 of 98 skills with no statistically significant effect, and an average pass ratio moving from 76.6% to 76.9% — is the kind of answer a skill eval should be able to produce, and it is a warning against assuming a skill helps (<https://arxiv.org/abs/2603.15401>, published 2026-03-16; v2 2026-10-27).
 
 ## 8. Safety eval design
 
@@ -213,11 +213,11 @@ Two tools implement the layout and comparisons described above, which is why the
 | Anthropic `skill-creator` (Skill / plugin) | Splits the eval set, runs each case in a fresh session or subagent, grades assertions with evidence, aggregates `benchmark.json`, runs a blind A/B between two versions, and proposes description edits | Test cases in `evals/evals.json` inside the skill directory |
 | `claude plugin eval` | Runs each prompt with and without the plugin in isolated sessions, scores with graders you define, and exits non-zero below a threshold so CI can gate on it | A plugin; `tool_used: Skill` graders to measure triggering |
 
-Either way, a fresh session per run is mandatory: leftover context from authoring the skill masks gaps in the written instructions (<https://code.claude.com/docs/en/skills>, checked 2026-11-03).
+Either way, a fresh session per run is mandatory: leftover context from authoring the skill masks gaps in the written instructions (<https://code.claude.com/docs/en/skills>, checked 2026-12-10).
 
 ## Sources
 
-> Links re-read and re-checked 2026-11-03.
+> Links re-read and re-checked 2026-12-10.
 
 | Claim | Source |
 |---|---|

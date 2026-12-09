@@ -115,7 +115,7 @@ PuppyGraph의 경고가 여기에 가장 잘 적용된다. 어떤 작업을 별�
 | 실패 | 분기 개수가 기록되지 않아 실패를 재현할 수 없다(GE-E-3) |
 | 평가 | 항목별 정확성과 수집의 정렬·중복 제거 규칙 |
 
-LangGraph는 이것을 map-reduce로 문서화한다. 엣지가 미리 정해지지 않았고, 노드가 하나 이상의 하류 노드로 작업을 동적으로 보낸다. Google Cloud의 `parallel_worker`는 목록 입력에 대한 같은 모양이며, 결과를 입력 순서로 모은다.
+LangGraph는 이것을 map-reduce로 문서화한다. 엣지가 미리 정해지지 않았고, 노드가 하나 이상의 하류 노드로 작업을 동적으로 보낸다. Google Cloud의 `parallel_worker`는 목록 입력에 대한 같은 모양이며, 결과를 입력 순서로 모은다. Claude Code의 동적 워크플로는 같은 패턴에 명시적인 런타임 상한을 둔다. 기본 동시 에이전트 16개(`CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`로 1∼256개 설정 가능), `parallel()`/`pipeline()`당 최대 4,096개 항목, 실행당 최대 1,000회 `agent()` 호출이다.
 
 ## P8 — 중첩 그래프(워크플로를 노드로)
 
@@ -149,16 +149,16 @@ Microsoft는 sub-workflow를 더 큰 그래프 안의 executor로 문서화하�
 
 ## Sources
 
-> 링크는 확인 2026-11-03에 모두 직접 열어 전체를 읽었고, 이전(redirect) 없이 응답한다.
+> 링크는 확인 2026-12-10에 모두 직접 열어 전체를 읽었고, 이전(redirect) 없이 응답한다.
 
 | 주장 | 출처 | 발행·갱신 |
 |---|---|---|
 | 다섯 가지 워크플로 패턴, sectioning과 voting, "고정된 하위 작업으로 분해" | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, 갱신 2026-10-09 |
 | 규모가 큰 orchestrator-worker, 위임 계약, subagent 50개, 노력 배분 | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, 갱신 2026-10-09 |
-| `JoinNode`의 출력 형태, 하류에서 드러나는 join 실패 | <https://adk.dev/graphs/routes/> | 날짜 표기 없음 |
+| `JoinNode`의 출력 형태, 하류에서 드러나는 join 실패 | <https://adk.dev/graphs/routes/> | 갱신 2026-12-09 |
 | 결정적 라우터와 agent router, 엣지 목록, 동적 노드, 워크플로를 노드로, 입력 순서대로 결과를 모으는 `parallel_worker=True` | <https://cloud.google.com/blog/topics/developers-practitioners/graph-workflows-in-adk-everything-you-need-to-know> | 2026-09-30 |
-| map-reduce용 `Send`, reducer, 노드당 라우팅 방식 하나 | <https://docs.langchain.com/oss/python/langgraph/graph-api> | 날짜 표기 없음 |
+| map-reduce용 `Send`, reducer, 노드당 라우팅 방식 하나 | <https://docs.langchain.com/oss/python/langgraph/graph-api> | 갱신 2026-12-07 |
 | agents as tools와 handoff | <https://openai.github.io/openai-agents-python/multi_agent/> | 날짜 표기 없음 |
 | executor로서의 sub-workflow, 슈퍼스텝 실행 모델 | <https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/> | 2026-10-22, 갱신 2026-10-28 |
 | 토폴로지 목록, 가장 흔한 실패로서의 과잉 설계, 노드 추가 비용 | <https://www.puppygraph.com/learn/graph-engineering> | 2026-08-24 |
-| 계획을 스크립트에 두는 동적 워크플로, 항목별 병렬 에이전트 | <https://code.claude.com/docs/en/workflows> | 날짜 표기 없음 |
+| 계획을 스크립트에 두는 동적 워크플로, 항목별 병렬 에이전트, 동시성·항목·호출 상한 | <https://code.claude.com/docs/en/workflows> | 갱신 2026-12-03 |

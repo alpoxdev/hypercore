@@ -91,9 +91,9 @@ A node is the unit of work and the unit of test. LangChain's worked example puts
 
 ## Durability
 
-- **GE-D-1.** Checkpoints happen at declared boundaries: at the end of a graph step in LangGraph, at the end of each superstep in Microsoft Agent Framework, where all executors in that superstep have completed.
+- **GE-D-1.** Checkpoints happen at declared boundaries: at the end of a graph step in LangGraph, and at the end of each superstep in Microsoft Agent Framework, where all executors in that superstep have completed (in Python `1.13.0+`, workflows also write an entry checkpoint before the first superstep and on request-event response delivery).
 - **GE-D-2.** Resume semantics are declared as "what re-runs". LangGraph restarts the node from its beginning when it resumes, so code before an `interrupt()` runs again; ADK's dynamic nodes instead replay completed child calls from history. Both are defensible; an undeclared one is not. Side effects belong in a node whose replay is safe.
-- **GE-D-3.** Checkpoint storage is a trust boundary. Microsoft's documentation is direct: never load checkpoints from untrusted or potentially tampered sources.
+- **GE-D-3.** Checkpoint storage is a trust boundary. Microsoft's documentation is direct: never load checkpoints from untrusted or potentially tampered sources, and its built-in pickle-backed stores in Python `1.13.0+` enforce a restricted unpickler (`allowed_checkpoint_types`).
 
 ## Human-in-the-loop
 
@@ -175,7 +175,7 @@ The decision procedure, with the questions in order, is in [`references/when-not
 
 ## Sources
 
-> Links checked 2026-11-03: every one was opened and read in full, and every one resolves without a redirect.
+> Links checked 2026-12-10: every one was opened and read in full, and every one resolves without a redirect.
 
 | Claim | Source | Published / updated |
 |---|---|---|
@@ -184,12 +184,12 @@ The decision procedure, with the questions in order, is in [`references/when-not
 | Definition including shared state, loop-vs-graph table, four ceilings, topologies, execution vs knowledge graph, failure modes, observability | <https://www.puppygraph.com/learn/graph-engineering> | 2026-08-24 |
 | Graph Engineering as a paradigm after prompt, context, harness, and loop engineering; System Intelligence | <https://arxiv.org/abs/2608.21156> | v1 2026-08-21, v2 2026-08-26 |
 | Executors, edges, graph-based vs functional APIs, superstep checkpoints, requests saved in checkpoints | <https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/> | 2026-10-22, updated 2026-10-28 |
-| Checkpoint trust boundary, checkpoint at superstep end, human-in-the-loop request/response | <https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints> | updated 2026-11-01 |
-| Nodes, edges, reducers per state key, `Command(goto)`, `Send` for map-reduce, one routing mechanism per node | <https://docs.langchain.com/oss/python/langgraph/graph-api> | no date shown |
-| Dynamic interrupts, resume via `Command(resume=...)`, node restarts from its beginning, parallel interrupts | <https://docs.langchain.com/oss/python/langgraph/interrupts> | no date shown |
+| Checkpoint trust boundary, checkpoint at superstep end, Python `1.13.0+` entry checkpoints and restricted unpickler, human-in-the-loop request/response | <https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints> | 2026-11-01 (updated 2026-12-02) |
+| Nodes, edges, reducers per state key, `Command(goto)`, `Send` for map-reduce, one routing mechanism per node | <https://docs.langchain.com/oss/python/langgraph/graph-api> | updated 2026-12-07 |
+| Dynamic interrupts, resume via `Command(resume=...)`, node restarts from its beginning, parallel interrupts | <https://docs.langchain.com/oss/python/langgraph/interrupts> | updated 2026-12-03 |
 | Agents as tools vs handoffs; orchestration via LLM vs via code | <https://openai.github.io/openai-agents-python/multi_agent/> | no date shown |
 | Workflows vs agents, five workflow patterns, simplicity principle, sectioning vs voting | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, updated 2026-10-09 |
 | 90.2% gain, ~4x and ~15x token multipliers, fifty subagents, fit criteria, effort scaling | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, updated 2026-10-09 |
-| `JoinNode` semantics, cycle not bounded automatically, route values, dynamic workflows | <https://adk.dev/graphs/routes/> | no date shown |
-| Node types, edges array, `DEFAULT_ROUTE`, graph vs dynamic taxonomy | <https://adk.dev/graphs/> | no date shown |
-| Dynamic workflow as a script holding the plan; verifier treats unchecked claims as unverified | <https://code.claude.com/docs/en/workflows> | no date shown |
+| `JoinNode` semantics, cycle not bounded automatically, route values, dynamic workflows | <https://adk.dev/graphs/routes/> | updated 2026-12-09 |
+| Node types, edges array, `DEFAULT_ROUTE`, graph vs dynamic taxonomy | <https://adk.dev/graphs/> | updated 2026-12-09 |
+| Dynamic workflow as a script holding the plan; verifier treats unchecked claims as unverified | <https://code.claude.com/docs/en/workflows> | updated 2026-12-03 |

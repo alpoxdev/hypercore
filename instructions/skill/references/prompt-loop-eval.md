@@ -4,7 +4,7 @@
 
 This document is the standard for designing a skill as a **small, repeatable agent program** rather than a single prompt. `SKILL.md` is the program's entrypoint, and `rules/`, `references/`, `scripts/`, and `assets/` are modules loaded on demand.
 
-Source snapshot: 2026-11-03. Every URL in §12 was re-read on that date.
+Source snapshot: 2026-12-10. Every URL in §12 was re-read on that date.
 
 ## 1. Core principles
 
@@ -144,7 +144,7 @@ Rules:
 - Break results down by task type, repository, difficulty, and failure class rather than looking only at an aggregate score.
 - When public tests are weak, add hidden tests, differential checks, or oracle refinement.
 
-The strongest published example of this discipline for skills is SWE-Skills-Bench (2026-03-16): it pins each skill to a repository commit, derives per-repository requirements, builds executable verifiers, and reports a paired per-skill delta. 92 of 98 skills showed no significant effect and the average pass ratio moved from 76.6% to 76.9% <https://arxiv.org/abs/2603.15401>. Treat that result as a design to copy, not as a verdict on any individual skill.
+The strongest published example of this discipline for skills is SWE-Skills-Bench (2026-03-16; v2 2026-10-27): it pins each skill to a repository commit, derives per-repository requirements, builds executable verifiers, and reports a paired per-skill delta. 92 of 98 skills showed no significant effect and the average pass ratio moved from 76.6% to 76.9% <https://arxiv.org/abs/2603.15401>. Treat that result as a design to copy, not as a verdict on any individual skill.
 
 ## 7. Authoring a source-grounded skill
 
@@ -176,8 +176,8 @@ A skill competes with every other installed skill for the selector's attention, 
 |---|---|---|
 | Metadata cost per skill | ~100 tokens, always loaded | Forty installed skills cost roughly 4,000 tokens before any work starts |
 | Codex listing | 2% of the model context, or 8,000 characters when unknown; raised to at most 10,000 tokens by `skills.max_context_tokens` | Descriptions shorten first; skills can be dropped from the list with a warning |
-| Claude Code listing | 1% of the model context; 1,536 characters per entry | Descriptions drop starting with the least-invoked skills |
-| Anthropic API | At most 20 skills per request | Consolidate, or route requests to different skill sets |
+| Claude Code listing | 1% of the model context; 1,536 characters per entry; 5,000/25,000-token post-compaction re-attach caps | Descriptions drop starting with the least-invoked skills |
+| Anthropic API | At most 20 skills per request (Skills API GA; no beta header required) | Consolidate, or route requests to different skill sets |
 
 Operational rules that follow:
 
@@ -227,7 +227,7 @@ This authoring loop is a human-supervised turn-based loop. When the loop runs un
 
 ## 12. Sources
 
-> Links re-read and re-checked 2026-11-03. OpenAI Codex documentation lives at `learn.chatgpt.com/docs/*`; the Anthropic engineering note now redirects to `/research/`, and the canonical URL below is the redirect target.
+> Links re-read and re-checked 2026-12-10. OpenAI Codex documentation lives at `learn.chatgpt.com/docs/*`; the Anthropic engineering note now redirects to `/research/`, and the canonical URL below is the redirect target.
 
 | Claim | Source |
 |---|---|
@@ -236,27 +236,21 @@ This authoring loop is a human-supervised turn-based loop. When the loop runs un
 | The seven artifact-audit categories and their severity labels | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise> |
 | Treating third-party skills as subjects of code review, version pinning with re-review, and the scan coverage gap | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise> |
 | ~100 tokens of metadata per skill | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview> |
-| The 20-skills-per-request API limit | <https://platform.claude.com/docs/en/build-with-claude/skills-guide> |
+| Skills API GA status (no beta header) and the 20-skills-per-request API limit | <https://platform.claude.com/docs/en/build-with-claude/skills-guide> |
 | The Codex listing budget, `skills.max_context_tokens`, and `[[skills.config]]` | <https://learn.chatgpt.com/docs/build-skills> |
-| The Claude Code listing budget, the 1,536-character entry cap, least-invoked-first dropping, and `skillOverrides` | <https://code.claude.com/docs/en/skills> |
+| The Claude Code listing budget, 1,536-character entry cap, least-invoked-first dropping, post-compaction re-attach caps (5,000/25,000 tokens), and `skillOverrides` | <https://code.claude.com/docs/en/skills> |
 | The paired per-skill delta design and the 92-of-98 result | <https://arxiv.org/abs/2603.15401> |
 
-### Cited URLs
+### Additional cited URLs
 
-- OpenAI Codex Agent Skills: <https://learn.chatgpt.com/docs/build-skills>
 - OpenAI API Skills: <https://developers.openai.com/api/docs/guides/tools-skills>
 - OpenAI agent evals: <https://developers.openai.com/api/docs/guides/agent-evals>
 - OpenAI skill eval guidance: <https://developers.openai.com/blog/eval-skills>
 - Anthropic Agent Skills engineering note: <https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills>
-- Anthropic Agent Skills overview: <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>
-- Anthropic Agent Skills API guide: <https://platform.claude.com/docs/en/build-with-claude/skills-guide>
 - Anthropic skill authoring best practices: <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>
-- Anthropic Agent Skills enterprise security: <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise>
-- Claude Code skills: <https://code.claude.com/docs/en/skills>
 - Anthropic prompt/eval docs: <https://platform.claude.com/docs/en/test-and-evaluate/develop-tests>
 - Agent Skills specification: <https://agentskills.io/specification>
 - Agent Skills best practices: <https://agentskills.io/skill-creation/best-practices>
-- Agent Skills, evaluating output quality: <https://agentskills.io/skill-creation/evaluating-skills>
 - Vercel `skills` CLI: <https://github.com/vercel-labs/skills>
 - ReAct: <https://arxiv.org/abs/2210.03629>
 - Reflexion: <https://arxiv.org/abs/2303.11366>
@@ -270,9 +264,8 @@ This authoring loop is a human-supervised turn-based loop. When the loop runs un
 - LiveCodeBench: <https://arxiv.org/abs/2403.07974>
 - LiveBench: <https://arxiv.org/abs/2406.19314>
 - SWE-bench Verified: <https://openai.com/index/introducing-swe-bench-verified/>
-- SWE-Skills-Bench: <https://arxiv.org/abs/2603.15401>
-- OWASP Top 10 for LLM Applications: <https://genai.owasp.org/llm-top-10/>
-- NIST AI Risk Management Framework: <https://www.nist.gov/itl/ai-risk-management-framework>
+- OWASP Top 10 for LLM Applications 2026: <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/>
+- NIST SI Risk Management Framework (AI RMF 1.0 & draft SI RMF 2.0 / NIST SP 2400-101, released 2026-12-09; comments due 2027-02-08): <https://www.nist.gov/itl/ai-risk-management-framework>
 
 ### Evidence grade
 

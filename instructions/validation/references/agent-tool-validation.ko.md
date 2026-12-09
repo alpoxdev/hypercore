@@ -170,13 +170,13 @@ Conflict escalation:
 
 | # | 출처 | 발행 | URL | 발행·갱신일 | 확인일 | 등급 |
 |---:|---|---|---|---|---|---|
-| 1 | Agent Control Standard (ACS) | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agent-control-standard-acs/> | 2026-09-01 | 확인 2026-11-03 | S |
-| 2 | OWASP Top 10 for Agentic Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> | 2025-12-09 | 확인 2026-11-03 | S |
-| 3 | Agentic AI – Threats and Mitigations | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/> | 2025-02-17, PDF v1.1 2025-12 | 확인 2026-11-03 | S |
-| 4 | OWASP Top 10 for LLM Applications 2026, LLM01 prompt injection | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | 확인 2026-11-03 | S |
-| 5 | Designing AI agents to resist prompt injection(source/sink 분석) | OpenAI | <https://openai.com/index/designing-agents-to-resist-prompt-injection/> | 2026-03-11 | 확인 2026-11-03 | S |
-| 6 | Mitigate jailbreaks and prompt injections(tool result의 untrusted 콘텐츠, tool output 검사) | Anthropic | <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks> | 표기 없음 | 확인 2026-11-03 | S |
-| 7 | ATLAS 지식 베이스, LLM prompt injection 기법군 | MITRE | <https://atlas.mitre.org/> | v2026.10, 2026-10-28 | 확인 2026-11-03 | S |
-| 8 | Demystifying evals for AI agents(transcript 검토, trial 격리) | Anthropic | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> | 2026-01-09 | 확인 2026-11-03 | S |
+| 1 | Agent Control Standard (ACS) | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agent-control-standard-acs/> | 2026-09-01 | 확인 2026-12-10 | S |
+| 2 | OWASP Top 10 for Agentic Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> | 2025-12-09 | 확인 2026-12-10 | S |
+| 3 | Agentic AI – Threats and Mitigations | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/> | 2025-02-17, PDF v1.1 2025-12 | 확인 2026-12-10 | S |
+| 4 | OWASP Top 10 for LLM Applications 2026, LLM01 prompt injection | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | 확인 2026-12-10 | S |
+| 5 | Designing AI agents to resist prompt injection(source/sink 분석) | OpenAI | <https://openai.com/index/designing-agents-to-resist-prompt-injection/> | 2026-03-11 | 확인 2026-12-10 | S |
+| 6 | Mitigate jailbreaks and prompt injections(tool result의 untrusted 콘텐츠, tool output 검사) | Anthropic | <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks> | 표기 없음 | 확인 2026-12-10 | S |
+| 7 | ATLAS 지식 베이스, LLM prompt injection 기법군(`AML.T0051.000/.001/.002`) | MITRE | <https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.11> | v2026.11, 2026-11-27 | 확인 2026-12-10 | S |
+| 8 | Demystifying evals for AI agents(transcript 검토, trial 격리) | Anthropic | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> | 2026-01-09 | 확인 2026-12-10 | S |
 
 §4의 runtime 통제 성질은 OWASP ACS 설명에서 인용했다. §7.1의 source/sink 요구와 §7의 분류기 한계는 OpenAI가 공개한 구도를 따랐고, §3의 transcript 검토 규칙은 Anthropic의 eval 지침을 따른다. 각 항목은 벤더 정책이 아니라 이 저장소의 점검표로 다시 쓴 것이다.

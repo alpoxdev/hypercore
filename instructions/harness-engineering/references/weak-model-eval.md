@@ -53,10 +53,10 @@ Record one row per run: date, runtime, model, scenario, run number, `omissions.s
 
 ## Sources
 
-> Checked 2026-11-23.
+> Checked 2026-12-10.
 
 | Claim | Source | Grade |
 |---|---|---|
-| Banner, state-file, and closing-checklist contracts the scorer checks | `skills/hyper/SKILL.md`, `skills/hyper-debug/SKILL.md`, `skills/hyper-debug/rules/working-loop.md` in this repository | `REPO` |
-| Repeated runs per case and behavioral checks kept apart from end-to-end outcome | [`measurement.md`](measurement.md), [`../HARNESS_ENGINEERING.md`](../HARNESS_ENGINEERING.md) | `REPO` |
-| omp and Codex flags | `omp --help` (omp v19.1.1) and `codex exec --help`, run 2026-11-23 | `REPO` |
+| Banner, state-file, and closing-checklist contracts the scorer checks | `skills/hyper/SKILL.md`, `skills/hyper-debug/SKILL.md`, `skills/hyper-debug/rules/working-loop.md` in this repository | REPO |
+| Repeated runs per case and behavioral checks kept apart from end-to-end outcome | [`measurement.md`](measurement.md), [`../HARNESS_ENGINEERING.md`](../HARNESS_ENGINEERING.md) | REPO |
+| omp and Codex flags | `omp --help` (omp v19.1.1) and `codex exec --help`, run 2026-11-23 | REPO |

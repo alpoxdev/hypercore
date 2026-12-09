@@ -42,18 +42,18 @@ The measured case behind HE-A-4 is a paired experiment on a coding task: for the
 
 ## Trace Fields
 
-A trace is evidence, so its fields are fixed rather than improvised. The names below align with the OpenTelemetry GenAI agent conventions, which remain at **Development** status — the conventions moved to their own repository in May 2026, the core specification's v1.42.0 release deprecated the old paths as a breaking change, and `invoke_agent` was split into a client and an internal span. This is an **alignment target, not a conformance target**: a standard still being reshaped cannot be a conformance target.
+A trace is evidence, so its fields are fixed rather than improvised. The names below align with the OpenTelemetry GenAI agent conventions, which moved to their own repository in May 2026 and published their first standalone release **v0.1.0** on `2026-11-21` (depending on core `semantic-conventions` v1.45.0) while remaining at **Development** status; v0.1.0 renamed the remote client span to `gen_ai.client.invoke_agent` and merged `invoke_workflow` into `gen_ai.invoke_agent.internal`. This is an **alignment target, not a conformance target**: a standard still being reshaped cannot be a conformance target.
 
 | Field | Contents |
 |---|---|
-| HE-T-1: operation name | `gen_ai.operation.name`, one of the values this harness emits — `plan`, `invoke_agent`, `invoke_workflow`, `execute_tool`. The convention lists eighteen well-known values (`chat`, `create_agent`, retrieval and memory operations among them) and permits custom ones; the four here are the subset this harness is required to use, not the whole domain |
-| HE-T-2: agent identity | `gen_ai.agent.id`, `gen_ai.agent.name`, and the agent version. The convention advises against recording in-memory instance ids, which are transient |
+| HE-T-1: operation name | `gen_ai.operation.name`, one of the values this harness emits — `plan`, `invoke_agent`, `invoke_workflow`, `execute_tool`. The convention lists twenty-one well-known values as of v0.1.0 (`chat`, `create_agent`, retrieval and memory operations among them) and permits custom ones; v0.1.0 merges `invoke_workflow` into `gen_ai.invoke_agent.internal`, while the four here are the subset this harness is required to emit, not the whole domain |
+| HE-T-2: agent identity | `gen_ai.agent.id`, `gen_ai.agent.name`, and `gen_ai.agent.version`. As of v0.1.0, `gen_ai.agent.id` and `gen_ai.agent.version` apply to `create_agent` and remote `gen_ai.client.invoke_agent` spans and were removed from `gen_ai.invoke_agent.internal` (which records `gen_ai.agent.name` and `gen_ai.agent.invocation.root`); do not record transient in-memory instance ids |
 | HE-T-3: conversation id | `gen_ai.conversation.id`, the identifier that ties the spans of one session together |
-| HE-T-4: model and provider | the requested model and the provider name |
-| HE-T-5: token accounting | input and output tokens, plus cache read and cache write |
-| HE-T-6: finish reasons | the array of stop reasons, with a missing reason recorded as an error rather than omitted |
+| HE-T-4: model and provider | the requested model and `gen_ai.provider.name`, recorded on inference and remote client spans (v0.1.0 removed `gen_ai.provider.name` from internal `invoke_agent` spans) |
+| HE-T-5: token accounting | input and output tokens, plus cache read and cache write (`gen_ai.usage.cache_write.input_tokens`, renamed from `cache_creation` in v0.1.0), recorded on inference and remote client spans (removed from internal `invoke_agent` spans); span token counts are not additive across span types |
+| HE-T-6: finish reasons | `gen_ai.response.finish_reasons` array; when an expected finish reason is missing, record `interrupted` if the caller closed the stream without error and `error` if generation failed or the stream ended unexpectedly |
 | HE-T-7: tool calls | call order, and an **argument summary** per call |
-| HE-T-8: content attributes | message bodies, system instructions, and tool call arguments and results are opt-in — default `NO_CONTENT` — and carry a PII warning. The convention names the opt-in switch `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT` |
+| HE-T-8: content attributes | message bodies, system instructions, and tool call arguments and results are opt-in — default `NO_CONTENT` — and carry a PII warning. The opt-in switch is `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT` (`SPAN_ONLY`, `EVENT_ONLY`, `SPAN_AND_EVENT`), and v0.1.0 adds external-storage `*_ref` URIs via `OTEL_INSTRUMENTATION_GENAI_CONTENT_HOOK` |
 
 ## Prompt / Role Instruction Smoke Eval
 
@@ -248,7 +248,7 @@ A parallel-implementation eval includes at least one "same-file conflict" case a
 
 ## Sources
 
-> Links checked 2026-11-03. Every URL in the table answered 200 without a redirect on that date, except the two bot-walled pages whose 403 is noted in the row.
+> Links checked 2026-12-10. Every URL in the table answered 200 without a redirect on that date.
 
 The repository checker (`scripts/check-sources.sh`) runs three checks. Two are offline and strict: every `Checked YYYY-MM-DD` / `확인 YYYY-MM-DD` marker must parse as a real ISO date, and every document must stay at or under 300 lines. The third is the network check, advisory unless `--strict` is passed: each cited URL is requested with HEAD, a `400`/`404`/`405`/`501` answer is requested once more with a body-less GET and judged by that GET result, because some servers reject HEAD while serving GET (`nvlpubs.nist.gov` answers HEAD with 404 and GET with 200), a 3xx is reported as `MOVED` with its final target, `403`/`405`/`429` count as alive (bot wall, no HEAD support, rate limit), and any other non-200 status is reported. URLs inside fenced code blocks are stripped before collection and the skipped count is printed, and RFC 2606 example domains plus loopback addresses are excluded. The checker classifies status codes only; it does not read a response body, so a **supplemental** check — extract each cited URL, issue a GET, and inspect the status code together with the body for a not-found page — is what catches a URL that answers 200 with a "page not found" body. Run the supplemental check when a link carries a claim. When a source says its own content is out of date, point at the current methodology page instead of quoting the stale figure as current.
 
@@ -256,10 +256,9 @@ The repository checker (`scripts/check-sources.sh`) runs three checks. Two are o
 
 | Claim | Source |
 |---|---|
-| OpenAI Evals API and the documented evaluation workflow. **Deprecated**: deprecation announced 2026-06-03, existing evals read-only since **2026-10-31**, dashboard and API shutdown scheduled **2026-11-30**. Datasets is the documented entry point for new work and Promptfoo is the linked migration path | <https://developers.openai.com/api/docs/guides/evals> |
-| OpenAI deprecation timeline for the Evals platform and for graders, which are retired with it rather than replacing it | <https://developers.openai.com/api/docs/deprecations> |
-| OpenAI dataset-backed prompt optimizer. **Deprecated** with the Evals platform on the same timeline | <https://developers.openai.com/api/docs/guides/prompt-optimizer> |
-| OpenAI agent workflow evaluation — start with trace grading, expand to datasets and eval runs | <https://developers.openai.com/api/docs/guides/agent-evals>, <https://developers.openai.com/api/docs/guides/trace-grading> |
+| OpenAI Evals API and dashboard. **Retired**: Evals API, dashboard, Datasets, prompt optimizer, and eval-workflow graders shut down on **2026-11-30**; Promptfoo (now part of OpenAI) is the documented migration path | <https://developers.openai.com/api/docs/guides/evals>, <https://developers.openai.com/api/docs/guides/promptfoo-codex> |
+| OpenAI past deprecations log: `2026-11-30` retirement of Evals API/dashboard, Datasets, prompt optimizer, and eval-workflow graders (replacement: Promptfoo; fine-tuning separate) | <https://developers.openai.com/api/docs/deprecations> |
+| OpenAI agent workflow evaluation — inspect Agents SDK traces and turn failures into repeatable Promptfoo tests | <https://developers.openai.com/api/docs/guides/agent-evals> |
 | OpenAI eval-driven development, and "vibe-based evals" as a named anti-pattern | <https://developers.openai.com/api/docs/guides/evaluation-best-practices> |
 | Anthropic success criteria (specific, measurable, achievable, relevant) and eval construction | <https://platform.claude.com/docs/en/test-and-evaluate/develop-tests> |
 | Anthropic eval practice: eval-driven development, 20-50 cases drawn from real failures, partial credit, grading the outcome rather than the path | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> |
@@ -268,24 +267,19 @@ The repository checker (`scripts/check-sources.sh`) runs three checks. Two are o
 | Harness definitions, the initializer/incremental session split, and durable artifacts across sessions | <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents> |
 | Harness design: reset plus structured handoff, doer/judge separation, and components that go stale as models improve | <https://www.anthropic.com/research/harness-design-long-running-apps> |
 | Harness assumptions needing frequent questioning, and a component that became dead weight | <https://www.anthropic.com/research/managed-agents> |
-| "Harness engineering" as a named practice: humans steer, agents execute; a map rather than a manual; the agent's in-context view as the boundary of what exists | <https://openai.com/index/harness-engineering> (403 to automated clients; read in a browser) |
-| The harness as the surrounding execution system, harness/compute separation for credential isolation, and durable execution | <https://developers.openai.com/blog/codex-as-a-platform>, <https://openai.com/index/the-next-evolution-of-the-agents-sdk> (the second is 403 to automated clients) |
+| "Harness engineering" as a named practice: humans steer, agents execute; a map rather than a manual; the agent's in-context view as the boundary of what exists | <https://openai.com/index/harness-engineering/> |
+| The harness as the surrounding execution system, harness/compute separation for credential isolation, and durable execution | <https://developers.openai.com/blog/codex-as-a-platform>, <https://openai.com/index/the-next-evolution-of-the-agents-sdk/> |
 | The harness ratchet: a failure becomes a durable control, and the fastest route is a tool that tells the agent it is wrong | <https://mitchellh.com/writing/my-ai-adoption-journey> |
 | Guides versus sensors, LLM-consumable sensor output, and the claim that not every codebase is equally amenable to harnessing | <https://martinfowler.com/articles/harness-engineering.html> |
 | The measured cost and per-model value of a harness | <https://martinfowler.com/articles/are-harnesses-worth-the-cost.html> |
 | "A raw model is not an agent", hooks as enforcement, and doer/judge separation | <https://addyosmani.com/blog/agent-harness-engineering/> |
-| Google Vertex Gen AI evaluation — adaptive rubrics that generate pass/fail criteria per prompt | <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-overview> |
-| Adaptive rubric metric details (`INSTRUCTION_FOLLOWING`, `TEXT_QUALITY`, and others) | <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/rubric-metric-details> |
+| Google Gemini Enterprise Agent Platform (Gemini platform) Gen AI evaluation — `Agent Platform SDK`, adaptive v2/v3 rubric metrics (`INSTRUCTION_FOLLOWING`, `TEXT_QUALITY`), and multi-turn agent metrics (`MULTI_TURN_TASK_SUCCESS`, `MULTI_TURN_TOOL_USE_QUALITY`, `MULTI_TURN_TRAJECTORY_QUALITY`) | <https://docs.cloud.google.com/gemini/platform/models/evaluation>, <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/rubric-metric-details> |
 | LangSmith evaluation — the dataset + evaluators + experiment workflow, and offline/online evaluation types | <https://docs.langchain.com/langsmith/evaluation>, <https://docs.langchain.com/langsmith/evaluation-types> |
-| Promptfoo LLM-as-a-judge — a model grades against a rubric and returns pass, score, and reason | <https://www.promptfoo.dev/docs/guides/llm-as-a-judge/> |
-| Promptfoo red teaming — adversarial input generation, with guides for RAG and agents | <https://www.promptfoo.dev/docs/red-team/> |
-| Google Responsible GenAI safety evaluation | <https://ai.google.dev/responsible> |
+| Promptfoo (OpenAI) LLM-as-a-judge (rubric grading returning pass, score, and reason) and red teaming (adversarial input generation for RAG and agents) | <https://www.promptfoo.dev/docs/guides/llm-as-a-judge/>, <https://www.promptfoo.dev/docs/red-team/> |
+| Google AI safety evaluation — Automated Red Teaming (ART), SynthID, SAIF, and Frontier Safety Framework | <https://ai.google/safety/> |
 | OpenAI skill eval axes (outcome / process / style / efficiency), published 2026-01-22 | <https://developers.openai.com/blog/eval-skills> |
 | Harness-engineering survey: layer coupling and the cross-layer constraints | <https://picrew.github.io/LLM-Harness/> |
 | Harness-engineering vendor article: the behavioral-vs-end-to-end distinction, the three-step behavioral loop, and assertion strictness by task complexity | <https://developers.googleblog.com/the-anatomy-of-harness-engineering-how-to-evaluate-iterate-and-guard-ai-coding-agents/> |
 | OWASP Top 10 for Agentic Applications (edition "Version 2026", released 2025-12-09) and its two ideas, least agency and strong observability | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> |
-| OpenTelemetry GenAI semantic conventions — the Development status, the eighteen operation-name values, `gen_ai.agent.id` / `gen_ai.agent.name` / `gen_ai.conversation.id`, the opt-in content capture with `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`, and the 2026 move plus `invoke_agent` split | <https://github.com/open-telemetry/semantic-conventions-genai>, <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md> (the `opentelemetry.io/docs/specs/semconv/gen-ai/` page is now a stub pointing here) |
+| OpenTelemetry GenAI semantic conventions — v0.1.0 (2026-11-21, Development, core v1.45.0), 21 operation-name values, `gen_ai.invoke_agent.internal` vs `gen_ai.client.invoke_agent`, `cache_write` rename, `finish_reasons` `interrupted` vs `error`, and opt-in `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT` (`NO_CONTENT` default) | <https://github.com/open-telemetry/semantic-conventions-genai>, <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md> (the `opentelemetry.io/docs/specs/semconv/gen-ai/` page is a v1.45.0 stub pointing here) |
 | LLM-judge bias toward lower-perplexity (more familiar) text, independent of self-preference | <https://arxiv.org/abs/2410.21819> |
-
-An earlier revision cited `anthropic.com/engineering/...` URLs, which now redirect to `anthropic.com/research/...`;
-the table above uses the redirect targets.
