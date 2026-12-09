@@ -136,7 +136,7 @@ Resumable handoff는 schema/generation, run/workspace identity, immutable fronti
 
 ## Sources
 
-> 확인 2026-11-03.
+> 확인 2026-12-10.
 
 | 주장 | 출처 | Grade |
 |---|---|---|

@@ -59,7 +59,7 @@ Two properties of the set matter as much as its size.
 - **Balance.** Test where the behavior should occur and where it should not. A suite that only checks "searched when it should" trains over-triggering.
 - **Unambiguity.** Two domain experts should reach the same pass/fail verdict, and a correct agent should be able to pass from the task text alone. A 0% pass rate across many trials usually indicates a broken task or grader rather than incapable behavior.
 
-Public suites are useful for calibrating difficulty, not for proving local behavior. Terminal-Bench 2.0 reports frontier models and agents below 65% on 89 curated tasks, while the best SWE-bench Verified result on the official leaderboard is 79.2% (2025-12-05; leaderboard checked 2026-11-04), so that suite is nearing saturation. A suite whose cases are all passing has stopped informing you, whatever its name is on a leaderboard.
+Public suites are useful for calibrating difficulty, not for proving local behavior. Terminal-Bench 2.0 (January 2026 paper, `arXiv:2601.11868`) reports frontier models and agents below 65% on 89 curated tasks, while the best SWE-bench Verified result on the official leaderboard remains 79.2% (tied 2025-12-05 / 2025-12-15; leaderboard checked 2026-12-10), so that suite is nearing saturation. A suite whose cases are all passing has stopped informing you, whatever its name is on a leaderboard.
 
 ---
 
@@ -142,7 +142,7 @@ Run the smoke eval on the actual instructions being changed, not on a paraphrase
 
 | Need | Current state |
 |---|---|
-| Hosted eval platform | Choose one you control. OpenAI's Evals platform was announced deprecated on 2026-06-03, became read-only for existing users on 2026-10-31, and is scheduled to shut down on 2026-11-30; its graders are part of the same transition, and OpenAI points migration at Promptfoo |
+| Hosted eval platform | Choose one you control. OpenAI's Evals API and dashboard (plus Datasets, prompt optimizer, and eval-workflow graders) were deprecated on 2026-06-03 and shut down on 2026-11-30; OpenAI directs migration to Promptfoo ("Promptfoo is part of OpenAI") |
 | Local or CI eval runner | A repo-owned harness with recorded cases and outputs, so results survive vendor changes |
 | Model judge | Any current model, behind a pinned prompt and version, with recorded human agreement |
 | Reporting | A results table per case plus the interval, committed next to the change |
@@ -192,17 +192,17 @@ Conditions for shipping:
 
 | # | Source | Publisher | URL | Published/updated | Checked | Grade |
 |---:|---|---|---|---|---|---|
-| 1 | Demystifying evals for AI agents | Anthropic | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> | 2026-01-09 | checked 2026-11-03 | S |
-| 2 | Evaluation best practices | OpenAI | <https://developers.openai.com/api/docs/guides/evaluation-best-practices> | not stated | checked 2026-11-03 | S |
-| 3 | Deprecations, entry for the Evals platform (2026-06-03) | OpenAI | <https://developers.openai.com/api/docs/deprecations> | 2026-06-03 announcement | checked 2026-11-03 | S |
-| 4 | Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations | Evan Miller, arXiv:2411.00640 | <https://arxiv.org/abs/2411.00640> | 2024-11-01 | checked 2026-11-03 | S |
-| 5 | τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, pass^k definition | Yao et al., arXiv:2406.12045 | <https://arxiv.org/abs/2406.12045> | 2024-06-17 | checked 2026-11-03 | S |
-| 6 | τ²-bench: Evaluating Conversational Agents in a Dual-Control Environment | Barres et al., arXiv:2506.07982 | <https://arxiv.org/abs/2506.07982> | 2025-06-09 | checked 2026-11-03 | S |
-| 7 | Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena | Zheng et al., arXiv:2306.05685 | <https://arxiv.org/abs/2306.05685> | 2023-06-09 | checked 2026-11-03 | S |
-| 8 | Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge | Shi et al., arXiv:2406.07791 | <https://arxiv.org/abs/2406.07791> | 2024-06-12 | checked 2026-11-03 | S |
-| 9 | JudgeBench: A Benchmark for Evaluating LLM-based Judges | Tan et al., arXiv:2410.12784 | <https://arxiv.org/abs/2410.12784> | 2024-10-16 | checked 2026-11-03 | S |
-| 10 | Judging the Judges: Confidence and Disagreement in Rubrics as Rewards | Liu et al., arXiv:2610.21179 | <https://arxiv.org/abs/2610.21179> | 2026-10-15 | checked 2026-11-03 | S |
-| 11 | Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces | Merrill et al., arXiv:2601.11868 | <https://arxiv.org/abs/2601.11868> | 2026-01-17 | checked 2026-11-03 | S |
-| 12 | Introducing SWE-bench Verified; SWE-bench Verified leaderboard | OpenAI; SWE-bench maintainers | <https://openai.com/index/introducing-swe-bench-verified/>, <https://www.swebench.com/> | 2024-08-13, updated 2025-02-24; leaderboard live | checked 2026-11-03; leaderboard checked 2026-11-04 | S |
+| 1 | Demystifying evals for AI agents | Anthropic | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> | 2026-01-09 | checked 2026-12-10 | S |
+| 2 | Evaluation best practices | OpenAI | <https://developers.openai.com/api/docs/guides/evaluation-best-practices> | not stated | checked 2026-12-10 | S |
+| 3 | Deprecations, Migrate from OpenAI Evals, and Promptfoo + Codex Eval Guide | OpenAI | <https://developers.openai.com/api/docs/deprecations>, <https://developers.openai.com/api/docs/guides/evals>, <https://developers.openai.com/api/docs/guides/promptfoo-codex> | 2026-06-03 notice; shut down 2026-11-30 | checked 2026-12-10 | S |
+| 4 | Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations | Evan Miller, arXiv:2411.00640 | <https://arxiv.org/abs/2411.00640> | 2024-11-01 | checked 2026-12-10 | S |
+| 5 | τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, pass^k definition | Yao et al., arXiv:2406.12045 | <https://arxiv.org/abs/2406.12045> | 2024-06-17 | checked 2026-12-10 | S |
+| 6 | τ²-bench: Evaluating Conversational Agents in a Dual-Control Environment | Barres et al., arXiv:2506.07982 | <https://arxiv.org/abs/2506.07982> | 2025-06-09 | checked 2026-12-10 | S |
+| 7 | Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena | Zheng et al., arXiv:2306.05685 | <https://arxiv.org/abs/2306.05685> | 2023-06-09 | checked 2026-12-10 | S |
+| 8 | Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge | Shi et al., arXiv:2406.07791 | <https://arxiv.org/abs/2406.07791> | 2024-06-12 | checked 2026-12-10 | S |
+| 9 | JudgeBench: A Benchmark for Evaluating LLM-based Judges | Tan et al., arXiv:2410.12784 | <https://arxiv.org/abs/2410.12784> | 2024-10-16 | checked 2026-12-10 | S |
+| 10 | Judging the Judges: Confidence and Disagreement in Rubrics as Rewards | Liu et al., arXiv:2610.21179 | <https://arxiv.org/abs/2610.21179> | 2026-10-15 | checked 2026-12-10 | S |
+| 11 | Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces | Merrill et al., arXiv:2601.11868 | <https://arxiv.org/abs/2601.11868> | 2026-01-17 | checked 2026-12-10 | S |
+| 12 | Introducing SWE-bench Verified; SWE-bench Verified leaderboard | OpenAI; SWE-bench maintainers | <https://openai.com/index/introducing-swe-bench-verified/>, <https://www.swebench.com/> | 2024-08-13, updated 2025-02-24; leaderboard live | checked 2026-12-10 | S |
 
 The 42%-to-95% benchmark case and the 20–50 task starting point are Anthropic's own reported experience. The ~80% figure in §4.1 is Zheng et al.'s reported judge agreement with human preference (source 7), not an Anthropic result. Treat all three as single-source evidence with a stated methodology, not as independent measurements. The statistics recommendations come from a paper written by an author affiliated with the same lab, so treat both as single-organization evidence rather than independent replication.

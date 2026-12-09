@@ -160,11 +160,11 @@ subagent, 브라우저 agent, tool이 출처를 모았을 때 원장은 상위 a
 
 | # | 출처 | 발행 | URL | 발행·갱신일 | 확인일 | 등급 |
 |---:|---|---|---|---|---|---|
-| 1 | Reliable Search Guide §5~§7(등급, 인용, 원장 스키마) | 이 저장소 | [`../reliable-search.ko.md`](../reliable-search.ko.md) | 저장소 HEAD | 확인 2026-11-03 | S (repo) |
-| 2 | OWASP Top 10 for LLM Applications 2026(제목에 에디션 표기 관행) | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | 확인 2026-11-03 | S |
-| 3 | LLM01: Prompt Injection 페이지가 2025 본문을 제공 중 | OWASP GenAI Security Project | <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> | 본문 표기 LLM01:2025 | 확인 2026-11-03 | S |
-| 4 | Generative AI Profile, NIST AI 600-1(발행일과 페이지 갱신일이 있는 랜딩 페이지) | NIST | <https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence> | 2024-07-26, 페이지 갱신 2026-04-08 | 확인 2026-11-03 | S |
-| 5 | 웹 검색 tool의 인용 annotation(`url_citation`, consulted sources 목록) | OpenAI | <https://developers.openai.com/api/docs/guides/tools-web-search> | 표기 없음 | 확인 2026-11-03 | S |
-| 6 | Citations, 구간 기반 citation block | Anthropic | <https://platform.claude.com/docs/en/build-with-claude/citations> | 표기 없음 | 확인 2026-11-03 | S |
+| 1 | Reliable Search Guide §5∼§7(등급, 인용, 원장 스키마) | 이 저장소 | [`../reliable-search.ko.md`](../reliable-search.ko.md) | 저장소 HEAD | 확인 2026-12-10 | S (repo) |
+| 2 | OWASP Top 10 for LLM Applications 2026(제목에 에디션 표기 관행) | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | 확인 2026-12-10 | S |
+| 3 | LLM01: Prompt Injection 페이지가 2025 본문을 제공 중 | OWASP GenAI Security Project | <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> | 본문 표기 LLM01:2025 | 확인 2026-12-10 | S |
+| 4 | Generative AI Profile, NIST AI 600-1(발행일과 페이지 갱신일이 있는 랜딩 페이지) | NIST | <https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence> | 2024-07-26, 페이지 갱신 2026-04-08 | 확인 2026-12-10 | S |
+| 5 | 웹 검색 tool의 인용 annotation(`url_citation`, consulted sources 목록) | OpenAI | <https://developers.openai.com/api/docs/guides/tools-web-search> | 표기 없음 | 확인 2026-12-10 | S |
+| 6 | Citations, 구간 기반 citation block | Anthropic | <https://platform.claude.com/docs/en/build-with-claude/citations> | 표기 없음 | 확인 2026-12-10 | S |
 
-§8의 에디션 사례는 직접 확인했다. 2026 OWASP LLM Top 10이 2026-08-03에 발행된 뒤에도 항목별 페이지는 2025 본문을 제공했고 2026 슬러그는 404를 돌려줬다(확인 2026-11-03).
+§8의 에디션 사례는 직접 확인했다. 2026 OWASP LLM Top 10이 2026-08-03에 발행된 뒤에도 항목별 페이지는 2025 본문을 제공했고 2026 슬러그는 404를 돌려줬다(확인 2026-12-10).

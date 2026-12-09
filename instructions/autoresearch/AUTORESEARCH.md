@@ -23,10 +23,10 @@ One iteration tests one falsifiable hypothesis. A hypothesis may touch several f
 
 ## Evidence snapshot
 
-> Sources checked 2026-11-03. Upstream behavior is pinned to the revisions below; floating repository pages are discovery aids, not evidence of a stable interface.
+> Sources checked 2026-12-10. Upstream behavior is pinned to the revisions below; floating repository pages are discovery aids, not evidence of a stable interface.
 
 - [Karpathy `autoresearch` at `228791f`](https://github.com/karpathy/autoresearch/tree/228791fb499afffb54b46200aca536f79142f117), still the latest commit (2026-03-26), demonstrates a narrow research loop: the agent edits only `train.py`, trains for a fixed five-minute wall-clock **training** budget excluding startup and compilation, minimizes `val_bpb`, and logs `keep`/`discard`/`crash` rows to `results.tsv`. `prepare.py` stays read-only and holds the evaluation, so the evaluator sits outside the writable surface. Its approximately 12 experiments/hour and 100 overnight are estimates, and it states that results are not comparable across compute platforms.
-- [`uditgoenka/autoresearch` v2.3.0 at `7bddd05`](https://github.com/uditgoenka/autoresearch/tree/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa) (released 2026-10-31) exposes 14 commands and is bounded by default: every looping command has a default iteration count, and `Iterations: unlimited` is opt-in. Hook guardrails ship for Claude Code (native hooks) and pi (extension events); OpenCode, Codex, and Muse ship the skill, runtime, and install surface without hook parity. Chain commands write `handoff.json`; iteration analysis reads `*-results.tsv`.
+- [`uditgoenka/autoresearch` v2.3.01 at `e3504cd`](https://github.com/uditgoenka/autoresearch/tree/e3504cd43ba326393b8f273adad8093e0d53d234) (released 2026-11-28, "Pending Verification") exposes 14 commands and is bounded by default: every looping command has a default iteration count, and `Iterations: unlimited` is opt-in. Orchestrator convergence and ship entry stay blocked while `pending_verify` is `true`, and five flat cycles trigger fork-and-flush rounds before plateau. Hook guardrails ship for Claude Code (native hooks) and pi (extension events); OpenCode, Codex, and Muse ship the skill, runtime, and install surface without hook parity. Chain commands write `handoff.json`; iteration analysis reads `*-results.tsv`.
 - [OpenAI skill evaluation guidance](https://developers.openai.com/blog/eval-skills), titled “Testing Agent Skills Systematically with Evals”, separates outcome, process, style, and efficiency goals and advises keeping the check list small and must-pass. These are evaluation dimensions, not a mandatory scalar score or a contract for the unrelated legacy OpenAI Evals platform.
 
 Runtime invocation syntax is not portable:
@@ -114,7 +114,7 @@ See [`references/command-family.md`](references/command-family.md). Scenario dis
 - Detached `HEAD` is valid for read-only or intentionally disposable work. Retained state needs a verified run-owned ref or immutable snapshot.
 - Irreversible external actions do not belong inside the iterative loop. Move an exact approved action to a separate finalization gate with target verification and post-checks.
 - A metric improvement never compensates for a failed, unavailable, or malformed mandatory guard.
-- A frontier model can raise a score by editing the tests or the scoring code; a rising metric with shrinking guard coverage is a tampering signal, not progress ([METR, 2025-06-05](https://metr.org/blog/2025-06-05-recent-reward-hacking/), checked 2026-11-03).
+- A frontier model can raise a score by editing the tests or the scoring code; a rising metric with shrinking guard coverage is a tampering signal, not progress ([METR, 2025-06-05](https://metr.org/blog/2025-06-05-recent-reward-hacking/), checked 2026-12-10).
 - When the loop is allowed to modify its own harness, the evaluator, guards, and log must stay outside the mutable set, and the mutation surface must be reviewable by a human.
 
 See [`references/safety-and-observability.md`](references/safety-and-observability.md).

@@ -162,7 +162,7 @@ the agent judging it proves to be a strong lever", which is the evidence behind 
 
 ## Sources
 
-> Checked 2026-11-03.
+> Checked 2026-12-10.
 
 **Grade vocabulary.** One closed set for every source table in this directory; see
 [`../HARNESS_ENGINEERING.md`](../HARNESS_ENGINEERING.md) under `## Sources`.
@@ -171,7 +171,7 @@ the agent judging it proves to be a strong lever", which is the evidence behind 
 |---|---|---|
 | "the layer around the model … the term agentic harness refers to" | <https://code.claude.com/docs/en/how-claude-code-works> | VENDOR |
 | "That surrounding execution system is the harness", and the ARC-AGI-3 13.3% → 38.3% / sixfold token result | <https://developers.openai.com/blog/codex-as-a-platform> (published 2026-08-19) | VENDOR |
-| "Humans steer. Agents execute.", the map-not-a-manual rule, and "anything it can't access in-context while running effectively doesn't exist" | <https://openai.com/index/harness-engineering> (2026-02-11) | VENDOR |
+| "Humans steer. Agents execute.", the map-not-a-manual rule, and "anything it can't access in-context while running effectively doesn't exist" | <https://openai.com/index/harness-engineering/> (2026-02-11) | VENDOR |
 | "Agent = Model + Harness" and the component taxonomy | <https://www.vtrivedy.com/posts/the-anatomy-of-an-agent-harness> (2026-03-10) | PRACTITIONER |
 | "A raw model is not an agent…", the ratchet, hooks as enforcement, "success is silent", and doer/judge separation | <https://addyosmani.com/blog/agent-harness-engineering/> (2026-04-19) | PRACTITIONER |
 | Guides versus sensors, LLM-consumable sensor output, and "not every codebase is equally amenable" | <https://martinfowler.com/articles/harness-engineering.html> (2026-04-02) | PRACTITIONER |
@@ -180,7 +180,7 @@ the agent judging it proves to be a strong lever", which is the evidence behind 
 | Initializer agent plus incremental sessions, descriptive commits, and the progress file | <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents> (2025-11-26) | VENDOR |
 | "every component in a harness encodes an assumption…", reset plus structured handoff, doer/judge separation, and the 20-minute/$9 versus 6-hour/$200 comparison | <https://www.anthropic.com/research/harness-design-long-running-apps> (2026-03-24) | VENDOR |
 | Context resets becoming dead weight after a model upgrade, and harness assumptions needing frequent questioning | <https://www.anthropic.com/research/managed-agents> (2026-04-08) | VENDOR |
-| Feedback sensors as a Radar technique, and the harness-evaluation practices around it | <https://www.thoughtworks.com/radar/techniques/feedback-sensors-for-coding-agents> | PRACTITIONER |
+| Feedback sensors as a Radar technique, and the harness-evaluation practices around it | <https://www.thoughtworks.com/radar/techniques/feedback-sensors-for-coding-agents> (2026-04-15, Trial; now marked "NOT ON THE CURRENT EDITION") | PRACTITIONER |
 
 Dates in the vendor rows are the publication dates shown on the pages. The Claude Code docs page
 carries no visible publication or update date, so none is asserted for it.

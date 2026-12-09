@@ -30,7 +30,7 @@ compatibility: Optional runtime/dependency requirements.
 
 ### Spec fields and constraints
 
-Per the Agent Skills specification (<https://agentskills.io/specification>, checked 2026-11-03).
+Per the Agent Skills specification (<https://agentskills.io/specification>, checked 2026-12-10).
 
 | Field | Required | Constraint |
 |---|---|---|
@@ -41,7 +41,7 @@ Per the Agent Skills specification (<https://agentskills.io/specification>, chec
 | `metadata` | Optional | A string key-value map for properties the spec does not define. Keep keys unique to avoid collisions |
 | `allowed-tools` | Optional | A space-separated string of pre-approved tools. **Experimental — support varies between implementations** |
 
-That is the whole list: six fields, two required. Anthropic's platform documentation adds two constraints the spec table does not spell out — `name` cannot contain XML tags or the reserved words `anthropic` and `claude`, and `description` cannot contain XML tags (<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>, checked 2026-11-03).
+That is the whole list: six fields, two required. Anthropic's platform documentation adds two constraints the spec table does not spell out — `name` cannot contain XML tags or the reserved words `anthropic` and `claude`, and `description` cannot contain XML tags (<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>, checked 2026-12-10).
 
 ### Runtime extension fields
 
@@ -58,18 +58,20 @@ Runtimes accept more than the spec. These fields are `VENDOR` facts about specif
 | Claude Code | `paths`, `shell`, `metadata`, `license`, `compatibility` | Path-glob activation limit, inline-shell choice, and fields the spec already defines |
 | Codex | `agents/openai.yaml` (a file, not frontmatter) | `interface` text and icons, `policy.allow_implicit_invocation`, `dependencies.tools` |
 
-The portability cost is real: claude.ai uploads and the Skills API **reject** any field outside the spec's six with a hard error, so a skill carrying runtime extensions cannot be uploaded there unchanged (<https://code.claude.com/docs/en/skills>, checked 2026-11-03).
+The portability cost is real: claude.ai uploads and the Skills API **reject** any field outside the spec's six with a hard error, so a skill carrying runtime extensions cannot be uploaded there unchanged (<https://code.claude.com/docs/en/skills>, checked 2026-12-10).
 
 ### Progressive disclosure budgets
 
 The stage budgets are in §1, the `SKILL.md` line limit and the repository gate are in §5, and the runtime listing budgets are in §7 of [`progressive-disclosure.md`](progressive-disclosure.md). This section repeats only what frontmatter and file layout need:
 
-- **Codex** caps the initial list at 2% of the model context, or 8,000 characters when the context window is unknown, and `skills.max_context_tokens` raises the cap up to 10,000 tokens. When many skills are installed, Codex shortens descriptions first and **may omit some skills from the initial list entirely**, with a warning (<https://learn.chatgpt.com/docs/build-skills>, checked 2026-11-03). Put the key trigger up front.
-- **Claude Code** scales the listing to 1% of the model's context window, caps each entry's combined `description` + `when_to_use` at 1,536 characters, and drops descriptions starting with the least-invoked skills when the listing overflows. `skillListingBudgetFraction`, `SLASH_COMMAND_TOOL_CHAR_BUDGET`, and `skillListingMaxDescChars` change those budgets (<https://code.claude.com/docs/en/skills>, checked 2026-11-03).
+- **Codex** caps the initial list at 2% of the model context, or 8,000 characters when the context window is unknown, and `skills.max_context_tokens` raises the cap up to 10,000 tokens. When many skills are installed, Codex shortens descriptions first and **may omit some skills from the initial list entirely**, with a warning (<https://learn.chatgpt.com/docs/build-skills>, checked 2026-12-10). Put the key trigger up front.
+- **Claude Code** scales the listing to 1% of the model's context window, caps each entry's combined `description` + `when_to_use` at 1,536 characters, and drops descriptions starting with the least-invoked skills when the listing overflows. `skillListingBudgetFraction`, `SLASH_COMMAND_TOOL_CHAR_BUDGET`, and `skillListingMaxDescChars` change those budgets (<https://code.claude.com/docs/en/skills>, checked 2026-12-10).
 
 Neither runtime reports a truncated description as an error, so a skill that is present but has lost its keywords looks identical to a skill that never matched.
 
-**Codex runtime discovery (reported 2026-11-03, `VENDOR`).** Codex reads `.agents/skills` in every directory from the current working directory up to the repository root, plus `$HOME/.agents/skills` (user), `/etc/codex/skills` (admin), and bundled system skills. When two skills share the same `name`, Codex does **not** merge them and both can appear in the selector. Symlinked skill folders are followed to their target. Setting `policy.allow_implicit_invocation` to `false` in `agents/openai.yaml` disables implicit invocation so only explicit `$skill` calls work, and `[[skills.config]]` in `~/.codex/config.toml` disables a skill by absolute `path` or by `name`. These are Codex behaviors, not universal rules.
+**Codex runtime discovery (checked 2026-12-10, `VENDOR`).** Codex reads `.agents/skills` in every directory from the current working directory up to the repository root, plus `$HOME/.agents/skills` (user), `/etc/codex/skills` (admin), and bundled system skills. When two skills share the same `name`, Codex does **not** merge them and both can appear in the selector. Symlinked skill folders are followed to their target. Setting `policy.allow_implicit_invocation` to `false` in `agents/openai.yaml` disables implicit invocation so only explicit `$skill` calls work, and `[[skills.config]]` in `~/.codex/config.toml` disables a skill by absolute `path` or by `name`. These are Codex behaviors, not universal rules.
+
+**Claude Code runtime discovery (checked 2026-12-10, `VENDOR`).** Claude Code loads skills from enterprise, personal (`~/.claude/skills/`), project, nested, `--add-dir`, plugin, and claude.ai account locations. Starting with `v2.1.273+`, claude.ai account skills sync one-way into `~/.claude/skills/synced/` (download-only, never uploaded back; `synced` and `anthropic-skills` are reserved names). Note a cross-doc conflict: `platform.claude.com/.../enterprise` still states no cross-surface sync, while API skills remain unsynced.
 
 ### Rules
 
@@ -105,7 +107,7 @@ Keep only the following in `SKILL.md`.
 8. Validation checklist
 9. A summary of forbidden and required behavior
 
-Long API detail, many examples, official documentation summaries, and per-environment options must stay out of the core body. The body is not free once loaded: Claude Code keeps an invoked skill's content in context across later turns and does not re-read the file, so every line is a recurring cost and the most important instruction belongs near the top (<https://code.claude.com/docs/en/skills>, checked 2026-11-03).
+Long API detail, many examples, official documentation summaries, and per-environment options must stay out of the core body. The body is not free once loaded: Claude Code keeps an invoked skill's content in context across later turns without re-reading the file, and after auto-compaction keeps only the first **5,000 tokens per re-attached skill** within a **25,000-token combined budget**, so every line is a recurring cost and the most important instruction belongs near the top (<https://code.claude.com/docs/en/skills>, checked 2026-12-10).
 
 ## 4. Rule files responsibility
 
@@ -187,7 +189,7 @@ Assets do not substitute for reasoning. Put their usage conditions and fill rule
 
 ## Sources
 
-> Links re-read and re-checked 2026-11-03.
+> Links re-read and re-checked 2026-12-10.
 
 | Claim | Source |
 |---|---|
@@ -195,8 +197,8 @@ Assets do not substitute for reasoning. Put their usage conditions and fill rule
 | The 5,000-token and 500-line instruction budgets | <https://agentskills.io/skill-creation/best-practices> |
 | Reserved words and XML-tag restrictions on `name`/`description`, the ~100-token metadata figure, and the sandbox limits | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview> |
 | The 2%-of-context / 8,000-character listing budget, `skills.max_context_tokens`, the `.agents/skills` walk, the user/admin/system scopes, non-merging of same-`name` skills, symlink following, `[[skills.config]]`, and `agents/openai.yaml` | <https://learn.chatgpt.com/docs/build-skills> |
-| The 1%-of-context listing budget, the 1,536-character entry cap, the full frontmatter extension list, the hard error on non-spec fields, the in-context lifecycle, and `claude plugin validate` | <https://code.claude.com/docs/en/skills> |
+| The 1%-of-context listing budget, 1,536-character entry cap, one-way claude.ai sync (`~/.claude/skills/synced/`, `v2.1.273+`), post-auto-compaction re-attachment caps (5,000/25,000 tokens), frontmatter extensions, hard error on non-spec fields, in-context lifecycle, and `claude plugin validate` | <https://code.claude.com/docs/en/skills> |
 
 ### Evidence grade
 
-The frontmatter constraints are `PRIMARY` — the specification states them. The `compatibility` range of 1-500 characters is now stated by the specification itself ("Must be 1-500 characters if provided"), so the earlier note about an unsourced lower bound is retired. The runtime extension tables and discovery behaviours are `VENDOR` claims reported by one product each and are written as such.
+The frontmatter constraints are `PRIMARY` — the specification states them, including the `compatibility` range of 1-500 characters ("Must be 1-500 characters if provided"). The runtime extension tables and discovery behaviours are `VENDOR` claims reported by one product each and are written as such.

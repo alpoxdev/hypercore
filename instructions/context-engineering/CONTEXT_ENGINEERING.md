@@ -1,6 +1,6 @@
 # Context Engineering
 
-Standards for designing instruction, context, tools, memory, and validation so that multiple agent runtimes — Codex, Claude Code, Cursor, GitHub Copilot, and others — work toward the same intent.
+Standards for designing instruction, context, tools, memory, and validation so that multiple agent runtimes — Codex, Claude Code, Grok Build (formerly Cursor), GitHub Copilot, and others — work toward the same intent.
 
 > Korean version: [`CONTEXT_ENGINEERING.ko.md`](CONTEXT_ENGINEERING.ko.md)
 
@@ -8,7 +8,7 @@ Standards for designing instruction, context, tools, memory, and validation so t
 
 Context engineering is not "dressing up a prompt with nice sentences." It is designing the **goal, scope, evidence, tools, constraints, and verification criteria** the model receives as an executable system. A role prompt is subject to the same rule: it is not a persona declaration but a contract of success criteria and verifiable behavior the role is accountable for.
 
-Anthropic frames it as "the set of strategies for curating and maintaining the optimal set of tokens (information) during LLM inference," and calls it "the natural progression of prompt engineering" (published 2025-09-29, page revised 2026-10-18; checked 2026-11-03). Its sizing rule is "the minimal set of information that fully outlines your expected behavior," with the explicit caveat that "minimal does not necessarily mean short." Chroma supplies the empirical reason: across 18 models in four families, performance degraded as input length grew while task difficulty was held constant, so context size is a quality variable and not only a cost variable ([`references/core-principles.md`](references/core-principles.md) §2).
+Anthropic frames it as "the set of strategies for curating and maintaining the optimal set of tokens (information) during LLM inference," and calls it "the natural progression of prompt engineering" (published 2025-09-29, page revised 2026-10-18; checked 2026-12-10). Its sizing rule is "the minimal set of information that fully outlines your expected behavior," with the explicit caveat that "minimal does not necessarily mean short." Chroma supplies the empirical reason: across 18 models in four families, performance degraded as input length grew while task difficulty was held constant, so context size is a quality variable and not only a cost variable ([`references/core-principles.md`](references/core-principles.md) §2).
 
 ## Core Contract
 
@@ -25,7 +25,7 @@ Anthropic frames it as "the set of strategies for curating and maintaining the o
 
 ## Context lifecycle
 
-A prompt contract governs one turn. A long task also needs the four levers LangChain names write, select, compress, and isolate (checked 2026-11-03). Treat them as a checklist when a run degrades and the model is not the cause.
+A prompt contract governs one turn. A long task also needs the four levers LangChain names write, select, compress, and isolate (checked 2026-12-10). Treat them as a checklist when a run degrades and the model is not the cause.
 
 | Lever | What it does | Concrete means | Failure if skipped |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Per-vendor parameters, thresholds, and model exclusions are in [`references/cont
 </task_contract>
 ```
 
-XML tags remain the documented default for Claude models: current Anthropic guidance says XML tags "help Claude parse complex prompts unambiguously" (checked 2026-11-03), and its agent guidance recommends organizing prompts into distinct sections with XML tags or Markdown headers while noting that the exact formatting "is likely becoming less important as models become more capable." The point is **section separation**, not XML itself. In Codex/AGENTS.md, Cursor Rules, and Copilot instructions the same structure can be expressed with Markdown headings and tables.
+XML tags remain the documented default for Claude models: current Anthropic guidance says XML tags "help Claude parse complex prompts unambiguously" (checked 2026-12-10), and its agent guidance recommends organizing prompts into distinct sections with XML tags or Markdown headers while noting that the exact formatting "is likely becoming less important as models become more capable." The point is **section separation**, not XML itself. In Codex/AGENTS.md, Grok Build (formerly Cursor) Rules, and Copilot instructions the same structure can be expressed with Markdown headings and tables.
 
 ## Prompt authoring contract
 
@@ -80,7 +80,7 @@ Write a role prompt in the following order. Follow [`references/prompt-authoring
 |---|---|---|---|
 | Project root | `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` | Shared project rules | Short and strong |
 | Instructions base | `instructions/**` | Shared methodology, validation, sourcing | JIT-loaded as references |
-| Runtime rules | `.cursor/rules`, Codex config, Claude memory | Per-tool behavioral differences | Minimize duplication |
+| Runtime rules | `.cursor/rules`, `.grok/rules`, Codex config, Claude memory | Per-tool behavioral differences | Minimize duplication |
 | Skill/command | `skills/**/SKILL.md`, slash commands | Specific task workflows | Narrow and executable |
 | Task prompt | The current user request | Latest priority and concrete requirements | Resolve conflicts with earlier rules explicitly |
 
@@ -120,33 +120,33 @@ Write a role prompt in the following order. Follow [`references/prompt-authoring
 
 ## Sources
 
-> Claims marked 2026-11-03 were re-read that day. Rows that still carry an older check date were not re-read in this revision and keep their date rather than inheriting a new one.
+> All sources below were re-read and verified on 2026-12-10.
 
 | Claim | Source | Checked |
 |---|---|---|
-| Context engineering as "curating and maintaining the optimal set of tokens," minimal-set sizing, right altitude, compaction, note-taking, and subagent compression | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2026-11-03 (published 2025-09-29, revised 2026-10-18) |
-| XML tags, long documents first, queries last, prefill unsupported from Claude 4.6 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | 2026-11-03 |
-| Context editing and tool-result clearing parameters | <https://platform.claude.com/docs/en/build-with-claude/context-editing> | 2026-11-03 |
-| Compaction modes and model exclusions | <https://platform.claude.com/docs/en/build-with-claude/compaction> | 2026-11-03 |
-| Compaction via `context_management` / `compact_threshold` | <https://developers.openai.com/api/docs/guides/compaction> | 2026-11-03 |
-| Six-level instruction hierarchy; untrusted data has "no authority by default" | <https://model-spec.openai.com/2026-10-29.html> | 2026-11-03 |
-| Input length degrades performance across 18 models; distractors compound | <https://www.trychroma.com/research/context-rot> | 2026-11-03 (published 2025-07-14) |
-| The four levers: write, select, compress, isolate | <https://www.langchain.com/blog/context-engineering-for-agents> | 2026-11-03 (published 2025-07-02) |
-| Multi-agent token multipliers and shared-context limits | <https://www.anthropic.com/research/multi-agent-research-system> | 2026-11-03 (published 2025-06-13) |
-| Codex instruction aggregation and AGENTS.md behavior | <https://learn.chatgpt.com/docs/agent-configuration/agents-md> | 2026-07-29 |
-| AGENTS.md format and nesting precedence ("the closest file wins; an explicit user chat prompt overrides everything"). Stewarded by the Agentic AI Foundation under the Linux Foundation | <https://agents.md/> | 2026-07-29 |
-| Claude Code subagents / agent teams | <https://code.claude.com/docs/en/sub-agents>, <https://code.claude.com/docs/en/agent-teams> | 2026-07-29 |
-| Google prompt design strategies (context first, instructions last, few-shot) | <https://aistudio.google.com/docs/prompting-strategies> | 2026-11-04 |
-| Cursor Rules (Always Apply / Apply Intelligently / Apply to Specific Files / Apply Manually), nested `AGENTS.md`, no documented Memories feature | <https://cursor.com/docs/rules> | 2026-11-03 |
-| GitHub Copilot repository / path-specific (`applyTo`) / agent instructions and precedence (personal > repository > organization) | <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions> | 2026-07-29 |
-| MCP security principles and the prompt/tool boundary. Clients **MUST** treat tool annotations as untrusted unless they come from a trusted server | <https://modelcontextprotocol.io/specification/2026-07-28> | 2026-09-19 |
-| MCP `2026-07-28` breaking changes (stateless transition, `server/discover`, MRTR, Roots/Sampling/Logging deprecation) | <https://modelcontextprotocol.io/specification/2026-07-28/changelog> | 2026-09-19 |
-| OpenAI evaluation guidance. The Evals platform is **deprecated** (read-only 2026-10-31, shutdown 2026-11-30; Datasets is the successor), while the agent-evals guidance is current | <https://developers.openai.com/api/docs/guides/evals>, <https://developers.openai.com/api/docs/guides/agent-evals> | 2026-07-29 |
-| Anthropic success-criteria definition and eval construction | <https://platform.claude.com/docs/en/test-and-evaluate/develop-tests> | 2026-07-29 |
-| Google Vertex Gen AI evaluation adaptive rubrics | <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-overview?hl=en> | 2026-07-29 |
-| LangSmith evaluation datasets/evaluators | <https://docs.langchain.com/langsmith/evaluation> | 2026-07-29 |
-| Promptfoo LLM-as-a-judge / red teaming | <https://www.promptfoo.dev/docs/guides/llm-as-a-judge/>, <https://www.promptfoo.dev/docs/red-team/> | 2026-07-29 |
+| Context engineering as "curating and maintaining the optimal set of tokens," minimal-set sizing, right altitude, compaction, note-taking, and subagent compression | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2026-12-10 (published 2025-09-29, revised 2026-10-18) |
+| XML tags, long documents first, queries last, prefill unsupported from Claude 4.6 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | 2026-12-10 |
+| Context editing and tool-result clearing parameters | <https://platform.claude.com/docs/en/build-with-claude/context-editing> | 2026-12-10 |
+| Compaction modes and model exclusions | <https://platform.claude.com/docs/en/build-with-claude/compaction> | 2026-12-10 |
+| Compaction via `context_management` / `compact_threshold`, `/responses/compact`, and explicit `{"type": "compaction_trigger"}` | <https://developers.openai.com/api/docs/guides/compaction> | 2026-12-10 |
+| Six-level instruction hierarchy; untrusted data has "no authority by default" | <https://model-spec.openai.com/2026-10-29.html> | 2026-12-10 |
+| Input length degrades performance across 18 models; distractors compound | <https://www.trychroma.com/research/context-rot> | 2026-12-10 (published 2025-07-14) |
+| The four levers: write, select, compress, isolate | <https://www.langchain.com/blog/context-engineering-for-agents> | 2026-12-10 (published 2025-07-02, revised 2026-04-27) |
+| Multi-agent token multipliers and shared-context limits | <https://www.anthropic.com/research/multi-agent-research-system> | 2026-12-10 (published 2025-06-13, revised 2026-10-09) |
+| Codex instruction aggregation and AGENTS.md behavior | <https://learn.chatgpt.com/docs/agent-configuration/agents-md> | 2026-12-10 |
+| AGENTS.md format and nesting precedence ("the closest file wins; an explicit user chat prompt overrides everything"). Stewarded by the Agentic AI Foundation under the Linux Foundation | <https://agents.md/> | 2026-12-10 |
+| Claude Code subagents / agent teams | <https://code.claude.com/docs/en/sub-agents>, <https://code.claude.com/docs/en/agent-teams> | 2026-12-10 |
+| Google prompt design strategies (context first, instructions last, always include few-shot examples; Gemini 4 and 3.6+ ignore custom `top-k`) | <https://aistudio.google.com/docs/prompting-strategies.md> | 2026-12-10 |
+| Grok Build (formerly Cursor) Rules: Agents Window `.cursor/rules/*.mdc` (four modes, Team > Project > User Rules, nested `AGENTS.md`, no documented Memories feature) and Terminal UI `.grok/rules/*.md` (ignores `.mdc`) | <https://docs.grok.com/build/agents-window/rules>, <https://docs.grok.com/build/features/project-rules> | 2026-12-10 |
+| GitHub Copilot repository / path-specific (`applyTo`) / agent instructions (including Copilot cloud agent) and surface-specific precedence (`personal > repository > organization` on GitHub.com Chat; CLI, VS Code, and Visual Studio combine applicable files without a general precedence order) | <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions>, <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 2026-12-10 |
+| MCP security principles and the prompt/tool boundary. Clients **MUST** treat tool annotations as untrusted unless they come from a trusted server | <https://modelcontextprotocol.io/specification/2026-07-28>, <https://modelcontextprotocol.io/specification/2026-07-28/server/tools> | 2026-12-10 |
+| MCP `2026-07-28` breaking changes (stateless transition, `server/discover`, MRTR, Roots/Sampling/Logging deprecation) | <https://modelcontextprotocol.io/specification/2026-07-28/changelog> | 2026-12-10 |
+| OpenAI evaluation guidance: the OpenAI Evals API and dashboard, Datasets, prompt optimizer, and eval graders all shut down on 2026-11-30 (migrate to Promptfoo), while the agent-evals guidance remains current | <https://developers.openai.com/api/docs/guides/evals>, <https://developers.openai.com/api/docs/guides/agent-evals>, <https://developers.openai.com/api/docs/deprecations> | 2026-12-10 |
+| Anthropic success-criteria definition and eval construction | <https://platform.claude.com/docs/en/test-and-evaluate/develop-tests> | 2026-12-10 |
+| Google Gemini platform (formerly Vertex AI) Gen AI evaluation service adaptive rubrics | <https://docs.cloud.google.com/gemini/platform/models/evaluation> | 2026-12-10 |
+| LangSmith evaluation datasets/evaluators | <https://docs.langchain.com/langsmith/evaluation> | 2026-12-10 |
+| Promptfoo LLM-as-a-judge / red teaming | <https://www.promptfoo.dev/docs/guides/llm-as-a-judge/>, <https://www.promptfoo.dev/docs/red-team/> | 2026-12-10 |
 
-**Corrected**: an earlier revision listed Cursor "Memories" as an instruction surface; the Cursor Rules page documents no such feature, so the runtime profile no longer claims one. The Gemini API prompting guide now answers at `aistudio.google.com/docs/prompting-strategies` (the `ai.google.dev` path 301-redirects there), so the table cites that final URL.
+**Corrected**: Cursor was rebranded to Grok Build and its rules documentation moved to `docs.grok.com/build/agents-window/rules` (with Terminal UI rules at `docs.grok.com/build/features/project-rules`); the Rules page still documents no Memories feature, so the runtime profile claims none. The earlier OpenAI Evals row wrongly named Datasets as the successor; Datasets shut down together with Evals on 2026-11-30, and OpenAI's official migration target is Promptfoo. The Gemini API prompting guide is cited at its canonical Markdown URL `aistudio.google.com/docs/prompting-strategies.md`.
 
 Local re-verification notes live in untracked files under `.hyper/research/`; `.gitignore` keeps them out of the repository, so they are absent from another clone. `.hyper/` also contains tracked files, so the directory itself is present in any clone. The URLs above are the evidence; local notes do not substitute for them.

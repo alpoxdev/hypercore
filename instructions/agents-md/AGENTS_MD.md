@@ -27,9 +27,9 @@ The format imposes nothing else — "AGENTS.md is just standard Markdown. Use an
 1. **A file buys cost, not correctness.** Across 138 CTXbench instances and SWE-bench Lite: "providing context files does not generally improve task success rates, while increasing inference cost by over 20% on average." LLM-generated files moved resolution by -0.5%/-2% and developer-written files by +2.4% — neither statistically significant — while cost rose 20% and 23%.
 2. **The reliable benefit is cost.** A paired study over 124 PRs found ~28.6% lower median runtime and ~16.6% fewer output tokens with a root `AGENTS.md`, while explicitly excluding correctness from scope.
 3. **Stale content outranks the code.** When a file contradicts the repository, 90.1% of the agents' choices followed the file. One sentence stating that the code wins moved code-following from 4.2% to 91.4% and the test pass rate from 89.4% to 100%. Write that sentence.
-4. **"Closest file wins" is mostly false.** Codex concatenates root-to-leaf, Claude Code concatenates "rather than overriding each other", Cursor combines with parents. Copilot documents nearest-wins, but only for Copilot Chat on GitHub.com; its own docs say most other surfaces "combine applicable instruction files". Nested files must be correct under both semantics.
+4. **"Closest file wins" is mostly false.** Codex concatenates root-to-leaf, Claude Code concatenates "rather than overriding each other", Grok Build (formerly Cursor) combines with parents. Copilot documents nearest-wins, but only for Copilot Chat on GitHub.com; its own docs say most other surfaces "combine applicable instruction files". Nested files must be correct under both semantics.
 5. **Claude Code reads `AGENTS.md` directly from v2.1.277 on.** A repository shipping only `AGENTS.md` gives Claude Code its instructions with no `CLAUDE.md`, no import, and no setting. Two conditions still matter: a `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` at or above the working directory suppresses `AGENTS.md` under the default **Project instructions** setting, and sessions that cannot read `AGENTS.md` (below v2.1.277, reader plugin disabled) read `CLAUDE.md` only ([`references/discovery-and-precedence.md`](references/discovery-and-precedence.md) §2).
-6. **Size is a hard limit in more than one runtime.** Codex "stops adding files once the combined size reaches the limit defined by `project_doc_max_bytes` (32 KiB by default)" — root-to-leaf, so a bloated root file can silently starve the nested file that actually governs the code being edited. Claude Code also caps launch-time files, at 4 MiB per file: it skips a file over 4 MiB and loads none of it, so an over-limit file is dropped whole rather than trimmed.
+6. **Size is a hard limit in more than one runtime.** Codex "stops adding files once the combined size reaches the limit defined by `project_doc_max_bytes` (32 KiB by default)" — root-to-leaf, so a bloated root file can silently starve the nested file that actually governs the code being edited. Claude Code caps launch-time files at 4 MiB per file (skipping an over-limit file whole rather than trimming it), and from v2.1.309 on caps on-demand subdirectory files and path-scoped rules at 40,000 characters on a 200K context window (150,000–200,000 on 1M; [`references/discovery-and-precedence.md`](references/discovery-and-precedence.md) §2).
 
 Detail and citations: [`references/evidence-and-evaluation.md`](references/evidence-and-evaluation.md) and [`references/discovery-and-precedence.md`](references/discovery-and-precedence.md).
 
@@ -143,7 +143,7 @@ The adapter contains only what is false or absent for other runtimes. It never r
 - [ ] If Claude Code is a target, the repository either relies on its native `AGENTS.md` reading (v2.1.277+, with no counting `CLAUDE.md` or `CLAUDE.local.md` at or above the working directory) or ships a `CLAUDE.md` that imports or symlinks to `AGENTS.md`.
 - [ ] One line states that the code wins when it disagrees with this file.
 - [ ] `@path` imports stay within four hops, resolve relative to the importing file, and are not accidentally inside quotes or code spans.
-- [ ] Root file is small enough to leave budget for nested files under a 32 KiB combined cap, and no launch-time file approaches 4 MiB.
+- [ ] Root file is small enough to leave budget for nested files under a 32 KiB combined cap, no launch-time file approaches 4 MiB, and on-demand subdirectory files and path-scoped rules stay under Claude Code's per-file character cap (40,000 chars on 200K context; 150,000–200,000 on 1M).
 - [ ] No `AGENTS.override.md` left behind in the repository root or `~/.codex` silently replacing the file you edited.
 - [ ] No secrets, response-style preferences, or temporary task notes.
 - [ ] Recency and vendor claims carry a source URL and a verification date.
@@ -156,7 +156,7 @@ This area's facts are vendor behavior and move quarterly. Re-verify [`references
 
 Treat a significant instruction change as an experiment, not an improvement: add a rule only after an observed repeated failure, compare with and without on representative tasks, track success *and* cost, and delete anything with no measurable effect.
 
-Prune on a schedule, not only when adding. Measured repositories accumulated "+4.9 net instructions every commit" and more than tripled each file over its lifetime, because appending is cheap and deleting safely is not. A quarterly read-through that deletes anything already visible in the code is the counter-measure, and `/doctor` in Claude Code proposes those cuts for a checked-in `CLAUDE.md`.
+Prune on a schedule, not only when adding. Measured repositories accumulated "+4.7 net instructions per commit" and more than tripled each file over its lifetime (+226%), because appending is cheap and deleting safely is not. A quarterly read-through that deletes anything already visible in the code is the counter-measure: in Claude Code, `/doctor` proposes trim cuts for a checked-in `CLAUDE.md`, and `/doctor prompt-audit` (v2.1.283+) flags outdated, broken, or conflicting instructions across `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, rules, and skills.
 
 ---
 
@@ -164,17 +164,18 @@ Prune on a schedule, not only when adding. Measured repositories accumulated "+4
 
 | Source | URL | Checked |
 |---|---|---|
-| AGENTS.md standard | <https://agents.md/> | 2026-11-03 |
-| Claude Code memory | <https://code.claude.com/docs/en/memory> | 2026-11-03 |
-| Claude Code features overview | <https://code.claude.com/docs/en/features-overview> | 2026-11-03 |
-| Claude Code best practices | <https://code.claude.com/docs/en/best-practices> | 2026-11-03 |
-| New rules of context engineering (Claude 5) | <https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/> | 2026-11-03 |
-| OpenAI Codex AGENTS.md | <https://learn.chatgpt.com/docs/agent-configuration/agents-md> | 2026-11-03 |
-| GitHub Copilot custom instructions | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 2026-11-03 |
-| Cursor rules | <https://cursor.com/en-US/docs/rules> | 2026-11-03 |
-| Evaluating AGENTS.md (CTXbench, v3) | <https://arxiv.org/html/2602.11988v3> | 2026-11-03 |
-| Impact of AGENTS.md on Efficiency | <https://arxiv.org/html/2601.20404v2> | 2026-11-03 |
-| Stale instruction files override the code | <https://arxiv.org/abs/2610.30571> | 2026-11-03 |
+| AGENTS.md standard | <https://agents.md/> | 2026-12-10 |
+| Claude Code memory | <https://code.claude.com/docs/en/memory> | 2026-12-10 |
+| Claude Code features overview | <https://code.claude.com/docs/en/features-overview> | 2026-12-10 |
+| Claude Code best practices | <https://code.claude.com/docs/en/best-practices> | 2026-12-10 |
+| New rules of context engineering (Claude 5) | <https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/> | 2026-12-10 |
+| OpenAI Codex AGENTS.md | <https://learn.chatgpt.com/docs/agent-configuration/agents-md> | 2026-12-10 |
+| GitHub Copilot custom instructions | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 2026-12-10 |
+| Grok Build (formerly Cursor) rules | <https://docs.grok.com/build/agents-window/rules> | 2026-12-10 |
+| Evaluating AGENTS.md (CTXbench, v3) | <https://arxiv.org/html/2602.11988v3> | 2026-12-10 |
+| Impact of AGENTS.md on Efficiency | <https://arxiv.org/html/2601.20404v2> | 2026-12-10 |
+| Catastrophic remembering in CLAUDE.md (v2) | <https://arxiv.org/abs/2608.11095> | 2026-12-10 |
+| Stale instruction files override the code | <https://arxiv.org/abs/2610.30571> | 2026-12-10 |
 
 ---
 

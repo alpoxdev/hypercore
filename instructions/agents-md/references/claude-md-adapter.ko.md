@@ -35,7 +35,7 @@ E는 유지보수 부채다. 모든 공유 규칙이 두 집을 갖게 되고, �
 
 ### 이 저장소
 
-`hypercore`는 현재 **A**다. `.gitignore` 43–45행이 `# Local agent instructions` 아래 `CLAUDE.md`와 나란히 `AGENTS.md`를 적고 있지만 `AGENTS.md`는 추적된다. 이 무시 규칙은 `caeedae`(2026-06-09)에서 들어왔고 그 커밋이 `AGENTS.md`를 인덱스에서 지웠다. 이후 `c5ac09d`(2026-07-29)가 `AGENTS.md`를 명시적으로 다시 추가했고, 무시 규칙은 이미 추적 중인 파일을 추적 해제하지 않는다. `git ls-files AGENTS.md`가 `AGENTS.md`를 출력하고 `git log -- AGENTS.md`가 그 이력을 보여 준다. `CLAUDE.md`는 없다(gitignore 대상이고 추적되지 않으며 2026-11-03 기준 부재). 그래서 Claude Code는 정본 파일을 자체적으로 읽고, 나란히 유지할 사본이 없다.
+`hypercore`는 현재 **A**다. `.gitignore` 43–45행이 `# Local agent instructions` 아래 `CLAUDE.md`와 나란히 `AGENTS.md`를 적고 있지만 `AGENTS.md`는 추적된다. 이 무시 규칙은 `caeedae`(2026-06-09)에서 들어왔고 그 커밋이 `AGENTS.md`를 인덱스에서 지웠다. 이후 `c5ac09d`(2026-07-29)가 `AGENTS.md`를 명시적으로 다시 추가했고, 무시 규칙은 이미 추적 중인 파일을 추적 해제하지 않는다. `git ls-files AGENTS.md`가 `AGENTS.md`를 출력하고 `git log -- AGENTS.md`가 그 이력을 보여 준다. `CLAUDE.md`는 없다(gitignore 대상이고 추적되지 않으며 2026-12-10 기준 부재). 그래서 Claude Code는 정본 파일을 자체적으로 읽고, 나란히 유지할 사본이 없다.
 
 실제로 Claude 전용 규칙이 생기면 선택지는 **D**이지 E가 아니다. `@AGENTS.md`로 시작하고 그 import 아래에 그 규칙만 덧붙이는 `CLAUDE.md`다. 선택을 규정하는 사실은 둘이다. import는 계약 로드를 보장하지만 매 세션 비용을 내고, 산문 포인터는 앞단 비용이 없지만 조언에 그쳐 에이전트가 정본 파일을 읽지 않고 진행할 수 있다. 그리고 이 저장소에서 `CLAUDE.md`는 gitignore 대상이고 `AGENTS.md`는 version-controlled이므로, `CLAUDE.md`는 공유 산출물이 아니라 *로컬 clone adapter*가 된다. 그래서 "공유 계약은 `AGENTS.md`에 정본으로 남는다"는 규칙은 스타일 선호가 아니라 정확성 규칙이다. `CLAUDE.md`에만 쓴 내용은 다른 사람에게 존재하지 않으며 리뷰될 수도 없다.
 
@@ -53,7 +53,7 @@ E는 유지보수 부채다. 모든 공유 규칙이 두 집을 갖게 되고, �
 
 들어가면 **안 되는** 것:
 
-- Codex, Cursor, Copilot에도 참인 규칙. 그것은 `AGENTS.md`에 속한다.
+- Codex, Grok Build(구 Cursor), Copilot에도 참인 규칙. 그것은 `AGENTS.md`에 속한다.
 - 공유 계약의 재진술, 요약, "빠른 버전". 중복은 이 파일이 피하려고 존재하는 실패 모드다.
 - 공유 규칙의 완화. adapter는 런타임 세부를 더할 뿐 정본 계약을 약화하지 않는다.
 
@@ -91,7 +91,7 @@ Anthropic이 밝힌 성장 시 탈출구는 더 긴 파일이 아니다:
 
 > "Keep CLAUDE.md under 200 lines. Move reference material to skills, which load on demand."
 
-200줄은 절단 기준이 아니라 권고다. 실제 한도는 훨씬 높고 이분법적이다. 시작 시 로드되는 파일은 "as long as the file is 4 MiB or smaller"이면 전부 읽히고, "Claude Code skips a file over 4 MiB and loads none of it"이다. 따라서 200줄을 넘기면 내용이 눈에 띄게 잘리는 것이 아니라 준수율이 조용히 떨어지며, 그래서 아무 경고도 뜨지 않는다. 체크인된 파일이라면 `/doctor`가 줄일 곳을 제안한다.
+200줄은 절단 기준이 아니라 권고다. 시작 시 로드되는 파일의 실제 한도는 훨씬 높고 이분법적이다: "Claude Code skips a CLAUDE.md file over 4 MiB." 반면 지연 로드되는 하위 디렉터리 `CLAUDE.md`와 경로 범위 규칙은 v2.1.309부터 파일당 문자 상한(200K 컨텍스트 창에서 40,000자, 1M에서 150,000∼200,000자)이 따로 있어 초과하면 앞부분만 로드된다. 따라서 200줄을 넘기면 내용이 눈에 띄게 잘리는 것이 아니라 준수율이 조용히 떨어지며, 그래서 아무 경고도 뜨지 않는다. 체크인된 파일이라면 `/doctor`가 줄일 곳을 제안하고, `/doctor prompt-audit`(v2.1.283+)가 지시 파일·rules·skills 전반에서 낡거나 깨졌거나 충돌하는 항목을 짚어 준다.
 
 ---
 
@@ -124,11 +124,11 @@ Anthropic이 밝힌 성장 시 탈출구는 더 긴 파일이 아니다:
 
 | 출처 | URL | 확인일 |
 |---|---|---|
-| Claude Code memory | <https://code.claude.com/docs/en/memory> | 확인 2026-11-03 |
-| Claude Code features overview | <https://code.claude.com/docs/en/features-overview> | 확인 2026-11-03 |
-| Claude 5 context engineering | <https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/> | 확인 2026-11-03 |
-| AGENTS.md 표준 | <https://agents.md/> | 확인 2026-11-03 |
-| GitHub Copilot custom instructions | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 확인 2026-11-03 |
+| Claude Code memory | <https://code.claude.com/docs/en/memory> | 확인 2026-12-10 |
+| Claude Code features overview | <https://code.claude.com/docs/en/features-overview> | 확인 2026-12-10 |
+| Claude 5 context engineering | <https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/> | 확인 2026-12-10 |
+| AGENTS.md 표준 | <https://agents.md/> | 확인 2026-12-10 |
+| GitHub Copilot custom instructions | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 확인 2026-12-10 |
 
 ## 함께 읽을 문서
 

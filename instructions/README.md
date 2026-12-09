@@ -1,6 +1,6 @@
 # Instructions Base
 
-This folder is the LLM working-instruction layer for this project. Its purpose is to make agents such as Codex, Claude Code, Cursor, and GitHub Copilot share the same project intent and verification standards so they work consistently.
+This folder is the LLM working-instruction layer for this project. Its purpose is to make agents such as Codex, Claude Code, Grok Build (formerly Cursor), and GitHub Copilot share the same project intent and verification standards so they work consistently.
 
 > Korean version: [`README.ko.md`](README.ko.md). Every document in this base is paired — `X.md` is English and `X.ko.md` is Korean, matching the convention already used under `skills/`. Keep both sides in sync when you change either.
 
@@ -52,9 +52,8 @@ shellcheck scripts/*.sh scripts/lib/*.sh scripts/tests/*.sh        # static anal
 
 The shellcheck line runs [ShellCheck](https://www.shellcheck.net/) over the bash tooling under `scripts/`. It is opt-in because ShellCheck is a system tool rather than a dependency of this repository; `scripts/verify.sh` runs it when it is installed and prints `SKIP` otherwise.
 
-- Last full sweep: **2026-11-03**. Every area was re-verified against current first-party sources through the Aside browser, outdated claims were removed or corrected, and two new areas — `loop-engineering/` and `graph-engineering/` — were added. Per-claim checked dates live in each document; a row that could not be re-read keeps its older date. Next full re-verification: **2027-02-03**.
-- Previous sweeps: full sweep 2026-07-29; targeted re-verification 2026-09-19 and 2026-09-20.
-- Area added 2026-11-07: `mcp/`, written against the MCP `2026-07-28` revision; every row in its documents was checked on that date. It was not part of the 2026-11-03 sweep.
+- Last full sweep: **2026-12-10**. Every area (all 11 areas, 58 English/Korean pairs) was re-verified against 334 distinct first-party and authoritative sources opened directly via HTTP GET and official Markdown/API endpoints; moved URLs (including Cursor's move to Grok Build and OpenCode's `/docs/instructions/`), completed `2026-11-30` OpenAI deprecations, Gemini 4/GPT-6.2/Claude 5.2/Bedrock caching changes, OTel GenAI `v0.1.0`, NIST SI RMF 2.0 draft, and updated CLI/MCP/skill facts were applied, and refuted or obsolete claims were removed. Per-claim checked dates live in each document; a row that could not be re-verified locally (such as host CLI flags in `weak-model-eval.md`) keeps its older date. Next full re-verification: **2027-03-10**.
+- Previous sweeps: full sweep 2026-11-03 (added `loop-engineering/` and `graph-engineering/`); `mcp/` added 2026-11-07 against MCP `2026-07-28`; full sweep 2026-07-29; targeted re-verification 2026-09-19 and 2026-09-20.
 - The link check reads inline citations only: it skips fenced code blocks and documentation example URLs on the RFC 2606 reserved domains (`example.com`, `example.net`, `example.org`, `*.example`) and loopback addresses (`localhost`, `127/8`, `[::1]`), and reports how many it skipped — including the URLs inside code blocks that it did not check, so nothing is dropped silently. Every other URL must resolve without a redirect.
 - Keep the quarterly re-verification cadence as project policy: vendor documentation changes on its own schedule, and this cadence is our chosen review interval rather than a vendor guarantee. arXiv and standards documents decay differently, so a URL check is enough for those.
 - `.hyper/` is covered by `.gitignore`, so untracked research reports under `.hyper/research/` are a **local re-verification cache** and do not exist in another clone. `.hyper/` also contains tracked files, so the directory itself is present in any clone. Shareable evidence is always the URL inside the document.

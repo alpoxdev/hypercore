@@ -2,7 +2,7 @@
 
 > Korean version: [`parallel-workflows.ko.md`](parallel-workflows.ko.md)
 
-This is the shared standard for safely using parallel work and subagents across agent runtimes such as Codex, Claude Code, and Cursor. It prioritizes **independence, ownership, isolation, integration, and verification** over any product's invocation syntax.
+This is the shared standard for safely using parallel work and subagents across agent runtimes such as Codex, Claude Code, and Grok Build (formerly Cursor). It prioritizes **independence, ownership, isolation, integration, and verification** over any product's invocation syntax.
 
 ## Core rule
 
@@ -83,12 +83,12 @@ For runtimes, isolation is implemented differently: a fork or fresh subagent con
 
 | Runtime | Spawn surface | Isolation model | Best use | Caution |
 |---|---|---|---|---|
-| Claude Code | `/agents`, project `.claude/agents/*.md`, the `Agent`/legacy `Task` tool, experimental agent teams | A subagent gets its own context window; `isolation: worktree` when needed; agent teams run separate sessions | Isolating high-output investigation, named specialists, 3-5 member team review | Agent teams are experimental and carry high coordination overhead |
-| Codex | Native subagents, `.codex/agents/*.toml`, the `spawn_agent`/`send_input`/`wait_agent`/`close_agent` tool surface | Forked context or a separate agent thread; concurrency limited by config | Codebase exploration, splitting PR review, docs researcher, disjoint implementation | Codex spawns a subagent on explicit request, and token cost rises |
-| Cursor | Cloud Agents (formerly Background Agents), editor/CLI subagents, `.cursor/rules`, `.cursor/environment.json` | A cloud agent runs on a remote isolated machine and branch; a subagent gets its own context | Asynchronous long-running work, branch-based handoff, parallel work streams | A remote agent widens the security boundary through GitHub permissions, internet access, and automatic command execution |
+| Claude Code | `.claude/agents/*.md` and `~/.claude/agents/*.md` (`/agents` prints a reminder to ask Claude or edit them directly; the interactive wizard was v2.1.197 and earlier), the `Agent`/legacy `Task` tool (including `subagent_type: "fork"` on v2.1.302+), experimental agent teams | A subagent gets its own context window; `isolation: worktree` when needed; agent teams run separate sessions | Isolating high-output investigation, named specialists, 3-5 member team review | Agent teams are experimental and carry high coordination overhead |
+| Codex | Native subagents, `.codex/agents/*.toml`, the `spawn_agent`/`send_input`/`resume_agent`/`wait_agent`/`close_agent` tool surface (`features.multi_agent`, stable and on by default) | Forked context or a separate agent thread; concurrency limited by config | Codebase exploration, splitting PR review, docs researcher, disjoint implementation | Codex spawns subagents on explicit request or when applicable `AGENTS.md` or skill instructions request it; custom `.codex/agents/*.toml` files inherit the parent's `sandbox_mode`/`approval_policy` (no separate read-only sandbox), and token cost rises |
+| Grok Build (formerly Cursor) | Agents Window subagents (`.cursor/agents/*.md`, `/in-cloud`, `/autopilot`), Terminal UI subagents (`.grok/agents/`), Cloud Agents (formerly Background Agents), `.cursor/rules` / `.grok/rules`, `.cursor/environment.json` | Subagents get isolated context with optional isolated Git worktree or cloud VM (1-level nesting since 2.5); Cloud Agents run on isolated AWS VMs and branches | Asynchronous long-running work, branch-based handoff, parallel work streams | Cloud Agents require Privacy Mode and auto-run all terminal commands (prompt-injection exfiltration risk); gate egress with network allowlists and Runtime/HTTP secrets or OIDC tokens |
 | Generic MCP/agent client | Capability-discovered tools, prompts, and resources | Depends on the client implementation | Standardizing tool and material access | Treat tool results and resource content as untrusted evidence |
 
-> **Caution on the MCP `2026-07-28` revision** (checked 2026-09-19): this revision is a breaking change. The protocol became stateless, removing sessions and the `initialize` handshake, and capability lookup moved to the new `server/discover` RPC and per-request `_meta`. Roots, Sampling, and Logging are deprecated (with a minimum 12-month window), and the flow where a server asked the client back is replaced by the MRTR pattern (`resultType: "input_required"`). The **untrusted-evidence principle in the table above continues to apply in this revision** — the specification states that clients **MUST** consider tool annotations untrusted unless they come from a trusted server. The same sentence already appears in the `2025-11-25` revision, so treat it as a standing requirement rather than a change introduced here. When designing MCP-based delegation, assume no session and pass state through explicit handles.
+> **Caution on the MCP `2026-07-28` revision** (checked 2026-12-10): this revision is a breaking change. The protocol became stateless, removing sessions and the `initialize` handshake, and capability lookup moved to the new `server/discover` RPC and per-request `_meta`. Roots, Sampling, and Logging are deprecated (with a minimum 12-month window), and the flow where a server asked the client back is replaced by the MRTR pattern (`resultType: "input_required"`). The **untrusted-evidence principle in the table above continues to apply in this revision** — the specification states that clients **MUST** consider tool annotations untrusted unless they come from a trusted server. The same sentence already appears in the `2025-11-25` revision, so treat it as a standing requirement rather than a change introduced here. When designing MCP-based delegation, assume no session and pass state through explicit handles.
 
 ## Prompt patterns
 
@@ -147,24 +147,24 @@ Include the following assertions in a trace-based eval.
 
 ## Sources
 
-> Sources checked 2026-11-03; the MCP pages were re-verified 2026-09-19 against the `2026-07-28` revision. Cursor's Background Agents were renamed Cloud Agents.
+> Sources checked 2026-12-10; MCP remains on the `2026-07-28` revision. Cursor was rebranded to Grok Build (Cloud Agents were previously called Background Agents).
 
 | Claim | Source | Published / updated |
 |---|---|---|
-| Subagent context isolation, `isolation: worktree`, project `.claude/agents/*.md` | <https://code.claude.com/docs/en/sub-agents> | undated page, checked 2026-11-03 |
-| Agent teams run as separate sessions and remain experimental | <https://code.claude.com/docs/en/agent-teams> | undated page, checked 2026-11-03 |
-| Codex native subagents, forked context or separate thread, config-limited concurrency | <https://learn.chatgpt.com/docs/agent-configuration/subagents> | undated page, checked 2026-11-03 |
-| `spawn_agent`, `send_input`, `wait_agent`, `close_agent` as `features.multi_agent` tools | <https://learn.chatgpt.com/docs/config-file/config-reference> | undated page, checked 2026-11-04 |
-| Cloud agents run on a remote isolated machine and branch; GitHub permissions, internet access, and automatic command execution widen the boundary | <https://cursor.com/docs/cloud-agent> | undated page, checked 2026-11-03 |
-| Editor and CLI subagents in the 2.4 release | <https://cursor.com/changelog/2-4> | Cursor 2.4 release entry, checked 2026-11-03 |
-| `.cursor/rules` project rules | <https://cursor.com/docs/rules> | undated page, checked 2026-11-03 |
-| `.cursor/environment.json` environment configuration, including a Dockerfile | <https://cursor.com/docs/cloud-agent> | undated page, checked 2026-11-04 |
-| Tool annotations untrusted unless the server is trusted; `server/discover`, per-request `_meta`, `resultType: "input_required"` | <https://modelcontextprotocol.io/specification/2026-07-28/server/tools> | 2026-07-28 revision, checked 2026-09-19 |
-| Prompt capability and the input-required (MRTR) flow | <https://modelcontextprotocol.io/specification/2026-07-28/server/prompts> | 2026-07-28 revision, checked 2026-09-19 |
-| Tool results and resource content are untrusted evidence | <https://developers.openai.com/api/docs/guides/agent-builder-safety> | undated page, checked 2026-11-03 |
-| ~4x and ~15x token multipliers, 80% of BrowseComp variance, 90.2% internal gain, coordination failures | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, revised 2026-10-09 |
-| "Actions carry implicit decisions"; single-threaded recommendation | <https://cognition.com/blog/dont-build-multi-agents> | 2025-06-12 |
-| SDK subagents return a summary from their own context window | <https://code.claude.com/docs/en/agent-sdk/subagents> | undated page, checked 2026-11-03 |
+| Subagent context isolation, `isolation: worktree`, `.claude/agents/*.md`, `/agents` reminder behavior (interactive wizard was v2.1.197 and earlier) | <https://code.claude.com/docs/en/sub-agents> | modified 2026-12-09, checked 2026-12-10 |
+| Agent teams run as separate sessions and remain experimental | <https://code.claude.com/docs/en/agent-teams> | modified 2026-12-03, checked 2026-12-10 |
+| Codex native subagents, explicit or `AGENTS.md`/skill delegation trigger, inherited `sandbox_mode`/`approval_policy` (no separate read-only sandbox) | <https://learn.chatgpt.com/docs/agent-configuration/subagents> | last modified 2026-12-09, checked 2026-12-10 |
+| `spawn_agent`, `send_input`, `resume_agent`, `wait_agent`, `close_agent` as `features.multi_agent` tools (stable, on by default) | <https://learn.chatgpt.com/docs/config-file/config-reference> | last modified 2026-12-09, checked 2026-12-10 |
+| Grok Build (formerly Cursor) Cloud Agents (formerly Background Agents) and `.cursor/environment.json` setup on isolated VMs | <https://docs.grok.com/build/agents-window/cloud-agent> | updated 2026-12-07, checked 2026-12-10 |
+| Cloud Agents security boundary: isolated AWS VMs, Privacy Mode, auto-run terminal prompt-injection risk, network allowlists, Runtime/Build/HTTP secrets, OIDC | <https://docs.grok.com/build/agents-window/cloud-agent/security-network> | updated 2026-12-08, checked 2026-12-10 |
+| Grok Build Agents Window subagents (`.cursor/agents/*.md`, `/in-cloud`, `/autopilot`, isolated worktree or cloud VM, 1-level nesting since 2.5) | <https://docs.grok.com/build/agents-window/subagents> | updated 2026-11-23, checked 2026-12-10 |
+| Grok Build rules: Agents Window `.cursor/rules/*.mdc` and Terminal UI `.grok/rules/*.md` / `.grok/agents/` | <https://docs.grok.com/build/agents-window/rules>, <https://docs.grok.com/build/features/project-rules> | updated 2026-11-25 / 2026-11-23, checked 2026-12-10 |
+| Tool annotations untrusted (`MUST`) unless the server is trusted; `server/discover`, per-request `_meta`, `resultType: "input_required"` | <https://modelcontextprotocol.io/specification/2026-07-28/server/tools> | 2026-07-28 revision (mod. 2026-11-24), checked 2026-12-10 |
+| Prompt capability and the input-required (MRTR) flow | <https://modelcontextprotocol.io/specification/2026-07-28/server/prompts> | 2026-07-28 revision (mod. 2026-11-24), checked 2026-12-10 |
+| Tool results and resource content are untrusted evidence with no authority by default (replaces retired OpenAI Agent Builder safety guide, shut down 2026-11-30) | <https://model-spec.openai.com/2026-10-29.html> | 2026-10-29, checked 2026-12-10 |
+| ~4x and ~15x token multipliers, 80% of BrowseComp variance, 90.2% internal gain, coordination failures | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, revised 2026-10-09, checked 2026-12-10 |
+| "Actions carry implicit decisions"; single-threaded recommendation | <https://cognition.com/blog/dont-build-multi-agents> | 2025-06-12, updated 2026-03-15, checked 2026-12-10 |
+| SDK subagents return a summary from their own context window (`subagent_type: "fork"` on v2.1.302+) | <https://code.claude.com/docs/en/agent-sdk/subagents> | modified 2026-12-04, checked 2026-12-10 |
 
 ## Related documents
 

@@ -6,13 +6,13 @@ Standards for building, connecting, and governing Model Context Protocol servers
 
 ## Why
 
-MCP is "an open-source standard for connecting AI applications to external systems" — data sources, tools, and workflows (MCP introduction, checked 2026-11-07). Three facts shape this document.
+MCP is "an open-source standard for connecting AI applications to external systems" — data sources, tools, and workflows (MCP introduction, checked 2026-12-10). Three facts shape this document.
 
-- **The current revision is a break.** `2026-07-28` is the current protocol version, and its release turned MCP "from a bidirectional stateful protocol into a request/response stateless protocol": no `initialize` handshake, no protocol sessions, no server-initiated requests (versioning docs and release post, checked 2026-11-07). Tutorials, SDK examples, and model memory written for `2025-11-25` or earlier describe mechanisms that no longer exist and still compile.
-- **The protocol does not make a server safe.** The official local-server guide: "**no check proves what a server will do.**" A tool-poisoning benchmark across 45 live servers measured attack success up to 72.8% with refusals below 3% (arXiv 2508.14925, rev. 2026-09-29; both checked 2026-11-07). Safety comes from what the host and operator enforce around the server.
-- **Tools cost context on every turn.** The maintainers' roadmap: "Connecting to a server with a hundred tools means the model pays for that entire surface before the user has asked a single question, and tool selection tends to get worse as the list grows" (2026-08-22, checked 2026-11-07).
+- **The current revision is a break.** `2026-07-28` is the current protocol version, and its release turned MCP "from a bidirectional stateful protocol into a request/response stateless protocol": no `initialize` handshake, no protocol sessions, no server-initiated requests (versioning docs and release post, checked 2026-12-10). Tutorials, SDK examples, and model memory written for `2025-11-25` or earlier describe mechanisms that no longer exist and still compile.
+- **The protocol does not make a server safe.** The official local-server guide: "**no check proves what a server will do.**" A tool-poisoning benchmark across 45 live servers measured attack success up to 72.8% with refusals below 3% (arXiv 2508.14925, rev. 2026-09-29; both checked 2026-12-10). Safety comes from what the host and operator enforce around the server.
+- **Tools cost context on every turn.** The maintainers' roadmap: "Connecting to a server with a hundred tools means the model pays for that entire surface before the user has asked a single question, and tool selection tends to get worse as the list grows" (2026-08-22, checked 2026-12-10).
 
-Governance is stable: Anthropic donated MCP to the Agentic AI Foundation under the Linux Foundation on 2025-12-09, and the maintainers keep the technical direction through Specification Enhancement Proposals (SEPs) and a deprecation policy with a twelve-month minimum window (checked 2026-11-07).
+Governance is stable: Anthropic donated MCP to the Agentic AI Foundation under the Linux Foundation on 2025-12-09, and the maintainers steer the protocol through Specification Enhancement Proposals (SEPs), a regular six-month specification release schedule under SEP-3398 (last Tuesday of March and September; next target `2027-03-30`, with a formal Release Manager role), and a deprecation policy with a twelve-month minimum window or at least ninety days under its expedited-removal exception (checked 2026-12-10).
 
 ## Definition
 
@@ -20,7 +20,7 @@ Governance is stable: Anthropic donated MCP to the Agentic AI Foundation under t
 - MCP-2: Each primitive has a controller. Tools are model-controlled, resources application-controlled, prompts user-controlled. Elicitation is the client feature a server can rely on; Roots and Sampling are deprecated.
 - MCP-3: A revision is a date string. `2026-07-28` and later are **modern** (version and capabilities in every request's `_meta`); `2025-11-25` and earlier are **legacy** (handshake and session); an implementation serving both is **dual-era**.
 - MCP-4: A transport is a binding with identical semantics: stdio or Streamable HTTP. HTTP+SSE is deprecated.
-- MCP-5: Extensions (Apps, Tasks, Skills, authorization extensions) live outside the core, are named `{vendor-prefix}/{name}`, and are off unless both sides opt in.
+- MCP-5: Extensions (Apps, authorization extensions, Tasks, Skills, Server Cards, Events) live outside the core under SEP-3392's three-stage lifecycle (`Experimental → Beta → Stable`, or promotion to Core), are named `{vendor-prefix}/{name}`, and are off unless both sides opt in.
 
 ## When to build a server
 
@@ -122,22 +122,24 @@ Commands, debugging order, and registry publishing: [`references/build-test-ship
 
 ## Sources
 
-> All links checked 2026-11-07; specification pages are the `2026-07-28` revision, and blog and paper dates are as printed.
+> All links checked 2026-12-10; specification pages are the `2026-07-28` revision, and blog and paper dates are as printed.
 
 | Claim | Source | Published |
 |---|---|---|
 | Definition of MCP | <https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro> | rev. 2026-07-28 |
-| Current revision, eras, deprecation window | <https://modelcontextprotocol.io/docs/2026-07-28/learn/versioning> | rev. 2026-07-28 |
+| Current revision, eras, deprecation window and 90-day expedited exception | <https://modelcontextprotocol.io/docs/2026-07-28/learn/versioning> | rev. 2026-07-28 |
+| Six-month release cycle (SEP-3398) and `2027-03-30` target | <https://blog.modelcontextprotocol.io/posts/mcp-release-cycle/> | 2026-11-11 |
 | Breaking changes and deprecations | <https://modelcontextprotocol.io/specification/2026-07-28/changelog> | rev. 2026-07-28 |
 | Stateless core release | <https://blog.modelcontextprotocol.io/posts/2026-07-28/> | 2026-07-28 |
 | Primitive control model | <https://modelcontextprotocol.io/specification/2026-07-28/server> | rev. 2026-07-28 |
+| Extensions overview, SEP-3392 lifecycle, Beta Server Cards and Events | <https://modelcontextprotocol.io/extensions/overview> | updated 2026-11-20 |
 | "No check proves what a server will do" | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security> | rev. 2026-07-28 |
 | Tool-poisoning benchmark | <https://arxiv.org/abs/2508.14925> | 2025-08-19, rev. 2026-09-29 |
 | Hundred-tool cost | <https://blog.modelcontextprotocol.io/posts/mcp-roadmap/> | 2026-08-22 |
 | Donation to the Agentic AI Foundation | <https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/> | 2025-12-09 |
 | Foundation formation, independent confirmation | <https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation> | 2025-12-09 |
 | 1–5% deferral threshold | <https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices> | rev. 2026-07-28 |
-| Host output cap | <https://code.claude.com/docs/en/mcp> | checked 2026-11-07 |
+| Host output cap | <https://code.claude.com/docs/en/mcp> | checked 2026-12-10 |
 | Remote default for cloud APIs | <https://modelcontextprotocol.io/docs/2026-07-28/develop/build-with-agent-skills> | rev. 2026-07-28 |
 
 [`references/protocol-2026-07-28.md`](references/protocol-2026-07-28.md) · [`references/server-design.md`](references/server-design.md) · [`references/security-and-authorization.md`](references/security-and-authorization.md) · [`references/host-integration.md`](references/host-integration.md) · [`references/build-test-ship.md`](references/build-test-ship.md)

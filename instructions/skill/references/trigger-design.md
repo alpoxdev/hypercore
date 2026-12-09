@@ -12,7 +12,7 @@ A good `description` contains three things.
 2. The situation in which it should be used
 3. The boundary to exclude, or the important keywords
 
-Write it in the third person. The description is injected into a system prompt, and a shifting point of view ("I can help you...", "You can use this to...") causes discovery problems; the source's own examples are "Extract text and tables from PDF files" style statements (<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>, checked 2026-11-03).
+Write it in the third person. The description is injected into a system prompt, and a shifting point of view ("I can help you...", "You can use this to...") causes discovery problems; the source's own examples are "Extract text and tables from PDF files" style statements (<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>, checked 2026-12-10).
 
 Weak example:
 
@@ -43,7 +43,7 @@ Build trigger examples along **two orthogonal axes**. One is "should it activate
 | Activation | positive / negative / boundary | Whether the description responds only to the right requests |
 | Invocation mode | explicit / implicit / contextual / negative control | Whether it matches without the name, and does not misfire |
 
-The invocation-mode axis comes from OpenAI's skill eval guidance (<https://developers.openai.com/blog/eval-skills>, checked 2026-11-03), whose targeted prompt set distinguishes four invocation cases: **explicit invocation**, **implicit invocation**, **contextual invocation**, and **negative control**.
+The invocation-mode axis comes from OpenAI's skill eval guidance (<https://developers.openai.com/blog/eval-skills>, checked 2026-12-10), whose targeted prompt set distinguishes four invocation cases: **explicit invocation**, **implicit invocation**, **contextual invocation**, and **negative control**.
 
 | Invocation mode | Meaning | Example |
 |---|---|---|
@@ -174,7 +174,7 @@ A run that reports only its final validation score is not evidence of improvemen
 
 ## Sources
 
-> Links re-read and re-checked 2026-11-03.
+> Links re-read and re-checked 2026-12-10.
 
 | Claim | Source |
 |---|---|

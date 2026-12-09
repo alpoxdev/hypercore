@@ -26,18 +26,18 @@ Skill은 다음을 동시에 만족해야 합니다.
 
 ## 공식 근거 요약
 
-> 아래 출처는 2026-11-03에 모두 다시 읽었습니다. Agent Skills 문서 페이지에는 눈에 보이는 발행일이 없어, 페이지에 내장된 `dateModified` metadata가 있는 경우 함께 적었습니다. OpenAI Codex skill 문서는 `learn.chatgpt.com/docs/build-skills`에 있습니다. `developers.openai.com/codex/skills`는 이제 그 페이지로 308 redirect만 되므로, 인용하는 canonical URL은 전자입니다.
+> 아래 출처는 2026-12-10에 모두 다시 읽었습니다. Agent Skills 문서 페이지에는 눈에 보이는 발행일이 없어, 페이지에 내장된 `dateModified` metadata가 있는 경우 함께 적었습니다. OpenAI Codex skill 문서는 `learn.chatgpt.com/docs/build-skills`에 있습니다. `developers.openai.com/codex/skills`는 이제 그 페이지로 308 redirect만 되므로, 인용하는 canonical URL은 전자입니다.
 
-- Agent Skills specification은 `name`(1~64자, 소문자 영숫자와 하이픈, 앞뒤 하이픈 없음, `--` 없음, 폴더 이름과 일치)과 `description`(1~1024자)만 필수로 둡니다. `license`, `compatibility`(1~500자), `metadata`, `allowed-tools`(Experimental)는 선택이고 `scripts/`, `references/`, `assets/`는 선택 디렉터리입니다. 페이지 metadata의 `dateModified`는 2026-08-04입니다. <https://agentskills.io/specification>
-- **Codex (2026-11-03 확인).** Skill은 지시문, 리소스, 선택적 스크립트를 묶은 단위입니다. 명시 호출은 ChatGPT에서 `@`, Codex CLI와 IDE 확장에서 `/skills` 또는 `$`이고, 암시 호출은 `description`과의 일치로 이뤄집니다. 초기 목록 예산은 **모델 컨텍스트의 2%, 컨텍스트 크기를 모를 때는 8,000자**이며 `skills.max_context_tokens`로 최대 10,000토큰까지 올릴 수 있습니다. Codex는 `$CWD`에서 저장소 루트까지의 `.agents/skills`, `$HOME/.agents/skills`, `/etc/codex/skills`, 번들 system skill을 읽고, 같은 `name`의 skill 두 개를 병합하지 않으며, symlink 폴더를 따라가고, `~/.codex/config.toml`의 `[[skills.config]]`로 특정 skill을 끕니다. `agents/openai.yaml`은 UI metadata, `policy.allow_implicit_invocation`, 도구 의존성을 담습니다. 배포는 plugins를 권합니다. <https://learn.chatgpt.com/docs/build-skills>
-- **Claude Code (2026-11-03 확인).** Skill은 `.claude/skills/`(enterprise, 개인 `~/.claude/skills/`, 프로젝트, 중첩, `--add-dir`, plugin, claude.ai 계정)에서 로드되고 `/skill-name`으로 호출합니다. 사용자 명령은 skill로 통합됐습니다. Frontmatter는 spec보다 많은 필드를 받고, 목록 예산은 **모델 컨텍스트의 1%**이며 항목마다 `description`과 `when_to_use`를 합친 길이가 **1,536자**로 제한됩니다. 목록이 예산을 넘으면 Claude Code는 호출 빈도가 낮은 skill부터 설명을 버립니다. <https://code.claude.com/docs/en/skills>
-- **Anthropic 플랫폼 (2026-11-03 확인).** Metadata는 skill마다 약 100토큰이 항상 로드되고, `SKILL.md` 본문은 트리거 시 로드되며 **5k 토큰 미만**을 권장합니다. 묶인 파일은 읽기 전까지 비용이 없습니다. `name`에는 XML 태그와 예약어 `anthropic`/`claude`를 쓸 수 없습니다. API에서 Skill은 network가 없는 sandbox container에서 실행됩니다. <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview> API 요청 하나에는 **skill을 최대 20개**까지 붙일 수 있습니다. <https://platform.claude.com/docs/en/build-with-claude/skills-guide>
-- **Anthropic enterprise 지침 (2026-11-03 확인).** Skill은 Git, Skills API, plugin, managed settings를 거쳐 운영에 들어갑니다. 운영 skill은 버전을 고정하고, 모든 업데이트를 보안 검토가 붙는 새 배포로 다루며, 이전 버전을 rollback용으로 남기고, 검토한 skill의 checksum을 배포 시점에 확인합니다. Custom skill은 표면(API, claude.ai, Claude Code) 사이에서 동기화되지 않습니다. <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise>
-- **Vercel `skills` CLI (2026-11-03 확인).** `npx skills`는 하나의 source 형식으로 대략 80개 coding agent에 skill을 설치·검색·업데이트·삭제합니다. README는 OpenCode, Claude Code, Codex, Cursor와 "75 more"를 듭니다. 프로젝트 설치는 각 agent의 프로젝트 디렉터리에 들어가고, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode 등 여러 agent가 `.agents/skills/`를 공통 프로젝트 경로로 씁니다. 전역 설치는 각 agent의 전역 디렉터리에 들어갑니다(예: Cursor는 `~/.cursor/skills/`, Codex는 `~/.agents/skills/`). Node.js 22.20 이상이 필요하고 `npx skills init`으로 skill 뼈대를 만듭니다. <https://github.com/vercel-labs/skills>
-- **Skill의 효용은 가정하지 않습니다 (논문, 2026-03-16).** SWE-Skills-Bench는 공개 skill 98개를 저장소 commit을 고정한 과제와 실행 verifier로 측정했습니다. 98개 중 92개가 통계적으로 유의미한 효과를 내지 못했고, 평균 통과율은 76.6%에서 76.9%로만 움직였습니다. 도움이 된 skill은 agent가 빠뜨릴 절차를 제공했고(최대 +17.7점), 해로운 skill은 agent를 자기 템플릿에 고정시켜 과제의 명시 지시를 덮어썼습니다. <https://arxiv.org/abs/2603.15401>
+- Agent Skills specification은 `name`(1∼64자, 소문자 영숫자와 하이픈, 앞뒤 하이픈 없음, `--` 없음, 폴더 이름과 일치)과 `description`(1∼1024자)만 필수로 둡니다. `license`, `compatibility`(1∼500자), `metadata`, `allowed-tools`(Experimental)는 선택이고 `scripts/`, `references/`, `assets/`는 선택 디렉터리입니다. 페이지 metadata의 `dateModified`는 2026-08-04입니다. <https://agentskills.io/specification>
+- **Codex (확인 2026-12-10).** Skill은 지시문, 리소스, 선택적 스크립트를 묶은 단위입니다. 명시 호출은 ChatGPT에서 `@`, Codex CLI와 IDE 확장에서 `/skills` 또는 `$`이고, 암시 호출은 `description`과의 일치로 이뤄집니다. 초기 목록 예산은 **모델 컨텍스트의 2%, 컨텍스트 크기를 모를 때는 8,000자**이며 `skills.max_context_tokens`로 최대 10,000토큰까지 올릴 수 있습니다. Codex는 `$CWD`에서 저장소 루트까지의 `.agents/skills`, `$HOME/.agents/skills`, `/etc/codex/skills`, 번들 system skill을 읽고, 같은 `name`의 skill 두 개를 병합하지 않으며, symlink 폴더를 따라가고, `~/.codex/config.toml`의 `[[skills.config]]`로 특정 skill을 끕니다. `agents/openai.yaml`은 UI metadata, `policy.allow_implicit_invocation`, 도구 의존성을 담습니다. 배포는 plugins를 권합니다. <https://learn.chatgpt.com/docs/build-skills>
+- **Claude Code (확인 2026-12-10).** Skill은 `.claude/skills/`(enterprise, 개인 `~/.claude/skills/`, 프로젝트, 중첩, `--add-dir`, plugin, claude.ai 계정)에서 로드되고 `/skill-name`으로 호출하며, 사용자 명령은 skill로 통합됐습니다. Claude Code `v2.1.273+`는 claude.ai 계정 skill을 `~/.claude/skills/synced/`로 단방향 동기화합니다(내려받기 전용이며 역업로드되지 않고, `synced`와 `anthropic-skills`는 예약어입니다). Frontmatter는 spec보다 많은 필드를 받고, 목록 예산은 **모델 컨텍스트의 1%**이며 항목마다 `description`과 `when_to_use`를 합친 길이가 **1,536자**로 제한됩니다(초과 시 호출 빈도가 낮은 skill부터 설명을 버림). 자동 압축 뒤 다시 붙는 skill은 **skill당 최대 5,000토큰, 합계 25,000토큰**까지만 유지됩니다. <https://code.claude.com/docs/en/skills>
+- **Anthropic 플랫폼 (확인 2026-12-10).** Metadata는 skill마다 약 100토큰이 항상 로드되고, `SKILL.md` 본문은 트리거 시 로드되며 **5k 토큰 미만**을 권장합니다. 묶인 파일은 읽기 전까지 비용이 없습니다. `name`에는 XML 태그와 예약어 `anthropic`/`claude`를 쓸 수 없습니다. API에서 Skill은 network가 없는 sandbox container에서 실행됩니다. <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview> Skills API는 **GA** 상태이며(beta 헤더 불필요) 요청 하나에 **skill 최대 20개**(비압축 업로드 상한 30 MB)까지 지원합니다. <https://platform.claude.com/docs/en/build-with-claude/skills-guide>
+- **Anthropic enterprise 지침 (확인 2026-12-10).** Skill은 Git, Skills API, plugin, managed settings를 거쳐 운영에 들어갑니다. 운영 skill은 버전을 고정하고, 모든 업데이트를 보안 검토가 붙는 새 배포로 다루며, 이전 버전을 rollback용으로 남기고, 검토한 skill의 checksum을 배포 시점에 확인합니다. 벤더 문서 간 충돌에 유의합니다. 이 enterprise 페이지는 여전히 custom skill이 표면 간에 동기화되지 않는다고 적고 있으나, 위 Claude Code(`v2.1.273+`) 문서는 claude.ai에서 Claude Code로의 단방향 동기화를 안내합니다. API skill은 여전히 claude.ai 및 Claude Code와 동기화되지 않습니다. <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise>
+- **Vercel `skills` CLI (`v1.10.1`, 2026-12-04; 확인 2026-12-10).** `npx skills`는 하나의 source 형식으로 **79개 지원 coding agent**에 skill을 설치·검색·업데이트·삭제합니다. README는 OpenCode, Claude Code, Codex, Cursor와 "75 more"를 듭니다. 프로젝트 설치는 각 agent의 프로젝트 디렉터리에 들어가고, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode 등 여러 agent가 `.agents/skills/`를 공통 프로젝트 경로로 씁니다. 전역 설치는 각 agent의 전역 디렉터리에 들어갑니다(예: Cursor는 `~/.cursor/skills/`, Codex는 `~/.agents/skills/`). Node.js `>=22.20.0`이 필요하고 `npx skills init`으로 skill 뼈대를 만듭니다. <https://github.com/vercel-labs/skills>
+- **Skill의 효용은 가정하지 않습니다 (논문, 2026-03-16; v2 2026-10-27).** SWE-Skills-Bench는 공개 skill 98개를 저장소 commit을 고정한 과제와 실행 verifier로 측정했습니다. 98개 중 92개가 통계적으로 유의미한 효과를 내지 못했고, 평균 통과율은 76.6%에서 76.9%로만 움직였습니다. 도움이 된 skill은 agent가 빠뜨릴 절차를 제공했고(최대 +17.7점), 해로운 skill은 agent를 자기 템플릿에 고정시켜 과제의 명시 지시를 덮어썼습니다. <https://arxiv.org/abs/2603.15401>
 - OpenAI API Skills 문서는 skill을 open Agent Skills standard와 호환되는 versioned bundle로 설명하고, prompt injection과 exfiltration 리스크 때문에 skill을 privileged instruction이자 code로 다루라고 경고합니다. <https://developers.openai.com/api/docs/guides/tools-skills>
 - Anthropic 엔지니어링 노트(발행 2025-10-16)는 metadata → 전체 지시 → 참조 파일과 스크립트로 이어지는 progressive disclosure를 핵심 설계 원리로 꼽고, 신뢰할 수 있는 출처의 skill만 설치하며 신뢰할 수 없는 skill은 번들 파일, 의존성, 외부 network 연결까지 감사하라고 경고합니다. <https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills>
-- OpenAI의 skill eval 지침은 skill 개선을 prompt 품질 개선처럼 다루며, 작고 반복 가능한 eval로 네 축을 확인하라고 권합니다. 네 축은 **outcome(과제 완수), process(올바른 호출과 절차), style(관례와 출력 형식 준수), efficiency(불필요한 명령과 토큰 없이 완료)**입니다. 데이터셋은 explicit, implicit, contextual, negative control 범주에 걸쳐 10~20개 프롬프트로 시작합니다. <https://developers.openai.com/blog/eval-skills>
+- OpenAI의 skill eval 지침은 skill 개선을 prompt 품질 개선처럼 다루며, 작고 반복 가능한 eval로 네 축을 확인하라고 권합니다. 네 축은 **outcome(과제 완수), process(올바른 호출과 절차), style(관례와 출력 형식 준수), efficiency(불필요한 명령과 토큰 없이 완료)**입니다. 데이터셋은 explicit, implicit, contextual, negative control 범주에 걸쳐 10∼20개 프롬프트로 시작합니다. <https://developers.openai.com/blog/eval-skills>
 - ReAct, Self-Refine, Reflexion, Tree of Thoughts, OPRO, Promptbreeder, DSPy/MIPRO 계열 연구는 skill을 "한 번에 잘 쓰는 prompt"가 아니라 observe/critique/score/iterate 가능한 workflow로 설계해야 함을 뒷받침합니다. 적용 방법은 [`references/prompt-loop-eval.ko.md`](references/prompt-loop-eval.ko.md)를 따릅니다.
 
 ## 이 저장소의 기본 원칙
@@ -252,7 +252,7 @@ Loop 선택은 [`references/prompt-loop-eval.ko.md`](references/prompt-loop-eval
 
 ## Sources
 
-> 아래 링크는 모두 다시 읽고 확인 2026-11-03. 출처가 발행일을 밝히는 경우 함께 적었습니다.
+> 아래 링크는 모두 다시 읽고 확인 2026-12-10. 출처가 발행일을 밝히는 경우 함께 적었습니다.
 
 | 주장 | 출처 |
 |---|---|
@@ -261,15 +261,15 @@ Loop 선택은 [`references/prompt-loop-eval.ko.md`](references/prompt-loop-eval
 | **trigger rate**, **3회**, **0.5** threshold, 그리고 `SK-J-2`·`SK-J-3`의 "합리적인 시작점/기본값" 단서 | <https://agentskills.io/skill-creation/optimizing-descriptions> |
 | with/without 기준선을 핵심 eval 패턴으로 두는 것, 실행별 비용 기록 | <https://agentskills.io/skill-creation/evaluating-skills> |
 | 컨텍스트 2%/8,000자 목록 예산, `skills.max_context_tokens`, `.agents/skills` 탐색, user/admin/system 범위, 같은 `name` 비병합, symlink 추적, `[[skills.config]]`, `agents/openai.yaml`, `/skills`·`$` 호출, plugin 권장 | <https://learn.chatgpt.com/docs/build-skills> |
-| skill 위치, `/skill-name` 호출, 통합된 command 형식, 컨텍스트 1% 목록 예산, 항목당 1,536자 제한, Claude Code frontmatter 확장 목록 | <https://code.claude.com/docs/en/skills> |
+| skill 위치, `/skill-name` 호출, claude.ai 단방향 동기화(`~/.claude/skills/synced/`, `v2.1.273+`), 컨텍스트 1% 목록 예산, 항목당 1,536자 제한, 자동 압축 뒤 재부착 상한(5,000/25,000토큰), frontmatter 확장 목록 | <https://code.claude.com/docs/en/skills> |
 | 약 100토큰 metadata, 5k 토큰 본문 권장, 예약어 | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview> |
-| API 요청당 20개 제한 | <https://platform.claude.com/docs/en/build-with-claude/skills-guide> |
-| 버전 고정, 업데이트 시 재검토, rollback, checksum, 표면 간 비동기화 경고 | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise> |
-| `npx skills` 명령 집합, 지원 agent 수, 공통 `.agents/skills/` 프로젝트 경로, Node 22.20 요구 | <https://github.com/vercel-labs/skills> |
+| Skills API GA 상태(beta 헤더 불필요), 요청당 20개 제한, 비압축 업로드 30 MB 상한 | <https://platform.claude.com/docs/en/build-with-claude/skills-guide> |
+| 버전 고정, 업데이트 시 재검토, rollback, checksum, enterprise 문서의 표면 간 비동기화 서술(Claude Code의 claude.ai 동기화와 상충, API skill은 여전히 미동기화) | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise> |
+| `npx skills` 명령 집합, `v1.10.1`(`2026-12-04`), 79개 지원 agent, 공통 `.agents/skills/` 프로젝트 경로, Node `>=22.20.0` 요구 | <https://github.com/vercel-labs/skills> |
 | 98개 중 92개 무효과, 76.6%에서 76.9%, 도움이 되는 skill과 해로운 skill의 실패 양상 | <https://arxiv.org/abs/2603.15401> |
 | skill을 versioned bundle로 보는 관점, prompt injection·exfiltration 경고 | <https://developers.openai.com/api/docs/guides/tools-skills> |
 | progressive disclosure를 핵심 설계 원리로 두는 것, 신뢰할 수 없는 skill 감사 규칙(발행 2025-10-16) | <https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills> |
-| outcome/process/style/efficiency eval 축과 10~20개 프롬프트 시작 세트 | <https://developers.openai.com/blog/eval-skills> |
+| outcome/process/style/efficiency eval 축과 10∼20개 프롬프트 시작 세트 | <https://developers.openai.com/blog/eval-skills> |
 
 ### 근거 등급
 

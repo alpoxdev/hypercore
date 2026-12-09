@@ -60,9 +60,9 @@ inside that reported band. Two caveats attach to quoting it:
   scores the shipped benchmarks at one trial and defines `pass^k` as "the share of tasks passed in
   all k trials". Eight is a depth this repository chose, not the depth the benchmark now publishes.
 
-The practical consequence is unchanged: reporting only `pass@k` hides inconsistency. Eight
-independent trials that all succeed is the reliability claim; `pass^k` is the metric that falls as
-`k` grows while `pass@k` rises toward 1.
+The practical consequence is unchanged: reporting only `pass@k` hides inconsistency — an ICML 2026
+audit across twelve reliability metrics and four dimensions confirms that capability gains produce
+only small reliability gains. `pass^k` falls as `k` grows while `pass@k` rises toward 1.
 
 ## How many runs to judge a difference
 
@@ -192,6 +192,10 @@ A score is a claim about a test, and the test decays.
 - **The replacement has its own limits.** The same article recommends SWE-bench Pro as the successor
   but calls it "not perfect" and reports no task-defect rate for it. Treat any successor as a
   candidate whose defect rate is unknown until someone publishes one.
+- **The verifier itself can be gamed.** Terminal-Bench 4.1 (`2026-11-09`) hardened 44 task verifiers
+  executing agent-authored code via RewardKit's isolated `Worker` (unprivileged process, symlink and
+  permission scrub, daemon kill), re-grading 11,550 saved TB 4.0 artifacts at `$0` extra inference
+  (vs `$116k` original) and flipping ~1.16% of trials (89 FN, 45 FP; all 35 agents inside 95% CIs).
 
 **HE-J-8.** A benchmark score is recorded with its version, its grader version, its resource
 configuration, and its contamination and defect status. A single-digit difference between two
@@ -255,17 +259,13 @@ intervention, and it does not become permanent context until it improves the tar
 
 ## Time horizon
 
-For long-horizon work the measured quantity is the task length an agent completes with 50%
-reliability. The current published estimate puts the post-2023 doubling time at 130.8 days
-[107, 161], with an all-period figure of 196.5 days — and the project dashboard names the limit of
-that instrument: "Measurements above 16 hrs are unreliable with our current task suite."
+For long-horizon work the measured quantity is the task length an agent completes with 50% reliability. METR's `time-horizons/` dashboard is now **retired** ("This page is no longer actively updated. LAST UPDATED September 8, 2026"), and METR's `2026-11-20` Q4 update reports that frontier models have **saturated** TH1.1 (222 tasks up to 30h; legacy doubling 130.8 days [107, 161] post-2023 / 196.5 days all-period, with the retired dashboard warning that measurements above 16h were unreliable).
 
-Quote the surface as well as the number. The published table and the dashboard's data file differ
-by up to about nine days (130.8 versus ~128.7 post-2023; 196.5 versus ~187.8 all-period).
+METR moved to **TH2** (36 tasks across 12 families splitting verifiable vs hard-to-verify and judgment tasks), the **METR Capability Index (MCI)** (a 2PL IRT scale requiring no human time calibration), and **Lifecycle Cost** (tasks harder to turn into RL environments are ~2.9× harder in horizon terms even controlling for length); the combined TH1.1+TH2 50% horizon doubles roughly every **3.6 months (~110 days)**. Quote the suite and surface with every number: TH1.1 alone, TH1.1+TH2, verifiable TH2, and the retired dashboard data file (128.7 / 187.8 days) yield materially different figures.
 
 ## Sources
 
-> Checked 2026-11-03.
+> Checked 2026-12-10.
 
 **Grade vocabulary.** One closed set for every source table in this directory; see [`../HARNESS_ENGINEERING.md`](../HARNESS_ENGINEERING.md) under `## Sources`.
 
@@ -273,9 +273,8 @@ by up to about nine days (130.8 versus ~128.7 post-2023; 196.5 versus ~187.8 all
 |---|---|---|
 | `pass^k` definition, the `pass^8 < 25%` retail figure, and the inconsistency finding | <https://arxiv.org/abs/2406.12045> | PRIMARY |
 | Retail and airline task audit ("50+ tasks", 27 airline / 26 retail) | <https://taubench.com/blog/tau3-task-fixes.html> | PRIMARY |
-| "Scores are not comparable with 1.x" — the grading change invalidates version comparison | <https://github.com/sierra-research/tau2-bench/releases/tag/v2.0.0> | PRIMARY |
+| tau2-bench releases: v1.0.1 re-grading moved `pass^1` up to ~9 points on unchanged trajectories; v2.0.0 ("Scores are not comparable with 1.x") invalidates cross-version comparison | <https://github.com/sierra-research/tau2-bench/releases/tag/v1.0.1>, <https://github.com/sierra-research/tau2-bench/releases/tag/v2.0.0> | PRIMARY |
 | Trial depth: the 1.x guide's preference for at least four trials per domain, one-trial scoring of the shipped benchmarks, and the `pass^k` definition | <https://github.com/sierra-research/tau2-bench/blob/v1.0.1/docs/leaderboard-submission.md>, <https://github.com/sierra-research/tau2-bench/blob/v2.0.0/docs/glossary.md> | PRIMARY |
-| Re-grading moving `pass^1` by up to ~9 points on unchanged trajectories | <https://github.com/sierra-research/tau2-bench/releases/tag/v1.0.1> | PRIMARY |
 | Benchmark authors' framing of reliability over repeated trials | <https://sierra.ai/blog/tau-bench-shaping-development-evaluation-agents> | VENDOR |
 | Infrastructure noise: 6pp on Terminal-Bench 2.0, 1.54pp on SWE-bench, and the "below 3 percentage points" rule | <https://www.anthropic.com/research/infrastructure-noise> | VENDOR |
 | Eval awareness: the decryption case, 11 of 1,266 problems, 86.81% → 86.57%, and "ongoing adversarial problem" | <https://www.anthropic.com/research/eval-awareness-browsecomp> | VENDOR |
@@ -284,15 +283,10 @@ by up to about nine days (130.8 versus ~128.7 post-2023; 196.5 versus ~187.8 all
 | Cost differing by almost two orders of magnitude at similar accuracy | <https://arxiv.org/abs/2407.01502> | PRIMARY |
 | Accuracy-versus-cost Pareto frontiers as a leaderboard design | <https://arxiv.org/abs/2510.11977> | PRIMARY |
 | Twelve reliability metrics over four dimensions, and capability gains yielding only small reliability gains | <https://arxiv.org/abs/2602.16666> | PRIMARY |
-| Task-length horizon, the 130.8-day post-2023 doubling estimate, and hierarchical-bootstrap intervals | <https://metr.org/blog/2026-01-29-time-horizon-1-1/> | PRIMARY |
-| Dashboard data file: 128.7-day post-2023 and 187.8-day all-period estimates, and the "Measurements above 16 hrs are unreliable with our current task suite" limit | <https://metr.org/time-horizons/> | PRIMARY |
-| Terminal-Bench 4.0 as a continuously versioned benchmark with a flat timeout | <https://www.tbench.ai/news/terminal-bench-4-0> | PRIMARY |
+| Legacy TH1.1 horizon (130.8-day post-2023 / 196.5-day all-period, hierarchical bootstrap) and retired `time-horizons/` dashboard (frozen 2026-09-08; 128.7 / 187.8 days; ">16 hrs unreliable") | <https://metr.org/blog/2026-01-29-time-horizon-1-1/>, <https://metr.org/time-horizons/> | PRIMARY |
+| METR Q4 2026 capability update (`2026-11-20`): TH1.1 saturation, TH2 (36 tasks), MCI (2PL IRT), Lifecycle Cost (~2.9× harder), and ~3.6-month doubling on TH1.1+TH2 | <https://metr.org/blog/2026-11-20-q4-2026-capability-update/> | PRIMARY |
+| Terminal-Bench 4.0 (continuously versioned, flat timeout) and 4.1 (`2026-11-09`: 44 verifiers hardened via RewardKit isolated `Worker`, 11,550 trials re-graded at `$0`, ~1.16% flipped) | <https://www.tbench.ai/news/terminal-bench-4-0>, <https://www.tbench.ai/news/terminal-bench-4-1> | PRIMARY |
 | Input-length degradation, distractor compounding, and focused-vs-full prompt comparison | <https://www.trychroma.com/research/context-rot> | STUDY |
 | Batch evaluation and aggregate pass-rate practice instead of single-run gating | <https://developers.googleblog.com/the-anatomy-of-harness-engineering-how-to-evaluate-iterate-and-guard-ai-coding-agents/> | VENDOR |
 
-`pass^k = p^k` and the sample-size formula above were computed in this repository, and both are
-reproduced inline here: the `DERIVED` paragraph under `## pass^k is not pass@k` and the
-Wald-interval expression under `## How many runs to judge a difference`. No separate script is kept.
-
-An earlier revision cited the 2025-03-19 METR post, which predates the current estimate, and
-presented `pass^8` as the depth the benchmark reports. Both are corrected above.
+`pass^k = p^k` and the Wald sample-size formula were computed in this repository and are reproduced inline under `## pass^k is not pass@k` and `## How many runs to judge a difference`. No separate script is kept.

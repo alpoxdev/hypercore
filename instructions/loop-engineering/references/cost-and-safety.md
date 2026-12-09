@@ -21,14 +21,14 @@ Per-iteration cost is roughly context size × turns, and context size grows as t
 
 | Quantity | Documented value | Source |
 |---|---|---|
-| Evaluator overhead | Billed on the small fast model, "typically negligible compared to main-turn spend" | `/goal` docs, checked 2026-11-03 |
-| Per-run visibility | The usage view lists heavy session-scoped scheduled tasks with "total and per-run tokens" and last run time | Cost docs, checked 2026-11-03 |
-| Subscription draw | Scheduled tasks "draw down subscription usage the same way interactive sessions do" | Scheduled-tasks docs, checked 2026-11-03 |
-| Hourly ceilings | 100 scheduled runs per hour per account; 30 per hour per task across run-now, API fires, and one-off re-runs; 100 API fires per hour per account; "None of these hourly limits has overage" | Scheduled-tasks docs, checked 2026-11-03 |
-| Enterprise averages | About $13 per developer per active day and $150–250 per developer per month | Cost docs, checked 2026-11-03 |
-| Workflow scale caps | 1,000 agents per run, 16 concurrent by default (configurable 1–256), 4,096 items per parallel or pipeline call | Workflows docs, checked 2026-11-03 |
-| Credit billing | Codex bills in credits with a documented range per typical task; the scheduled-task page states no per-run figure | Pricing and automations docs, checked 2026-11-03 |
-| Loop cost traceability | Run logs with token estimates are "rarely committed; observed logs hold template values, not measurements" | arXiv 2608.21884, checked 2026-11-03 |
+| Evaluator overhead | Billed on the background/fast model; "Evaluation tokens are billed in addition to main-turn spend." | `/goal` docs, updated 2026-12-03, checked 2026-12-10 |
+| Per-run visibility | The usage view lists heavy session-scoped scheduled tasks with "total and per-run tokens" and last run time | Cost docs, updated 2026-12-01, checked 2026-12-10 |
+| Subscription draw | Scheduled tasks "draw down subscription usage the same way interactive sessions do" | Scheduled-tasks docs, updated 2026-12-04, checked 2026-12-10 |
+| Hourly ceilings | 100 scheduled runs per hour per account; 30 per hour per task across run-now, API fires, and one-off re-runs; 100 API fires per hour per account; "None of these hourly limits has overage" | Scheduled-tasks docs, updated 2026-12-04, checked 2026-12-10 |
+| Enterprise averages | About $13 per developer per active day and $150–250 per developer per month | Cost docs, updated 2026-12-01, checked 2026-12-10 |
+| Workflow scale caps | 1,000 agents per run, 16 concurrent by default (configurable 1–256), 4,096 items per parallel or pipeline call; `Large workflow` advisory warning (>25 agents or >1.5M projected tokens) and `workflowSizeGuideline` (`unrestricted`/`small`/`medium`/`large`; default `medium`, `small` on Pro) | Workflows docs, updated 2026-12-03, checked 2026-12-10 |
+| Credit billing | Codex bills in credits (2–15 credits per typical task with GPT-6.2 Sol); the Scheduled tasks page states no per-run figure | Pricing and scheduled-tasks docs, checked 2026-12-10 |
+| Loop cost traceability | Run logs with token estimates are "rarely committed; observed logs hold template values, not measurements" | arXiv 2608.21884, checked 2026-12-10 |
 
 The last row is the useful one. Almost every loop you inherit will have no trustworthy cost record, so the first thing to add to an existing loop is the record, not a budget: a budget computed from guessed per-run cost is a number with no referent.
 
@@ -37,7 +37,7 @@ The last row is the useful one. Almost every loop you inherit will have no trust
 - Report cost per **accepted outcome**, not per run: tokens, wall time, and human minutes divided by the number of iterations whose output survived review.
 - Track the rework rate: rejected iterations, reverted commits, reopened reviews. A loop that is cheap per run and reverts half its output is expensive.
 - Track the review cost. If a reviewer spends twenty minutes per loop output, that is the dominant cost and it does not appear in any token dashboard.
-- Do not accept self-reported speedup as evidence. In the cited randomized trial, experienced developers using an early-2025 assistant finished **19% slower** while estimating afterward that they had been **20% faster** (arXiv 2507.09089, checked 2026-11-03). The gap between felt and measured speed is the reason LE-C-1 asks for per-outcome numbers.
+- Do not accept self-reported speedup as evidence. In the cited randomized trial, experienced developers using an early-2025 assistant finished **19% slower** while estimating afterward that they had been **20% faster** (arXiv 2507.09089, checked 2026-12-10). The gap between felt and measured speed is the reason LE-C-1 asks for per-outcome numbers.
 
 ## Budget design
 
@@ -61,13 +61,13 @@ An unattended loop needs an approval policy chosen in advance. The runtime's mod
 | `default` (alias `manual`) | Reads run without asking; asks before most edits, shell commands, and network access | Interactive loops only |
 | `acceptEdits` | Accepts file edits and common filesystem commands | Loops that only edit files in an isolated worktree |
 | `plan` | Reads and explores; does not edit source files | Reconnaissance iterations |
-| `auto` | Runs without routine prompts; a background classifier checks actions against the request | Supervised autonomy, with an explicit statement that it "does not guarantee safety" |
+| `auto` | Runs without routine prompts; a background classifier checks actions against the request; built-in starting mode for interactive terminal and VS Code sessions on v2.1.283+ | Supervised autonomy, with an explicit statement that it "does not guarantee safety" |
 | `dontAsk` | Auto-denies anything that would have prompted | Loops that must never escalate interactively |
 | `bypassPermissions` | Skips prompts except actions no mode auto-approves | Only inside a disposable sandbox |
 
-Two statements from the docs set the boundary. A goal "doesn't change your permission mode", so unattended goal turns require the permissive mode to be selected deliberately. And auto mode's classifier "reduces permission prompts but does not guarantee safety" (checked 2026-11-03). A classifier is a mitigation; the authority boundary is the sandbox and the allowlist.
+Two statements from the docs set the boundary. A goal "doesn't change your permission mode", and while Claude Code v2.1.283+ starts interactive terminal and VS Code sessions in `auto` mode by default (`claude -p` and Agent SDK still start in `default`/Manual mode), unattended goal turns require choosing the permission mode deliberately. And auto mode's classifier "reduces permission prompts but does not guarantee safety" (updated 2026-12-08, checked 2026-12-10). A classifier is a mitigation; the authority boundary is the sandbox and the allowlist.
 
-Codex exposes the same two layers under different names: sandbox policies `read-only`, `workspace-write`, `danger-full-access`, and approval policies `on-request`, `never`, or a granular form. The legacy `untrusted` approval policy is documented as unsupported, which matters when porting an older configuration; it survives only as a project trust level (checked 2026-11-03). Setting a goal there "keeps the same sandbox and approval policy and pauses when it needs a decision" — autonomy does not widen access.
+Codex exposes the same layers under different names: sandbox policies `read-only`, `workspace-write`, `danger-full-access`, approval policies `on-request`, `never`, or a granular form, and an **Auto-review** layer (`approvals_reviewer = "auto_review"`, desktop UI **Approve for me**) that routes eligible interactive approval requests to a separate reviewer agent. Like Claude Code `auto` mode, Auto-review is documented as "not a deterministic security guarantee" and interrupts the turn after 3 consecutive denials or 10 denials in 50 reviews. The legacy `untrusted` approval policy is documented as unsupported, which matters when porting an older configuration; it survives only as a project trust level (checked 2026-12-10). Setting a goal there "keeps the same sandbox and approval policy and pauses when it needs a decision" — autonomy does not widen access.
 
 ## Trust boundaries
 
@@ -101,7 +101,7 @@ The failure this prevents is specific: an unattended loop reads an issue body th
 | Rubber-stamp review | More output than reviewers can read, so approvals become formal | A WIP limit on loop output; review capacity as a declared budget |
 | Notification fatigue | Every iteration pings | Batch notifications; alert on stop causes, not on activity |
 
-The first three are named in the practitioner literature and summarized in the literature review; the fourth is an observed consequence reported there — nightly loops opening more pull requests than teams can review, turning the human gate into "a rubber stamp" while "the pipeline still reports green" (arXiv 2608.21884, checked 2026-11-03).
+The first three are named in the practitioner literature and summarized in the literature review; the fourth is an observed consequence reported there — nightly loops opening more pull requests than teams can review, turning the human gate into "a rubber stamp" while "the pipeline still reports green" (arXiv 2608.21884, checked 2026-12-10).
 
 ## Incident response
 
@@ -127,16 +127,17 @@ The first three are named in the practitioner literature and summarized in the l
 
 | Claim | Source | Date |
 |---|---|---|
-| Permission modes, `auto` classifier description, "does not guarantee safety" | <https://code.claude.com/docs/en/permission-modes> | checked 2026-11-03 |
-| A goal does not change the permission mode; unattended turns need the permissive mode | <https://code.claude.com/docs/en/goal> | updated 2026-10-29, checked 2026-11-03 |
-| Scheduled-task hourly ceilings, no overage, subscription draw, API payload treated as untrusted | <https://code.claude.com/docs/en/routines> | updated 2026-10-30, checked 2026-11-03 |
-| Per-run token visibility for scheduled tasks, enterprise spend averages | <https://code.claude.com/docs/en/costs> | checked 2026-11-03 |
-| Workflow scale caps and piloting advice | <https://code.claude.com/docs/en/workflows> | updated 2026-10-27, checked 2026-11-03 |
-| Credit-based billing and per-task credit ranges | <https://learn.chatgpt.com/docs/pricing> | checked 2026-11-03 |
-| Scheduled tasks: event and time triggers, default sandbox, approval policy when unattended, worktree accumulation | <https://learn.chatgpt.com/docs/automations> | checked 2026-11-03 |
-| Sandbox and approval policies; `untrusted` unsupported | <https://learn.chatgpt.com/docs/agent-approvals-security> | checked 2026-11-03 |
-| Goal keeps the same sandbox and approval policy | <https://learn.chatgpt.com/docs/long-running-work> | checked 2026-11-03 |
-| 19% slowdown against a believed 20% speedup | <https://arxiv.org/abs/2507.09089> | 2025-07-12, checked 2026-11-03 |
-| Comprehension debt, cognitive surrender, intent debt, rubber-stamp review, cost-log quality | <https://arxiv.org/abs/2608.21884> | 2026-08-22, rev. 2026-10-22, checked 2026-11-03 |
-| Token-cost caution and the practitioner framing of loop engineering | <https://addyosmani.com/blog/loop-engineering/> | 2026-06-07, checked 2026-11-03 |
-| Higher cost and compounding errors as the price of autonomy; sandboxed testing and guardrails | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, rev. 2026-10-09, checked 2026-11-03 |
+| Permission modes, `auto` built-in starting mode on v2.1.283+, classifier description, "does not guarantee safety" | <https://code.claude.com/docs/en/permission-modes> | updated 2026-12-08, checked 2026-12-10 |
+| A goal does not change the permission mode; "Evaluation tokens are billed in addition to main-turn spend." | <https://code.claude.com/docs/en/goal> | updated 2026-12-03, checked 2026-12-10 |
+| Scheduled-task hourly ceilings, no overage, subscription draw, API payload treated as untrusted | <https://code.claude.com/docs/en/routines> | updated 2026-12-04, checked 2026-12-10 |
+| Per-run token visibility for scheduled tasks, enterprise spend averages | <https://code.claude.com/docs/en/costs> | updated 2026-12-01, checked 2026-12-10 |
+| Workflow scale caps, `Large workflow` warning, `workflowSizeGuideline`, and piloting advice | <https://code.claude.com/docs/en/workflows> | updated 2026-12-03, checked 2026-12-10 |
+| Credit-based billing and per-task credit ranges (2–15 credits with GPT-6.2 Sol) | <https://learn.chatgpt.com/docs/pricing> | checked 2026-12-10 |
+| Scheduled tasks (formerly Automations): event and time triggers, default sandbox, approval policy when unattended, worktree accumulation | <https://learn.chatgpt.com/docs/automations> | checked 2026-12-10 |
+| Sandbox and approval policies; `untrusted` unsupported; `approvals_reviewer = "auto_review"` | <https://learn.chatgpt.com/docs/agent-approvals-security> | checked 2026-12-10 |
+| Codex Auto-review (`approvals_reviewer = "auto_review"`, UI **Approve for me**): reviewer agent, "not a deterministic security guarantee", 3 consecutive / 10-of-50 denial halt | <https://learn.chatgpt.com/docs/sandboxing/auto-review> | checked 2026-12-10 |
+| Goal keeps the same sandbox and approval policy | <https://learn.chatgpt.com/docs/long-running-work> | checked 2026-12-10 |
+| 19% slowdown against a believed 20% speedup | <https://arxiv.org/abs/2507.09089> | 2025-07-12, checked 2026-12-10 |
+| Comprehension debt, cognitive surrender, intent debt, rubber-stamp review, cost-log quality | <https://arxiv.org/abs/2608.21884> | 2026-08-22, rev. 2026-10-22, checked 2026-12-10 |
+| Token-cost caution and the practitioner framing of loop engineering | <https://addyosmani.com/blog/loop-engineering/> | 2026-06-07, checked 2026-12-10 |
+| Higher cost and compounding errors as the price of autonomy; sandboxed testing and guardrails | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, rev. 2026-10-09, checked 2026-12-10 |

@@ -91,9 +91,9 @@
 
 ## Durability
 
-- **GE-D-1.** 체크포인트는 선언된 경계에서 남긴다. LangGraph에서는 그래프 단계가 끝날 때, Microsoft Agent Framework에서는 슈퍼스텝이 끝날 때, 즉 그 슈퍼스텝의 executor가 모두 완료되었을 때다.
+- **GE-D-1.** 체크포인트는 선언된 경계에서 남긴다. LangGraph에서는 그래프 단계가 끝날 때, Microsoft Agent Framework에서는 슈퍼스텝이 끝날 때, 즉 그 슈퍼스텝의 executor가 모두 완료되었을 때다(Python `1.13.0+`에서는 첫 슈퍼스텝 전과 요청 이벤트 응답 전달 시점에도 진입 체크포인트를 남긴다).
 - **GE-D-2.** 재개 의미를 "무엇이 다시 실행되는가"로 선언한다. LangGraph는 재개할 때 노드를 처음부터 다시 실행하므로 `interrupt()` 앞의 코드가 다시 돈다. ADK의 동적 노드는 완료된 자식 호출을 이력에서 재생한다. 둘 다 성립하는 설계지만, 선언되지 않은 쪽은 성립하지 않는다. 부작용은 재실행이 안전한 노드에 둔다.
-- **GE-D-3.** 체크포인트 저장소는 신뢰 경계다. Microsoft 문서는 신뢰할 수 없거나 변조 가능성이 있는 출처의 체크포인트를 절대 읽지 말라고 명시한다.
+- **GE-D-3.** 체크포인트 저장소는 신뢰 경계다. Microsoft 문서는 신뢰할 수 없거나 변조 가능성이 있는 출처의 체크포인트를 절대 읽지 말라고 명시하며, Python `1.13.0+`의 내장 pickle 기반 저장소는 제한된 unpickler(`allowed_checkpoint_types`)를 강제한다.
 
 ## Human-in-the-loop
 
@@ -175,7 +175,7 @@ Google Cloud의 환불 예시가 이 모양이다. 결정적 정책 함수, 의�
 
 ## Sources
 
-> 모든 링크는 확인 2026-11-03에 직접 열어 전체를 읽었고, 이전(redirect) 없이 응답한다.
+> 모든 링크는 확인 2026-12-10에 직접 열어 전체를 읽었고, 이전(redirect) 없이 응답한다.
 
 | 주장 | 출처 | 발행·갱신 |
 |---|---|---|
@@ -184,12 +184,12 @@ Google Cloud의 환불 예시가 이 모양이다. 결정적 정책 함수, 의�
 | 공유 상태를 포함한 정의, 루프 대 그래프 비교표, 네 가지 한계, 토폴로지, 실행 그래프와 지식 그래프, 실패 모드, 관측 | <https://www.puppygraph.com/learn/graph-engineering> | 2026-08-24 |
 | prompt·context·harness·loop engineering 다음 자리의 패러다임으로서의 Graph Engineering, System Intelligence | <https://arxiv.org/abs/2608.21156> | v1 2026-08-21, v2 2026-08-26 |
 | executor, 엣지, 그래프 기반·함수형 API, 슈퍼스텝 체크포인트, 체크포인트에 저장되는 요청 | <https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/> | 2026-10-22, 갱신 2026-10-28 |
-| 체크포인트 신뢰 경계, 슈퍼스텝 종료 시 체크포인트, human-in-the-loop 요청·응답 | <https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints> | 갱신 2026-11-01 |
-| 노드, 엣지, 상태 키별 reducer, `Command(goto)`, map-reduce용 `Send`, 노드당 라우팅 방식 하나 | <https://docs.langchain.com/oss/python/langgraph/graph-api> | 날짜 표기 없음 |
-| 동적 interrupt, `Command(resume=...)`로 재개, 재개 시 노드가 처음부터 다시 실행됨, 병렬 interrupt | <https://docs.langchain.com/oss/python/langgraph/interrupts> | 날짜 표기 없음 |
+| 체크포인트 신뢰 경계, 슈퍼스텝 종료 시 체크포인트, Python `1.13.0+` 진입 체크포인트와 제한된 unpickler, human-in-the-loop 요청·응답 | <https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints> | 2026-11-01 (갱신 2026-12-02) |
+| 노드, 엣지, 상태 키별 reducer, `Command(goto)`, map-reduce용 `Send`, 노드당 라우팅 방식 하나 | <https://docs.langchain.com/oss/python/langgraph/graph-api> | 갱신 2026-12-07 |
+| 동적 interrupt, `Command(resume=...)`로 재개, 재개 시 노드가 처음부터 다시 실행됨, 병렬 interrupt | <https://docs.langchain.com/oss/python/langgraph/interrupts> | 갱신 2026-12-03 |
 | agents as tools와 handoff, LLM 오케스트레이션과 코드 오케스트레이션 | <https://openai.github.io/openai-agents-python/multi_agent/> | 날짜 표기 없음 |
 | 워크플로와 에이전트의 구분, 다섯 가지 워크플로 패턴, 단순성 원칙, sectioning과 voting | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, 갱신 2026-10-09 |
 | 90.2% 개선, 약 4배·약 15배 토큰, subagent 50개, 적합성 기준, 노력 배분 | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, 갱신 2026-10-09 |
-| `JoinNode` 의미론, 자동으로 한정되지 않는 사이클, route 값, 동적 워크플로 | <https://adk.dev/graphs/routes/> | 날짜 표기 없음 |
-| 노드 종류, edges 배열, `DEFAULT_ROUTE`, 그래프·동적 분류 | <https://adk.dev/graphs/> | 날짜 표기 없음 |
-| 계획을 코드로 옮기는 동적 워크플로, 확인하지 못한 주장을 미검증으로 두는 검증자 | <https://code.claude.com/docs/en/workflows> | 날짜 표기 없음 |
+| `JoinNode` 의미론, 자동으로 한정되지 않는 사이클, route 값, 동적 워크플로 | <https://adk.dev/graphs/routes/> | 갱신 2026-12-09 |
+| 노드 종류, edges 배열, `DEFAULT_ROUTE`, 그래프·동적 분류 | <https://adk.dev/graphs/> | 갱신 2026-12-09 |
+| 계획을 코드로 옮기는 동적 워크플로, 확인하지 못한 주장을 미검증으로 두는 검증자 | <https://code.claude.com/docs/en/workflows> | 갱신 2026-12-03 |

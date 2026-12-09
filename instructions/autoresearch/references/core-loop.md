@@ -136,7 +136,7 @@ A resumable handoff binds schema/generation, run and workspace identity, immutab
 
 ## Sources
 
-> Checked 2026-11-03.
+> Checked 2026-12-10.
 
 | Claim | Source | Grade |
 |---|---|---|

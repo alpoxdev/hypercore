@@ -8,8 +8,9 @@ The threat enumeration behind the minimum security assertions in
 **Attribution.** The ten risks below are **OWASP's**, published as the *OWASP Top 10 for Agentic
 Applications for 2026* — edition "Version 2026", cover dated December 2025, released 2025-12-09.
 This file reports OWASP's list and adds one column of **harness controls**, which is this
-repository's mapping and not a quotation of OWASP. As of 2026-11-03 the resource page carries a
-single edition and no revision.
+repository's mapping and not a quotation of OWASP. As of 2026-12-10 the resource page carries a
+single edition and no revision (OWASP published a companion builder and defender guide, *Securing
+Agentic Applications V2*, on 2026-11-10 without revising the Top 10 list).
 
 **Attribution integrity.** OWASP states two ideas in its opening letter — `Least-Agency` and
 `strong observability` — but never calls them "principles"; the word does not appear anywhere in
@@ -92,8 +93,8 @@ while the chain is not.
 
 ## What the 2026 harness sources add
 
-OWASP enumerates the risks; the vendor harness work of 2026 supplies two controls that the list
-names only obliquely.
+OWASP enumerates the risks; 2026 harness security publications supply structural controls that the
+list names only obliquely.
 
 - **Separate the harness from the compute** (ASI01, ASI05). OpenAI's Agents SDK announcement:
 
@@ -112,9 +113,26 @@ names only obliquely.
   A containment control that destroys the work when it fires will be disabled by the people who
   need it, which makes durability part of the security argument rather than a separate concern.
 
+- **Contain first; do not rely on approval prompts** (ASI02, ASI05, ASI09). Anthropic's containment
+  report (`2026-05-25`, updated `2026-11-13`) documents approval fatigue (users approved roughly
+  93% of permission prompts), OS sandboxing cutting permission prompts by 84%, pre-trust-dialog
+  config and hook execution risks, and egress allowlists acting as capability grants (for example,
+  exfiltration via an approved `api.anthropic.com` endpoint using an attacker-controlled key).
+
+- **Split trusted deterministic control plane from untrusted agent execution** (ASI01, ASI03,
+  ASI05). OpenAI's persistent-agent architecture (`2026-11-12`) isolates trusted deterministic
+  logic from untrusted LLM execution behind a four-axis sandbox (network, workspace, process, and a
+  secrets broker), adds an auto-review second agent, and assigns a distinct agent identity and
+  service account.
+
+- **Treat observability and transcript viewers as security-critical infrastructure** (ASI06,
+  ASI09). METR (`2026-10-06`) shows that agent outputs and transcripts are untrusted input capable
+  of concealing misbehavior or exploiting review viewers, so logs must be stored immutably outside
+  the agent's write boundary and rendered in untrusted mode.
+
 ## Sources
 
-> Checked 2026-11-03.
+> Checked 2026-12-10.
 
 **Grade vocabulary.** One closed set for every source table in this directory; see
 [`../HARNESS_ENGINEERING.md`](../HARNESS_ENGINEERING.md) under `## Sources`.
@@ -124,8 +142,8 @@ names only obliquely.
 | The ten risk headings, the two ideas quoted above, the `Least Agency and Least Privilege for Tools` mitigation item, and the note that ASI02/ASI03 use `&` in the summary grid | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> (the document's PDF is linked from this page; the page and the PDF both answer without login) | PRIMARY |
 | Edition "Version 2026", cover date December 2025, release 2025-12-09, and the absence of any revision | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> | PRIMARY |
 | The companion *Agentic AI Threats and Mitigations* taxonomy and its separate versioning | <https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/> | PRIMARY |
-| Harness/compute separation, credential isolation, and durable execution by externalized state | <https://openai.com/index/the-next-evolution-of-the-agents-sdk> | VENDOR |
-
-An earlier revision of this file treated the principle statements and the risk list as single-sourced
-from a third-party summary because the OWASP page was read as abstract-only. The document is
-retrievable without login, so the summary is no longer needed for the headings or the quoted ideas.
+| Companion builder and defender guide *Securing Agentic Applications V2* (`2026-11-10`) | <https://genai.owasp.org/resource/securing-agentic-applications-v2/> | PRIMARY |
+| Harness/compute separation, credential isolation, and durable execution by externalized state | <https://openai.com/index/the-next-evolution-of-the-agents-sdk/> | VENDOR |
+| Containment-first controls: ~93% approval fatigue, 84% prompt reduction via OS sandbox, pre-trust config/hook risk, and egress allowlists as capability grants (`2026-05-25`, updated `2026-11-13`) | <https://www.anthropic.com/research/how-we-contain-claude> | VENDOR |
+| Persistent-agent security: trusted control plane separated from untrusted LLM execution, four-axis sandbox (network/workspace/process/secrets broker), auto-review second agent, distinct identity (`2026-11-12`) | <https://developers.openai.com/blog/securing-persistent-agents-like-openclaw-at-openai> | VENDOR |
+| Agent transcripts and outputs as untrusted input; observability and review viewers as security-critical infrastructure (`2026-10-06`) | <https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/> | PRIMARY |

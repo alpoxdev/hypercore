@@ -51,7 +51,7 @@ Success criteria -> Test set -> Grader/rubric -> Baseline -> Change -> Re-run ->
 
 케이스 수는 하한이 아니라 출발점이다. instruction만 바꾸거나 prompt를 바꾸는 경우의 케이스 수를 검증한 출처가 없으므로 이 저장소는 최소 케이스 수를 두지 않는다. 케이스마다 실행 횟수와 신뢰구간 폭을 선언하고 `instructions/harness-engineering/HARNESS_ENGINEERING.ko.md`의 `## Judgement Rules`를 따른다.
 
-- agent, tool, 다중 턴 workflow: Anthropic은 실제 실패에서 뽑은 **20~50 task**를 출발점으로 보고한다. 그 뒤 효과 크기가 줄어들면 세트를 키운다.
+- agent, tool, 다중 턴 workflow: Anthropic은 실제 실패에서 뽑은 **20∼50 task**를 출발점으로 보고한다. 그 뒤 효과 크기가 줄어들면 세트를 키운다.
 - 위험이 높은 agent/tool workflow: 위에 더해 겨냥한 adversarial 케이스.
 
 세트의 크기만큼 중요한 두 가지 성질이 있다.
@@ -59,7 +59,7 @@ Success criteria -> Test set -> Grader/rubric -> Baseline -> Change -> Re-run ->
 - **균형.** 동작해야 할 경우와 하지 말아야 할 경우를 함께 넣는다. “검색해야 할 때 검색하는가”만 보는 세트는 과잉 검색을 훈련시킨다.
 - **모호함 없음.** 도메인 전문가 둘이 같은 pass/fail 판정에 도달해야 하고, 올바른 agent는 task 문장만으로 통과할 수 있어야 한다. 여러 trial에서 pass율이 0%라면 보통 무능한 동작이 아니라 깨진 task나 grader를 뜻한다.
 
-공개 benchmark는 로컬 동작을 증명하는 도구가 아니라 난이도를 맞추는 참고 자료다. Terminal-Bench 2.0은 선별한 89개 task에서 frontier 모델과 agent가 65% 미만이라고 보고하고, SWE-bench Verified는 공식 leaderboard 최고 점수가 79.2%(2025-12-05, leaderboard 확인 2026-11-04)로 포화에 가까워지고 있다. 모든 케이스가 통과하는 세트는 이름이 무엇이든 더 이상 정보를 주지 않는다.
+공개 benchmark는 로컬 동작을 증명하는 도구가 아니라 난이도를 맞추는 참고 자료다. Terminal-Bench 2.0(2026년 1월 논문, `arXiv:2601.11868`)은 선별한 89개 task에서 frontier 모델과 agent가 65% 미만이라고 보고하고, SWE-bench Verified는 공식 leaderboard 최고 점수가 79.2%(2025-12-05·2025-12-15 공동 1위, leaderboard 확인 2026-12-10)로 포화에 가까워지고 있다. 모든 케이스가 통과하는 세트는 이름이 무엇이든 더 이상 정보를 주지 않는다.
 
 ---
 
@@ -142,7 +142,7 @@ smoke eval은 바꾸는 instruction 원문에 돌린다. 바꿔 쓴 요약본에
 
 | 필요 | 현재 상태 |
 |---|---|
-| 호스팅 eval 플랫폼 | 통제 가능한 것을 고른다. OpenAI Evals 플랫폼은 2026-06-03 폐기 공지, 2026-10-31 기존 사용자 읽기 전용, 2026-11-30 종료 예정이며, grader도 같은 전환에 포함된다. OpenAI는 마이그레이션 대상으로 Promptfoo를 안내한다 |
+| 호스팅 eval 플랫폼 | 통제 가능한 것을 고른다. OpenAI Evals API와 대시보드(Datasets, prompt optimizer, eval 워크플로 grader 포함)는 2026-06-03 폐기 공지 뒤 2026-11-30에 종료됐다. OpenAI는 마이그레이션 대상으로 Promptfoo("Promptfoo is part of OpenAI")를 안내한다 |
 | 로컬·CI eval 러너 | 저장소가 소유한 하네스에 케이스와 출력을 남겨 벤더 변경을 견딘다 |
 | 모델 judge | 현재 모델이면 되지만 prompt와 버전을 고정하고 사람 일치율을 기록한다 |
 | 보고 | 케이스별 결과 표와 구간을 변경 옆에 커밋한다 |
@@ -192,17 +192,17 @@ smoke eval은 바꾸는 instruction 원문에 돌린다. 바꿔 쓴 요약본에
 
 | # | 출처 | 발행 | URL | 발행·갱신일 | 확인일 | 등급 |
 |---:|---|---|---|---|---|---|
-| 1 | Demystifying evals for AI agents | Anthropic | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> | 2026-01-09 | 확인 2026-11-03 | S |
-| 2 | Evaluation best practices | OpenAI | <https://developers.openai.com/api/docs/guides/evaluation-best-practices> | 표기 없음 | 확인 2026-11-03 | S |
-| 3 | Deprecations, Evals 플랫폼 항목(2026-06-03) | OpenAI | <https://developers.openai.com/api/docs/deprecations> | 2026-06-03 공지 | 확인 2026-11-03 | S |
-| 4 | Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations | Evan Miller, arXiv:2411.00640 | <https://arxiv.org/abs/2411.00640> | 2024-11-01 | 확인 2026-11-03 | S |
-| 5 | τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, pass^k 정의 | Yao 외, arXiv:2406.12045 | <https://arxiv.org/abs/2406.12045> | 2024-06-17 | 확인 2026-11-03 | S |
-| 6 | τ²-bench: Evaluating Conversational Agents in a Dual-Control Environment | Barres 외, arXiv:2506.07982 | <https://arxiv.org/abs/2506.07982> | 2025-06-09 | 확인 2026-11-03 | S |
-| 7 | Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena | Zheng 외, arXiv:2306.05685 | <https://arxiv.org/abs/2306.05685> | 2023-06-09 | 확인 2026-11-03 | S |
-| 8 | Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge | Shi 외, arXiv:2406.07791 | <https://arxiv.org/abs/2406.07791> | 2024-06-12 | 확인 2026-11-03 | S |
-| 9 | JudgeBench: A Benchmark for Evaluating LLM-based Judges | Tan 외, arXiv:2410.12784 | <https://arxiv.org/abs/2410.12784> | 2024-10-16 | 확인 2026-11-03 | S |
-| 10 | Judging the Judges: Confidence and Disagreement in Rubrics as Rewards | Liu 외, arXiv:2610.21179 | <https://arxiv.org/abs/2610.21179> | 2026-10-15 | 확인 2026-11-03 | S |
-| 11 | Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces | Merrill 외, arXiv:2601.11868 | <https://arxiv.org/abs/2601.11868> | 2026-01-17 | 확인 2026-11-03 | S |
-| 12 | Introducing SWE-bench Verified; SWE-bench Verified leaderboard | OpenAI; SWE-bench 관리자 | <https://openai.com/index/introducing-swe-bench-verified/>, <https://www.swebench.com/> | 2024-08-13, 2025-02-24 갱신; leaderboard는 수시 갱신 | 확인 2026-11-03; leaderboard 확인 2026-11-04 | S |
+| 1 | Demystifying evals for AI agents | Anthropic | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> | 2026-01-09 | 확인 2026-12-10 | S |
+| 2 | Evaluation best practices | OpenAI | <https://developers.openai.com/api/docs/guides/evaluation-best-practices> | 표기 없음 | 확인 2026-12-10 | S |
+| 3 | Deprecations, Migrate from OpenAI Evals, Promptfoo + Codex Eval Guide | OpenAI | <https://developers.openai.com/api/docs/deprecations>, <https://developers.openai.com/api/docs/guides/evals>, <https://developers.openai.com/api/docs/guides/promptfoo-codex> | 2026-06-03 공지, 2026-11-30 종료 | 확인 2026-12-10 | S |
+| 4 | Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations | Evan Miller, arXiv:2411.00640 | <https://arxiv.org/abs/2411.00640> | 2024-11-01 | 확인 2026-12-10 | S |
+| 5 | τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, pass^k 정의 | Yao 외, arXiv:2406.12045 | <https://arxiv.org/abs/2406.12045> | 2024-06-17 | 확인 2026-12-10 | S |
+| 6 | τ²-bench: Evaluating Conversational Agents in a Dual-Control Environment | Barres 외, arXiv:2506.07982 | <https://arxiv.org/abs/2506.07982> | 2025-06-09 | 확인 2026-12-10 | S |
+| 7 | Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena | Zheng 외, arXiv:2306.05685 | <https://arxiv.org/abs/2306.05685> | 2023-06-09 | 확인 2026-12-10 | S |
+| 8 | Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge | Shi 외, arXiv:2406.07791 | <https://arxiv.org/abs/2406.07791> | 2024-06-12 | 확인 2026-12-10 | S |
+| 9 | JudgeBench: A Benchmark for Evaluating LLM-based Judges | Tan 외, arXiv:2410.12784 | <https://arxiv.org/abs/2410.12784> | 2024-10-16 | 확인 2026-12-10 | S |
+| 10 | Judging the Judges: Confidence and Disagreement in Rubrics as Rewards | Liu 외, arXiv:2610.21179 | <https://arxiv.org/abs/2610.21179> | 2026-10-15 | 확인 2026-12-10 | S |
+| 11 | Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces | Merrill 외, arXiv:2601.11868 | <https://arxiv.org/abs/2601.11868> | 2026-01-17 | 확인 2026-12-10 | S |
+| 12 | Introducing SWE-bench Verified; SWE-bench Verified leaderboard | OpenAI; SWE-bench 관리자 | <https://openai.com/index/introducing-swe-bench-verified/>, <https://www.swebench.com/> | 2024-08-13, 2025-02-24 갱신; leaderboard는 수시 갱신 | 확인 2026-12-10 | S |
 
-42%에서 95%로의 benchmark 사례와 20~50 task 시작점은 Anthropic이 보고한 자체 경험이다. §4.1의 약 80% 수치는 Zheng 외가 보고한 judge와 사람 선호의 일치율이며(출처 7), Anthropic의 결과가 아니다. 세 가지 모두 방법론이 밝혀진 단일 출처 근거로 다루고, 독립 측정으로 다루지 않는다. 통계 권고는 같은 연구소 소속 저자의 논문에서 나왔으므로, 둘 다 독립 재현이 아니라 단일 기관 근거로 다룬다.
+42%에서 95%로의 benchmark 사례와 20∼50 task 시작점은 Anthropic이 보고한 자체 경험이다. §4.1의 약 80% 수치는 Zheng 외가 보고한 judge와 사람 선호의 일치율이며(출처 7), Anthropic의 결과가 아니다. 세 가지 모두 방법론이 밝혀진 단일 출처 근거로 다루고, 독립 측정으로 다루지 않는다. 통계 권고는 같은 연구소 소속 저자의 논문에서 나왔으므로, 둘 다 독립 재현이 아니라 단일 기관 근거로 다룬다.

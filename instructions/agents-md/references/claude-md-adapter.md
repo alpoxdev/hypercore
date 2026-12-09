@@ -35,7 +35,7 @@ Strategy E is a maintenance liability. Every shared rule now has two homes and n
 
 ### This repository
 
-`hypercore` currently runs **A**: `AGENTS.md` is tracked even though `.gitignore` lines 43–45 list it beside `CLAUDE.md` under `# Local agent instructions`. The ignore rule was introduced in `caeedae` (2026-06-09), which also removed `AGENTS.md` from the index; `c5ac09d` (2026-07-29) then re-added it explicitly, and an ignore rule never untracks a file that is already tracked. `git ls-files AGENTS.md` returns `AGENTS.md`, and `git log -- AGENTS.md` shows that history. No `CLAUDE.md` exists (it is gitignored, untracked, and absent as of 2026-11-03), so Claude Code reads the canonical file natively with nothing to maintain in parallel.
+`hypercore` currently runs **A**: `AGENTS.md` is tracked even though `.gitignore` lines 43–45 list it beside `CLAUDE.md` under `# Local agent instructions`. The ignore rule was introduced in `caeedae` (2026-06-09), which also removed `AGENTS.md` from the index; `c5ac09d` (2026-07-29) then re-added it explicitly, and an ignore rule never untracks a file that is already tracked. `git ls-files AGENTS.md` returns `AGENTS.md`, and `git log -- AGENTS.md` shows that history. No `CLAUDE.md` exists (it is gitignored, untracked, and absent as of 2026-12-10), so Claude Code reads the canonical file natively with nothing to maintain in parallel.
 
 If a genuinely Claude-only rule appears, the move is **D**, not E: a `CLAUDE.md` that starts with `@AGENTS.md` and adds only that rule below the import. Two facts shape the choice. The import guarantees the contract loads but pays for it every session, where a prose pointer costs nothing up front yet stays advisory, so the agent may proceed without reading the canonical file. And because `CLAUDE.md` is gitignored here while `AGENTS.md` is version-controlled, `CLAUDE.md` would be a *local clone adapter*, not a shared artifact — which makes "shared contract stays canonical in `AGENTS.md`" a correctness rule, not a style preference: anything written only into `CLAUDE.md` does not exist for anyone else and cannot be reviewed.
 
@@ -53,7 +53,7 @@ Only content that is **false or absent for other runtimes**:
 
 What must **not** go there:
 
-- Any rule that would also be true for Codex, Cursor, or Copilot. That belongs in `AGENTS.md`.
+- Any rule that would also be true for Codex, Grok Build (formerly Cursor), or Copilot. That belongs in `AGENTS.md`.
 - A restatement, summary, or "quick version" of the shared contract. Duplication is the failure mode this file exists to avoid.
 - Relaxations of shared rules. An adapter adds runtime detail; it does not weaken the canonical contract.
 
@@ -91,7 +91,7 @@ Anthropic's stated escape hatch for growth is not a longer file:
 
 > "Keep CLAUDE.md under 200 lines. Move reference material to skills, which load on demand."
 
-The 200-line figure is guidance, not truncation. The actual limit is much higher and binary: a file that loads at launch is read whole "as long as the file is 4 MiB or smaller", and "Claude Code skips a file over 4 MiB and loads none of it". Exceeding 200 lines therefore costs adherence silently rather than dropping content visibly, which is why nothing warns you; `/doctor` will propose cuts for a checked-in file.
+The 200-line figure is guidance, not truncation. For launch-time files the actual limit is much higher and binary: "Claude Code skips a CLAUDE.md file over 4 MiB." On-demand subdirectory `CLAUDE.md` files and path-scoped rules carry a smaller per-file cap from v2.1.309 on (40,000 characters on a 200K context window; 150,000–200,000 characters on 1M), where over-limit files load only the start. Exceeding 200 lines therefore costs adherence silently rather than dropping content visibly, which is why nothing warns you; `/doctor` proposes trim cuts for a checked-in file, and `/doctor prompt-audit` (v2.1.283+) flags outdated, broken, or conflicting instructions across instruction files, rules, and skills.
 
 ---
 
@@ -124,11 +124,11 @@ Separately, Claude Code maintains automatic per-project memory at `~/.claude/pro
 
 | Source | URL | Checked |
 |---|---|---|
-| Claude Code memory | <https://code.claude.com/docs/en/memory> | 2026-11-03 |
-| Claude Code features overview | <https://code.claude.com/docs/en/features-overview> | 2026-11-03 |
-| Claude 5 context engineering | <https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/> | 2026-11-03 |
-| AGENTS.md standard | <https://agents.md/> | 2026-11-03 |
-| GitHub Copilot custom instructions | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 2026-11-03 |
+| Claude Code memory | <https://code.claude.com/docs/en/memory> | 2026-12-10 |
+| Claude Code features overview | <https://code.claude.com/docs/en/features-overview> | 2026-12-10 |
+| Claude 5 context engineering | <https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/> | 2026-12-10 |
+| AGENTS.md standard | <https://agents.md/> | 2026-12-10 |
+| GitHub Copilot custom instructions | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 2026-12-10 |
 
 ## Related documents
 

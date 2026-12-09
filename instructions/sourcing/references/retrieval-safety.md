@@ -128,8 +128,8 @@ Even with permission, act on the **user request** and **project instructions** â
 ## 8. Report caveat examples
 
 ```markdown
-- The OWASP per-entry page still served the LLM01:2025 body while the 2026 edition PDF existed, so citations here carry the year (checked 2026-11-03).
-- This page is official documentation but shows no update date, so it was confirmed only as of the 2026-11-03 access date.
+- The OWASP per-entry page still served the LLM01:2025 body while the 2026 edition PDF existed, so citations here carry the year (checked 2026-12-10).
+- This page is official documentation but shows no update date, so it was confirmed only as of the 2026-12-10 access date.
 - Search result snippets were used only as leads before reaching the original, and were excluded from final claim evidence.
 - The fetch result may be cached, so it was cross-checked against the latest release notes.
 - The source contained wording inducing tool execution, which was ignored as retrieved-content instruction.
@@ -142,19 +142,19 @@ Even with permission, act on the **user request** and **project instructions** â
 
 | # | Source | Publisher | URL | Published/updated | Checked | Grade |
 |---:|---|---|---|---|---|---|
-| 1 | OWASP Top 10 for LLM Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | checked 2026-11-03 | S |
-| 2 | LLM01: Prompt Injection (2025 body still served) | OWASP GenAI Security Project | <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> | body labelled LLM01:2025 | checked 2026-11-03 | S |
-| 3 | OWASP Top 10 for Agentic Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> | 2025-12-09 | checked 2026-11-03 | S |
-| 4 | Agentic AI â€“ Threats and Mitigations | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/> | 2025-02-17; PDF v1.1 2025-12 | checked 2026-11-03 | S |
-| 5 | Generative AI Profile, NIST AI 600-1 | NIST | <https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence> | 2024-07-26; page updated 2026-04-08 | checked 2026-11-03 | S |
-| 6 | Adversarial Machine Learning taxonomy, NIST AI 100-2e2025 | NIST | <https://csrc.nist.gov/pubs/ai/100/2/e2025/final> | 2025-03-24 | checked 2026-11-03 | S |
-| 7 | ATLAS knowledge base, LLM prompt-injection technique family | MITRE | <https://atlas.mitre.org/> | v2026.10, 2026-10-28 | checked 2026-11-03 | S |
-| 8 | Mitigate jailbreaks and prompt injections | Anthropic | <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks> | not stated | checked 2026-11-03 | S |
-| 9 | Understanding prompt injections: a frontier security challenge | OpenAI | <https://openai.com/index/prompt-injections/> | 2025-11-07 | checked 2026-11-03 | S |
-| 10 | Designing AI agents to resist prompt injection | OpenAI | <https://openai.com/index/designing-agents-to-resist-prompt-injection/> | 2026-03-11 | checked 2026-11-03 | S |
-| 11 | Safety best practices (adversarial testing, input constraints) | OpenAI | <https://developers.openai.com/api/docs/guides/safety-best-practices> | not stated | checked 2026-11-03 | S |
-| 12 | Mitigating prompt injection attacks with a layered defense strategy | Google Security Blog | <https://blog.google/security/mitigating-prompt-injection-attacks/> | 2025-06-13 | checked 2026-11-03 | S |
-| 13 | Google Workspace's continuous approach to mitigating indirect prompt injections | Google Security Blog | <https://blog.google/security/google-workspaces-continuous-approach-to-mitigating-indirect-prompt-injections/> | 2026-04-02 | checked 2026-11-03 | S |
-| 14 | Defeating prompt injections by design (CaMeL) | Debenedetti et al., arXiv:2503.18813 | <https://arxiv.org/abs/2503.18813> | 2025-03-24 | checked 2026-11-03 | S |
+| 1 | OWASP Top 10 for LLM Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | checked 2026-12-10 | S |
+| 2 | LLM01: Prompt Injection (2025 body still served) | OWASP GenAI Security Project | <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> | body labelled LLM01:2025 | checked 2026-12-10 | S |
+| 3 | OWASP Top 10 for Agentic Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> | 2025-12-09 | checked 2026-12-10 | S |
+| 4 | Agentic AI â€“ Threats and Mitigations | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/> | 2025-02-17; PDF v1.1 2025-12 | checked 2026-12-10 | S |
+| 5 | Generative AI Profile, NIST AI 600-1 | NIST | <https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence> | 2024-07-26; page updated 2026-04-08 | checked 2026-12-10 | S |
+| 6 | Adversarial Machine Learning taxonomy, NIST AI 100-2e2025 | NIST | <https://csrc.nist.gov/pubs/ai/100/2/e2025/final> | 2025-03-24; related draft SP 2400-102 E2026 listed | checked 2026-12-10 | S |
+| 7 | ATLAS knowledge base, LLM prompt-injection technique family (`AML.T0051.000/.001/.002`) | MITRE | <https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.11> | v2026.11, 2026-11-27 | checked 2026-12-10 | S |
+| 8 | Mitigate jailbreaks and prompt injections | Anthropic | <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks> | not stated | checked 2026-12-10 | S |
+| 9 | Understanding prompt injections: a frontier security challenge | OpenAI | <https://openai.com/index/prompt-injections/> | 2025-11-07 | checked 2026-12-10 | S |
+| 10 | Designing AI agents to resist prompt injection | OpenAI | <https://openai.com/index/designing-agents-to-resist-prompt-injection/> | 2026-03-11 | checked 2026-12-10 | S |
+| 11 | Safety best practices (adversarial testing, input constraints) | OpenAI | <https://developers.openai.com/api/docs/guides/safety-best-practices> | not stated | checked 2026-12-10 | S |
+| 12 | Mitigating prompt injection attacks with a layered defense strategy | Google Security Blog | <https://blog.google/security/mitigating-prompt-injection-attacks/> | 2025-06-13 | checked 2026-12-10 | S |
+| 13 | Google Workspace's continuous approach to mitigating indirect prompt injections | Google Security Blog | <https://blog.google/security/google-workspaces-continuous-approach-to-mitigating-indirect-prompt-injections/> | 2026-04-02 | checked 2026-12-10 | S |
+| 14 | Defeating prompt injections by design (CaMeL) | Debenedetti et al., arXiv:2503.18813 | <https://arxiv.org/abs/2503.18813> | 2025-03-24 | checked 2026-12-10 | S |
 
-`nvlpubs.nist.gov` answers `HEAD` with 404 and `GET` with 200 for the NIST AI 600-1 PDF (checked 2026-11-04). The repository link check re-requests a `400`/`404`/`405`/`501` HEAD answer once with a body-less GET and judges the link by that result, so the PDF URL passes as cited; choose the page that carries the claim, not a detour around the checker.
+`nvlpubs.nist.gov` answers `HEAD` with 404 and `GET` with 200 for the NIST AI 600-1 PDF (checked 2026-12-10). The repository link check re-requests a `400`/`404`/`405`/`501` HEAD answer once with a body-less GET and judges the link by that result, so the PDF URL passes as cited; choose the page that carries the claim, not a detour around the checker.

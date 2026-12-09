@@ -76,17 +76,17 @@
 
 ## 7. 런타임별 표면
 
-아래 파라미터는 2026-11-03에 벤더 문서로 확인했다. 이름과 기본값은 바뀌므로 의존하기 전에 다시 확인한다.
+아래 파라미터는 2026-12-10에 벤더 문서로 확인했다. 이름과 기본값은 바뀌므로 의존하기 전에 다시 확인한다.
 
 | 런타임 | 압축 | 비우기 | 메모리·장기 상태 |
 |---|---|---|---|
-| Claude API | 서버 측 압축. 요청 시점 지정 또는 토큰 임계값 도달 시 실행 | 컨텍스트 편집 `clear_tool_uses_20250919`. `trigger`(기본 100,000 입력 토큰), `keep`(기본 도구 사용 3건), `exclude_tools`, `clear_tool_inputs` | 메모리 도구, 파일 기반, `memory_20250818` |
-| OpenAI Responses API | `context_management: [{type: "compaction", compact_threshold: N}]`로 서버 측 압축, 명시적 제어는 `/responses/compact`(출력을 정리하지 않는다). 압축 항목은 불투명하다 | 이력을 보내지 않는 방식으로 줄인다. `previous_response_id`는 턴을 잇지만 이전 토큰이 모두 입력으로 과금된다 | Conversations API, `reasoning.context`로 추론 연속성 유지 |
+| Claude API | 서버 측 압축. 요청 시점 지정(`compact-2026-09-04`) 또는 토큰 임계값 도달 시 실행(클라이언트 측 `compaction_control`은 TS·Ruby에서 사용 중단, Python v1.0에서 제거) | 컨텍스트 편집(베타 헤더 `context-management-2025-06-27`) `clear_tool_uses_20250919`. `trigger`(기본 100,000 입력 토큰), `keep`(기본 도구 사용 3건), `exclude_tools`, `clear_tool_inputs` | 메모리 도구, 파일 기반, `memory_20250818` |
+| OpenAI Responses API | `context_management: [{type: "compaction", compact_threshold: N}]`로 서버 측 압축, 명시적 제어는 `/responses/compact`(출력을 정리하지 않는다), 즉시 압축용 명시적 입력 항목 `{"type": "compaction_trigger"}`. 압축 항목은 불투명하다 | 이력을 보내지 않는 방식으로 줄인다(GPT-6.2+에서는 접두부를 고치면 추론 항목이 버려진다). `previous_response_id`는 턴을 잇지만 이전 토큰이 모두 입력으로 과금된다 | Conversations API, `reasoning.context`로 추론 연속성 유지 |
 | Google ADK | `EventsCompactionConfig`의 `token_threshold`, `event_retention_size`, `overlap_size`, `compaction_interval`. 둘 다 설정하면 토큰 기반이 우선한다 | 세션 이벤트는 영구 로그에 남고 프롬프트로 보이는 부분만 줄인다 | 세션과 분리된 메모리 계층, 이름으로 참조하는 아티팩트 |
-| Claude Code | `/compact [지시]`, 모델별 창에 따른 자동 압축(`/autocompact 500k`로 조정). 요약 뒤 최근 수정 파일 5개까지 다시 읽는다 | 오래된 도구 결과를 컨텍스트에서 지운다 | `CLAUDE.md`와 자동 메모리는 압축 뒤 디스크에서 다시 주입된다 |
-| Claude Agent SDK | 자동 압축 시 `compact_boundary` 시스템 메시지를 낸다. 수동은 `/compact`를 프롬프트 문자열로 보낸다. `PreCompact`·`PostCompact` 훅(트랜스크립트 보관이 문서화된 용도) | Claude Code와 같다 | 세션은 대화를 보존하고 파일 시스템은 보존하지 않는다 |
+| Claude Code | `/compact [지시]`, 네이티브 1M 모델은 약 400K 토큰 부근(실제 약 367K)에서 `auto` 압축이 기본(`/autocompact 1M`으로 해제, `/autocompact 500k`로 상한 지정). 요약 뒤 최근 수정 파일 5개까지 다시 읽는다(5,000토큰 초과는 경로 참조만 반환) | 오래된 도구 결과를 컨텍스트에서 지운다 | `CLAUDE.md`와 자동 메모리는 압축 뒤 디스크에서 다시 주입된다 |
+| Claude Agent SDK | 자동 압축 시 `compact_boundary` 시스템 메시지를 낸다. 수동은 `/compact`를 프롬프트 문자열로 보낸다. `PreCompact`(Python·TypeScript SDK)와 `PostCompact`(TypeScript SDK 전용, Claude Code CLI 훅에서도 지원. 트랜스크립트 보관이 문서화된 용도) | Claude Code와 같다 | 세션은 대화를 보존하고 파일 시스템은 보존하지 않는다 |
 
-모델과 버전 제외 조건은 벤더 문서에 있다. 이 표를 믿지 말고 그쪽에서 확인한다. Anthropic의 압축 방식은 일부 구형 모델을 제외하고, Google의 명시적 캐시 객체는 최신 세대에서 쓸 수 없다.
+모델과 버전 제외 조건은 벤더 문서에 있다. 이 표를 믿지 말고 그쪽에서 확인한다. Anthropic의 압축 방식은 일부 구형 모델을 제외하고, Google Gemini 4 모델은 암묵적 캐싱만 지원한다(명시적 캐시 객체는 Gemini 2.5∼3.8만 지원하며, TTL 캐시 제어는 2027-01-12부터 Gemini 4 Hydrogen+에 도입된다).
 
 ## 8. 점검 목록
 
@@ -100,24 +100,26 @@
 
 ## Sources
 
-> 출처 확인 2026-11-03.
+> 출처 확인 2026-12-10.
 
 | 주장 | 출처 | 발행·갱신 | 등급 |
 |---|---|---|---|
 | 컨텍스트 엔지니어링 정의, 최소 집합 원칙, 압축의 재현율 우선, 도구 결과 비우기, 노트 필기, 서브에이전트 압축 | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2025-09-29 발행, 2026-10-18 갱신 | 공식 |
-| 컨텍스트 편집 파라미터와 기본값(`clear_tool_uses_20250919`) | <https://platform.claude.com/docs/en/build-with-claude/context-editing> | 날짜 표기 없음, 2026-11-03 확인 | 공식 |
-| 압축 개요, 두 방식과 각 베타 헤더 | <https://platform.claude.com/docs/en/build-with-claude/compaction> | 날짜 표기 없음, 2026-11-03 확인 | 공식 |
-| 메모리 도구 명령과 제공 상태 | <https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool> | 날짜 표기 없음, 2026-11-03 확인 | 공식 |
-| `context_management`·`compact_threshold` 기반 서버 측 압축, `/responses/compact`, `reasoning.context` | <https://developers.openai.com/api/docs/guides/compaction> | 날짜 표기 없음, 2026-11-03 확인 | 공식 |
-| `previous_response_id`의 과금 동작 | <https://developers.openai.com/api/docs/guides/conversation-state> | 날짜 표기 없음, 2026-11-03 확인 | 공식 |
-| ADK `EventsCompactionConfig`, `token_threshold`, `overlap_size`, 전략 우선순위 | <https://adk.dev/context/compaction/> | 날짜 표기 없음, 2026-11-03 확인 | 공식 |
-| Claude Code `/compact`·`/autocompact`, 자동 압축 창, 압축 후 남는 것 | <https://code.claude.com/docs/en/context-window>, <https://code.claude.com/docs/en/model-config> | 날짜 표기 없음, 2026-11-03 확인 | 공식 |
-| 압축이 대화 캐시 접두부를 무효화한다 | <https://code.claude.com/docs/en/prompt-caching> | 날짜 표기 없음, 2026-11-03 확인 | 공식 |
-| SDK `compact_boundary`, `PreCompact`·`PostCompact` 훅, 서브에이전트 컨텍스트 격리 | <https://code.claude.com/docs/en/agent-sdk/agent-loop>, <https://code.claude.com/docs/en/agent-sdk/subagents> | 날짜 표기 없음, 2026-11-03 확인 | 공식 |
+| 컨텍스트 편집 파라미터, 베타 헤더 `context-management-2025-06-27`, 기본값(`clear_tool_uses_20250919`), `compaction_control` 폐기 | <https://platform.claude.com/docs/en/build-with-claude/context-editing> | 날짜 표기 없음, 2026-12-10 확인 | 공식 |
+| 압축 개요, 요청 시점(`compact-2026-09-04`) 및 임계값 방식 | <https://platform.claude.com/docs/en/build-with-claude/compaction> | 날짜 표기 없음, 2026-12-10 확인 | 공식 |
+| 메모리 도구 명령과 정식 제공 상태 | <https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool> | 날짜 표기 없음, 2026-12-10 확인 | 공식 |
+| `context_management`·`compact_threshold` 기반 서버 측 압축, `/responses/compact`, 명시적 `{"type": "compaction_trigger"}` | <https://developers.openai.com/api/docs/guides/compaction> | 2026-12-09 최종 수정, 2026-12-10 확인 | 공식 |
+| `previous_response_id` 과금 동작, Conversations API, `reasoning.context` | <https://developers.openai.com/api/docs/guides/conversation-state>, <https://developers.openai.com/api/docs/guides/reasoning> | 2026-12-09 최종 수정, 2026-12-10 확인 | 공식 |
+| GPT-6.2+에서 접두부 수정 시 추론 항목 손실 | <https://developers.openai.com/api/docs/guides/latest-model> | 날짜 표기 없음, 2026-12-10 확인 | 공식 |
+| ADK `EventsCompactionConfig`, `token_threshold`, `overlap_size`, 전략 우선순위(세션 로그와 메모리·아티팩트는 별도 ADK 문서 범위) | <https://adk.dev/context/compaction/> | 2026-12-09 최종 수정, 2026-12-10 확인 | 공식 |
+| Gemini 4 암묵적 캐싱 전용, 명시적 캐시 객체는 Gemini 2.5∼3.8 한정, TTL 캐시 제어는 2027-01-12 Gemini 4 Hydrogen+부터 도입 | <https://docs.cloud.google.com/gemini/platform/models/capabilities/context-caching?hl=en> | 2026-12-09 갱신, 2026-12-10 확인 | 공식 |
+| Claude Code `/compact`·`/autocompact`, 네이티브 1M 모델의 약 400K 기본 자동 압축(실제 약 367K), 5개 파일 재읽기(5,000토큰 초과는 경로만), 압축 후 남는 것 | <https://code.claude.com/docs/en/context-window>, <https://code.claude.com/docs/en/model-config> | 2026-12-08·2026-12-09 수정, 2026-12-10 확인 | 공식 |
+| 압축이 대화 캐시 접두부를 무효화한다 | <https://code.claude.com/docs/en/prompt-caching> | 2026-12-04 수정, 2026-12-10 확인 | 공식 |
+| SDK `compact_boundary`, `PreCompact`(Python·TS)·`PostCompact`(TS SDK 및 CLI 훅), 서브에이전트 컨텍스트 격리 | <https://code.claude.com/docs/en/agent-sdk/agent-loop>, <https://code.claude.com/docs/en/agent-sdk/hooks>, <https://code.claude.com/docs/en/hooks>, <https://code.claude.com/docs/en/agent-sdk/subagents> | 2026-12-03부터 2026-12-09까지 수정, 2026-12-10 확인 | 공식 |
 | KV 캐시 적중률, 지우지 말고 가리기, 파일 시스템을 컨텍스트로, `todo.md` 되새기기, 실패 보존 | <https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus> | 2025-07-18 | 실무 |
 | 난이도를 고정해도 입력 길이가 늘면 모델 18종의 성능이 떨어진다 | <https://www.trychroma.com/research/context-rot> | 2025-07-14 | 논문(벤더 기술 보고서) |
 | 토큰 배수, 분산 80% 설명, 내부 평가 90.2% 향상, 공유 컨텍스트 한계 | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13 발행, 2026-10-09 갱신 | 공식(자체 평가) |
-| 반대 입장. 병렬 서브에이전트는 상충하는 결정을 만든다 | <https://cognition.com/blog/dont-build-multi-agents> | 2025-06-12 | 실무 |
+| 반대 입장. 병렬 서브에이전트는 상충하는 결정을 만든다 | <https://cognition.com/blog/dont-build-multi-agents> | 2025-06-12 발행, 2026-03-15 갱신 | 실무 |
 | 메모리 관련성 관문, 지속 vs 일시 필터, 모순 해결 | dbc-hbin/omp-ulw @ 74df40f (2026-11-09), 재작성한 아이디어 출처. 원문을 복사하지 않았다 | 2026-11-09 | 아이디어 출처 |
 
 Manus에서 인용한 비용 수치(캐시된 입력과 캐시되지 않은 입력의 단가)는 그 글의 2025년 가격이며 예시일 뿐이다. 현재 가격은 벤더 가격 페이지가 정본이고 이 문서의 몫이 아니다.

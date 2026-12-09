@@ -40,7 +40,7 @@
 
 **범위 한계**: "The current evaluation is focused on Python"이고, 설정당 1회 샘플링에 생성된 task 설명과 테스트를 썼다. 모든 모델·저장소에 대한 보편 주장이 아니다.
 
-<https://arxiv.org/html/2602.11988v3> (2026-02-12 제출, 최종 개정 2026-09-29, 확인 2026-11-03)
+<https://arxiv.org/html/2602.11988v3> (2026-02-12 제출, 최종 개정 2026-09-29, 확인 2026-12-10)
 
 ### 2.2 파일의 존재는 실행 시간과 토큰을 줄일 수 있다
 
@@ -50,25 +50,27 @@
 
 **범위 한계**: 정확성과 의미 품질은 명시적으로 **범위 밖**이며, 50개 task에 대한 수동 sanity check만 수행했다. "좋은 파일은 탐색 비용을 줄인다"는 뒷받침하지만, `AGENTS.md`가 **정확성**을 높인다는 근거는 아니다.
 
-<https://arxiv.org/html/2601.20404v2> (2026-01-28 제출, 최종 개정 2026-03-30, 확인 2026-11-03)
+<https://arxiv.org/html/2601.20404v2> (2026-01-28 제출, 최종 개정 2026-03-30, 확인 2026-12-10)
 
-### 2.3 그림을 정교하게 만든 2026년 결과 넷
+### 2.3 그림을 정교하게 만든 2026년 결과 여섯
 
-"파일이 정확성을 돕지 않는다"는 결론은 이제 반복 검증되었지만, 같은 기간에 *왜* 그런지 말해주는 결과와, 작은 변경으로 큰 효과를 낸 결과가 나왔다.
+"파일이 정확성을 돕지 않는다"는 결론은 이제 반복 검증되었지만, 같은 기간에 *왜* 그런지, 어떤 표현 방식이 먹히는지, 그리고 작은 변경으로 큰 효과를 낸 결과가 함께 나왔다.
 
 | 연구 | 설계 | 결과 |
 |---|---|---|
 | *Do Context Files Help Coding Agents? A Two-Agent Ablation Study on Real Repositories* (Khatri, REALM 2026 워크숍, ACL Anthology `2026.realm-1.5`) | Claude Code·Codex, 실제 저장소 3곳의 task 17개, 288회 실행, gold test | "Context strategy does not measurably move correctness on either agent (bounded to ≤10–15pp via equivalence testing)." 실패는 context가 아니라 구현 역량에서 나왔다 |
 | *Probe-and-Refine Tuning of Repository Guidance for Coding Agents* (Shepard, Albrecht, arXiv:2606.20512) | 저장소를 반복 탐색해 파일을 *도출* | 평균 해결률 33.0%로, 정적 지식 기반 28.3%, 무지침 25.5%를 앞섰다(p < 0.001). 이득은 파일의 존재가 아니라 내용을 만든 방식에서 왔다 |
-| *Why Does CLAUDE.md Keep Growing? Catastrophic Remembering in Agentic Coding* (Chakrabarti, arXiv:2608.11095) | 저장소 1,867곳의 instruction 수명 247,694개 | 파일이 "more than tripling over their lifetime (+226%), gaining +4.9 net instructions every commit"만큼 자란다. instruction마다 잠재 추론을 기록한 프롬프트 주석이 "remove 99.3% of excess instructions" |
+| *Why Does CLAUDE.md Keep Growing? Catastrophic Remembering in Agentic Coding* (Chakrabarti, arXiv:2608.11095) | 저장소 1,867곳의 instruction 수명 247,694개 | 파일이 "more than tripling over their lifetime (+226%) at +4.7 net instructions per commit"만큼 자란다. 잠재 추론을 기록한 주석이 "remove 99.3% of excess size (+211.3% to +1.4%)"이고 실제 저장소에서 지시 준수율을 17.7% 높였다 |
 | *Stale Instruction Files Override the Code in Coding Agents: A One-Sentence Fix* (Xu, Wu, arXiv:2610.30571) | 파일이 코드와 모순되는 저장소에서 320회 실행 | "Without the sentence, 90.1% of the agents' choices followed the stale file". 문장을 넣자 "raised the share of choices that follow the code from 4.2% to 91.4%"가 되고 테스트 통과율이 89.4%에서 100%가 되었다 |
+| *Do Coding Agents Follow AGENTS.md? The Effect of Policy Wording on Instruction Compliance* (Tsuchida 등, arXiv:2611.04367) | CTXbench 86개 task × 표현 방식 4종 × 하네스–모델 4쌍(각 3회 반복) | 바닥 구간이 아닌 세 조합 모두에서 "Conditional phrasing was followed less often than Prescriptive and Explanatory"였다(예: Claude Code/Opus 5에서 64.2% 대 78.0%/77.2%, Claude Code/Sonnet 5에서 35.6% 대 71.6%/49.4%). Prescriptive와 Explanatory 중 우위는 조합에 따라 뒤집혔다(`gpt-oss-120b`: Explanatory 20.4% 대 Prescriptive 6.7%) |
+| *Instruction Adherence in Coding Agent Configuration Files: A Factorial Study of Four File-Structure Variables* (McMillan, arXiv:2605.10039) | Claude Code 1,650개 세션(함수 단위 관측 16,050건), 구조 변수 4종 | "None of the four structural variables or three two-way interactions produces a detectable contrast"(크기·충돌에 대한 베이즈 인자 `BF10` 0.05∼0.10으로 귀무 가설 지지). 가장 큰 효과는 세션 내 감쇠였다(`OR = 0.944`, 생성 함수당 준수 오즈 약 5.6% 하락) |
 
 작성에 대한 두 가지 귀결은 벤더 문서의 어떤 서술보다 강하다.
 
 - **낡은 instruction 파일은 코드보다 우선한다.** 에이전트는 읽을 수 있는 소스보다 문서를 신뢰하므로, 낡은 명령이나 뒤처진 아키텍처 설명은 중립적 잡음이 아니라 실제 결함이다. 둘이 어긋날 때 코드가 이긴다고 파일에 분명히 적는다. 네 번째 연구가 고친 것이 바로 그 한 문장이다.
 - **증가는 사고가 아니라 기본 궤적이다.** 그대로 두면 파일은 커밋당 약 5개 instruction을 얻으며 세 배가 된다. 정리는 일정을 가진 유지보수 작업이다. 효과가 있었던 개입은 각 instruction이 왜 있는지를 적어 두는 것이었다. 논문은 그런 주석을 쓰는 일 자체는 아무것도 지우지 않지만, 그에 따라 항목을 지우는 단계에는 사람을 두라고 적는다.
 
-표의 출처는 모두 2026-11-03에 확인했다: <https://aclanthology.org/2026.realm-1.5/> (2026년 10월 proceedings, preprint <https://arxiv.org/abs/2607.27250>, 2026-07-28), <https://arxiv.org/abs/2606.20512> (2026-06-18), <https://arxiv.org/abs/2608.11095> (2026-08-11), <https://arxiv.org/abs/2610.30571> (2026-10-22). 동료 심사를 거친 것은 REALM 논문뿐이므로 나머지 효과 크기는 임계값이 아니라 징후로 다룬다.
+표의 출처는 모두 2026-12-10에 확인했다: <https://aclanthology.org/2026.realm-1.5/> (2026년 10월 proceedings, preprint <https://arxiv.org/abs/2607.27250>, 2026-07-28), <https://arxiv.org/abs/2606.20512> (2026-06-18, v2 2026-06-19), <https://arxiv.org/abs/2608.11095> (2026-08-11, v2 2026-11-20), <https://arxiv.org/abs/2610.30571> (2026-10-22), <https://arxiv.org/html/2611.04367v1> (2026-11-03), <https://arxiv.org/abs/2605.10039> (2026-05-11). 동료 심사를 거친 것은 REALM 논문뿐이므로 나머지 효과 크기는 임계값이 아니라 징후로 다룬다.
 
 ### 2.4 결과를 함께 읽기
 
@@ -96,23 +98,25 @@
 
 이는 **효과가 아니라 관행**의 측정이다. 두 방향의 경고로 읽는다. 구현 세부는 과대 대표되어 있으며(정확히 에이전트가 스스로 찾을 수 있는 것이다), 반대로 에이전트가 추론할 수도 안전하게 추측할 수도 없는 보안·성능 제약은 일곱 파일 중 하나 꼴로만 등장한다.
 
-<https://arxiv.org/html/2511.12884v2> (2025-11-17 제출, 최종 개정 2026-08-09, 확인 2026-11-03)
+<https://arxiv.org/html/2511.12884v2> (2025-11-17 제출, 최종 개정 2026-08-09, 확인 2026-12-10)
+
+2026년 10월의 더 큰 전수 조사인 *What Open-Source Projects Tell Their Coding Agents: A Census of AGENTS.md and CLAUDE.md*(Zarzycki, 13개 언어의 활성 인기 GitHub 저장소 22,854곳, 문장 341,852개)는 "Agent instructions appear in 26.3% of repositories and 59.6% of the most-starred"라고 보고한다. 두 파일이 모두 있으면 `CLAUDE.md`는 대개 `AGENTS.md`를 가리키고, 지시의 74.0%는 이유를 적지 않으며, 약 3분의 1에서 자동 생성 흔적이 보이지만 5개 중 4개는 생성 뒤 사람이 손본다. (<https://arxiv.org/abs/2610.31715>, 2026-10-22 제출, v2 2026-10-26, 확인 2026-12-10)
 
 ---
 
 ## 4. 길이 제한에 대하여
 
-**엄밀한 용량-반응 근거는 없다.** 검토한 어떤 연구도 최적 줄 수나 토큰 수를 확립하지 않았고, 길이를 직접 바꾼 유일한 통제 ablation도 효과를 찾지 못했다. 해결률에 대해 "the length of context files has no significant impact"였다(§2.1). 그럼에도 벤더는 숫자를 제시하며, 그 숫자는 기본값으로 따를 가치가 있다. task 성공률에 대해 측정되었기 때문이 아니라 각 런타임의 자체 로딩 비용을 반영하기 때문이다.
+**엄밀한 용량-반응 근거는 없다.** 검토한 어떤 연구도 최적 줄 수나 토큰 수를 확립하지 않았고, 길이를 직접 바꾼 통제 시험 둘 모두 효과를 찾지 못했다. CTXbench는 해결률에 대해 "the length of context files has no significant impact"라고 보고했고(§2.1), McMillan의 요인 실험도 파일 크기에 대해 귀무 가설 지지 근거를 얻었다(`BF10` 0.05∼0.10, §2.3). 그럼에도 벤더는 숫자를 제시하며, 그 숫자는 기본값으로 따를 가치가 있다. task 성공률에 대해 측정되었기 때문이 아니라 각 런타임의 자체 로딩 비용을 반영하기 때문이다.
 
 | 주장 | 유형 | 출처 |
 |---|---|---|
 | "Size: target under 200 lines per CLAUDE.md file. Longer files consume more context and reduce adherence." | V | Claude Code memory 문서 |
 | "Keep CLAUDE.md under 200 lines. Move reference material to skills, which load on demand." | V | Claude Code features overview |
-| 시작 시 로드되는 `CLAUDE.md`가 4 MiB를 넘으면 통째로 건너뛰고, 중첩 파일은 자체 한도를 넘으면 앞부분만 로드된다 | V | Claude Code memory 문서 |
+| 시작 시 로드되는 `CLAUDE.md`가 4 MiB를 넘으면 통째로 건너뛰고, v2.1.309+에서 중첩 `CLAUDE.md`와 경로 범위 규칙은 40,000자(200K) 또는 150,000∼200,000자(1M)를 넘으면 앞부분만 로드된다 | V | Claude Code memory 문서 |
 | "Instructions must be no longer than 2 pages" | V | GitHub Copilot 문서 — 문서화된 한도가 아니라 GitHub의 복사용 작성 프롬프트 안에만 등장 |
-| "Keep rules under 500 lines" | V | Cursor 문서, rules 전반에 대한 서술 |
+| "Keep rules under 500 lines" | V | Grok Build(구 Cursor) 문서, rules 전반에 대한 서술 |
 | 관측된 파일 평균 641 단어(24–2,003 범위) | D | CTXbench 연구 |
-| 파일당 instruction이 수명 동안 +226%, 커밋당 순증 +4.9개 | M | Catastrophic-remembering 연구(§2.3) |
+| 파일당 instruction이 수명 동안 +226%, 커밋당 순증 +4.7개 | M | Catastrophic-remembering 연구(§2.3) |
 
 Anthropic 숫자의 배경 동작은 *왜 상한이 존재하는가*를 설명하므로 체화할 가치가 있다.
 
@@ -126,7 +130,7 @@ Claude Code는 세션을 시작할 때 작업 디렉터리와 그 위 디렉터�
 
 > "the file works best when it only holds what Claude couldn't work out from the code itself"
 
-옛 표현 — "For each line, ask: 'Would removing this cause Claude to make mistakes?' If not, cut it." — 은 더 이상 문서에 없다. 위 두 문장이 그것을 대체했고, 체크인된 `CLAUDE.md`에 대해서는 `/doctor`가 줄일 곳을 기계적으로 제안한다.
+옛 표현 — "For each line, ask: 'Would removing this cause Claude to make mistakes?' If not, cut it." — 은 더 이상 문서에 없다. 위 두 문장이 그것을 대체했고, Claude Code에서는 체크인된 `CLAUDE.md`에 대해 `/doctor`가 줄일 곳을 기계적으로 제안하며 `/doctor prompt-audit`(v2.1.283+)가 지시 파일·rules·skills 전반에서 낡거나 깨졌거나 충돌하는 항목을 짚어 준다.
 
 또한 "최소"는 "짧음"과 같지 않다.
 
@@ -134,7 +138,7 @@ Claude Code는 세션을 시작할 때 작업 디렉터리와 그 위 디렉터�
 
 같은 글은 최소가 반드시 짧음을 뜻하지는 않는다고 명시한다. 실제로 하중을 받는 제약으로 채운 긴 파일이 모호한 문장으로 채운 짧은 파일보다 낫다.
 
-<https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> (2025-09-29 게시, 2026-10-18 최종 수정, 확인 2026-11-03)
+<https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> (2025-09-29 게시, 2026-10-18 최종 수정, 확인 2026-12-10)
 
 ---
 
@@ -183,20 +187,23 @@ Claude Code는 세션을 시작할 때 작업 디렉터리와 그 위 디렉터�
 
 | 출처 | 등급 | URL | 확인일 |
 |---|---|---|---|
-| Evaluating AGENTS.md (CTXbench) | M | <https://arxiv.org/html/2602.11988v3> | 확인 2026-11-03 |
-| Impact of AGENTS.md on Efficiency | M | <https://arxiv.org/html/2601.20404v2> | 확인 2026-11-03 |
-| Agent READMEs 실증 연구 | D | <https://arxiv.org/html/2511.12884v2> | 확인 2026-11-03 |
-| Two-agent context-file ablation (REALM 2026) | M | <https://aclanthology.org/2026.realm-1.5/> | 확인 2026-11-03 |
-| Probe-and-refine repository guidance | M | <https://arxiv.org/abs/2606.20512> | 확인 2026-11-03 |
-| Catastrophic remembering in CLAUDE.md | M | <https://arxiv.org/abs/2608.11095> | 확인 2026-11-03 |
-| Stale instruction files override the code | M | <https://arxiv.org/abs/2610.30571> | 확인 2026-11-03 |
-| Anthropic — effective context engineering | V | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 확인 2026-11-03 |
-| Anthropic — Claude Code best practices | V | <https://code.claude.com/docs/en/best-practices> | 확인 2026-11-03 |
-| Claude Code memory 문서 | V | <https://code.claude.com/docs/en/memory> | 확인 2026-11-03 |
-| Claude Code features overview | V | <https://code.claude.com/docs/en/features-overview> | 확인 2026-11-03 |
-| GitHub Copilot custom instructions | V | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 확인 2026-11-03 |
-| GitHub Copilot repository instructions | V | <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions> | 확인 2026-11-03 |
-| Cursor rules 문서 | V | <https://cursor.com/en-US/docs/rules> | 확인 2026-11-03 |
+| Evaluating AGENTS.md (CTXbench) | M | <https://arxiv.org/html/2602.11988v3> | 확인 2026-12-10 |
+| Impact of AGENTS.md on Efficiency | M | <https://arxiv.org/html/2601.20404v2> | 확인 2026-12-10 |
+| Agent READMEs 실증 연구 | D | <https://arxiv.org/html/2511.12884v2> | 확인 2026-12-10 |
+| Zarzycki — AGENTS.md·CLAUDE.md 전수 조사 | D | <https://arxiv.org/abs/2610.31715> | 확인 2026-12-10 |
+| Two-agent context-file ablation (REALM 2026) | M | <https://aclanthology.org/2026.realm-1.5/> | 확인 2026-12-10 |
+| Probe-and-refine repository guidance | M | <https://arxiv.org/abs/2606.20512> | 확인 2026-12-10 |
+| Catastrophic remembering in CLAUDE.md (v2) | M | <https://arxiv.org/abs/2608.11095> | 확인 2026-12-10 |
+| Stale instruction files override the code | M | <https://arxiv.org/abs/2610.30571> | 확인 2026-12-10 |
+| Tsuchida 등 — 정책 표현과 준수율 | M | <https://arxiv.org/html/2611.04367v1> | 확인 2026-12-10 |
+| McMillan — 파일 구조 요인 실험 | M | <https://arxiv.org/abs/2605.10039> | 확인 2026-12-10 |
+| Anthropic — effective context engineering | V | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 확인 2026-12-10 |
+| Anthropic — Claude Code best practices | V | <https://code.claude.com/docs/en/best-practices> | 확인 2026-12-10 |
+| Claude Code memory 문서 | V | <https://code.claude.com/docs/en/memory> | 확인 2026-12-10 |
+| Claude Code features overview | V | <https://code.claude.com/docs/en/features-overview> | 확인 2026-12-10 |
+| GitHub Copilot custom instructions | V | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 확인 2026-12-10 |
+| GitHub Copilot repository instructions | V | <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions> | 확인 2026-12-10 |
+| Grok Build(구 Cursor) rules 문서 | V | <https://docs.grok.com/build/agents-window/rules> | 확인 2026-12-10 |
 
 ## 함께 읽을 문서
 

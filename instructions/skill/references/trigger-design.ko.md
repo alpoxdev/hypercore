@@ -12,7 +12,7 @@ Trigger 설계의 목표는 skill이 필요한 작업에서 켜지고, 그 밖�
 2. 쓰여야 하는 상황
 3. 제외할 경계 또는 중요한 키워드
 
-3인칭으로 씁니다. 설명은 시스템 프롬프트에 주입되므로 "제가 도와드릴 수 있습니다", "이것으로 처리할 수 있습니다"처럼 시점이 흔들리면 선택에 문제가 생깁니다. 출처의 예시도 "Extract text and tables from PDF files" 같은 서술형입니다(<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>, 확인 2026-11-03).
+3인칭으로 씁니다. 설명은 시스템 프롬프트에 주입되므로 "제가 도와드릴 수 있습니다", "이것으로 처리할 수 있습니다"처럼 시점이 흔들리면 선택에 문제가 생깁니다. 출처의 예시도 "Extract text and tables from PDF files" 같은 서술형입니다(<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>, 확인 2026-12-10).
 
 약한 예:
 
@@ -43,7 +43,7 @@ description: Use this skill when the user asks to create or refactor a reusable 
 | Activation | positive / negative / boundary | 설명이 옳은 요청에만 반응하는가 |
 | Invocation mode | explicit / implicit / contextual / negative control | 이름 없이도 매칭되고, 비슷한 요청에는 오발화하지 않는가 |
 
-Invocation mode 축은 OpenAI skill eval 지침에서 왔습니다(<https://developers.openai.com/blog/eval-skills>, 확인 2026-11-03). 그 지침의 표적 프롬프트 세트는 **explicit invocation**, **implicit invocation**, **contextual invocation**, **negative control** 네 가지 호출 case를 구분합니다.
+Invocation mode 축은 OpenAI skill eval 지침에서 왔습니다(<https://developers.openai.com/blog/eval-skills>, 확인 2026-12-10). 그 지침의 표적 프롬프트 세트는 **explicit invocation**, **implicit invocation**, **contextual invocation**, **negative control** 네 가지 호출 case를 구분합니다.
 
 | 호출 모드 | 의미 | 예 |
 |---|---|---|
@@ -52,7 +52,7 @@ Invocation mode 축은 OpenAI skill eval 지침에서 왔습니다(<https://deve
 | contextual | 실제 업무 문장에 도메인 맥락이 섞임 | `Make this migration review procedure run identically every time` |
 | negative control | 비슷하지만 켜지면 안 되는 요청 | `Clean up this runbook so it reads better` |
 
-데이터셋은 10~20개 프롬프트로 시작하고, 만나는 실패를 회귀 case로 계속 추가해 살아 있게 유지합니다. 이 10~20개는 OpenAI skill eval 지침이 밝힌 시작 수치인 **트리거 질의**이고, [`validation.ko.md`](validation.ko.md) §3의 **test case 2~3개**와는 다른 것을 측정합니다. 트리거 질의는 skill이 켜지는지만 묻고 trigger rate로 판정하며, 행동 case는 skill이 만든 산출물을 채점합니다. 어느 수치도 다른 수치를 대체하지 않습니다.
+데이터셋은 10∼20개 프롬프트로 시작하고, 만나는 실패를 회귀 case로 계속 추가해 살아 있게 유지합니다. 이 10∼20개는 OpenAI skill eval 지침이 밝힌 시작 수치인 **트리거 질의**이고, [`validation.ko.md`](validation.ko.md) §3의 **test case 2∼3개**와는 다른 것을 측정합니다. 트리거 질의는 skill이 켜지는지만 묻고 trigger rate로 판정하며, 행동 case는 skill이 만든 산출물을 채점합니다. 어느 수치도 다른 수치를 대체하지 않습니다.
 
 아래 positive/negative/boundary 세트는 **activation 축**입니다. 새로 만들거나 크게 고친 skill은 예시를 남깁니다.
 
@@ -155,7 +155,7 @@ Invocation mode 축은 OpenAI skill eval 지침에서 왔습니다(<https://deve
 
 | 런타임 | 실제로 걸리는 한도 | 자르는 방식 |
 |---|---|---|
-| Agent Skills spec | `description` 1~1024자 | 정의되지 않음. 필드를 검증할 뿐 줄이지 않음 |
+| Agent Skills spec | `description` 1∼1024자 | 정의되지 않음. 필드를 검증할 뿐 줄이지 않음 |
 | Claude Code | 항목당 `description`과 `when_to_use`를 합쳐 1,536자, 목록은 컨텍스트의 1% | 호출 빈도가 낮은 skill부터 설명을 버림. 이름은 모두 남음 |
 | Codex | 목록은 컨텍스트의 2% 또는 8,000자, `skills.max_context_tokens`로 최대 10,000토큰 | 설명을 먼저 줄이고, 일부 skill을 경고와 함께 목록에서 뺄 수 있음 |
 
@@ -170,21 +170,21 @@ Description을 한 번 쓰고 끝내는 것으로는 부족합니다. 반복 수
 - SK-O-3: 최적화 과정에서 설명이 자랍니다. 수정할 때마다 **1024자 한도**를 다시 확인합니다.
 - SK-O-4: 미세 조정이 더 도움이 되지 않으면 **구조를 바꿉니다.** 형용사를 하나 더 붙이는 것이 아니라 다른 틀이나 다른 문장 형태를 씁니다.
 
-마지막 validation 점수만 보고하는 실행은 개선의 증거가 아닙니다. 선택이 드러나도록 반복마다 train과 validation 수치를 함께 보고합니다. 출처는 실무 한도도 두 가지 더 둡니다. 질의는 대략 20개(should-trigger 8~10개, should-not 8~10개)로 시작하고, "다섯 번 반복이면 대개 충분"하며, 마지막에 새 질의 5~10개로 다시 시험합니다.
+마지막 validation 점수만 보고하는 실행은 개선의 증거가 아닙니다. 선택이 드러나도록 반복마다 train과 validation 수치를 함께 보고합니다. 출처는 실무 한도도 두 가지 더 둡니다. 질의는 대략 20개(should-trigger 8∼10개, should-not 8∼10개)로 시작하고, "다섯 번 반복이면 대개 충분"하며, 마지막에 새 질의 5∼10개로 다시 시험합니다.
 
 ## Sources
 
-> 링크는 다시 읽고 확인 2026-11-03.
+> 링크는 다시 읽고 확인 2026-12-10.
 
 | 주장 | 출처 |
 |---|---|
 | 3인칭 description, 무엇을·언제를 함께 적는 요구, 이름 작성 지침 | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices> |
-| 네 가지 호출 모드와 10~20개 프롬프트 시작 세트 | <https://developers.openai.com/blog/eval-skills> |
-| trigger rate를 지표로 두는 것, 3회, 0.5 기본 threshold, train 60/validation 40 분할, "가장 좋은 것이 마지막은 아님", 1024자 재확인, 다섯 번 반복 지침, 새 질의 확인 — `SK-O-1`~`SK-O-4`의 근거 | <https://agentskills.io/skill-creation/optimizing-descriptions> |
-| `description` 1~1024자 범위 | <https://agentskills.io/specification> |
+| 네 가지 호출 모드와 10∼20개 프롬프트 시작 세트 | <https://developers.openai.com/blog/eval-skills> |
+| trigger rate를 지표로 두는 것, 3회, 0.5 기본 threshold, train 60/validation 40 분할, "가장 좋은 것이 마지막은 아님", 1024자 재확인, 다섯 번 반복 지침, 새 질의 확인 — `SK-O-1`∼`SK-O-4`의 근거 | <https://agentskills.io/skill-creation/optimizing-descriptions> |
+| `description` 1∼1024자 범위 | <https://agentskills.io/specification> |
 | 항목당 1,536자 제한과 호출 빈도 낮은 순서로 버리는 동작 | <https://code.claude.com/docs/en/skills> |
 | 컨텍스트 2%/8,000자 목록 예산과 줄인 뒤 생략하는 동작 | <https://learn.chatgpt.com/docs/build-skills> |
 
 ### 근거 등급
 
-최적화 규칙은 specification 사이트가 직접 밝히므로 `PRIMARY`입니다. 10~20개 프롬프트와 60/40 분할은 출처의 권장값으로 인용한 것이지 검증된 최적값이 아닙니다. §7의 목록 동작은 `VENDOR`입니다. 런타임마다 자기 잘라내기를 설명하고, 그 차이는 중요합니다(Claude Code는 설명을 버리고, Codex는 skill 자체를 뺄 수도 있습니다). §4의 case 수는 의도적으로 고정하지 않았습니다. 출처가 검증된 개수를 밝히지 않으므로 이 파일은 개수 대신 **구성**을 요구합니다. 각 case는 다른 case가 검사하지 않는 것을 검사해야 합니다.
+최적화 규칙은 specification 사이트가 직접 밝히므로 `PRIMARY`입니다. 10∼20개 프롬프트와 60/40 분할은 출처의 권장값으로 인용한 것이지 검증된 최적값이 아닙니다. §7의 목록 동작은 `VENDOR`입니다. 런타임마다 자기 잘라내기를 설명하고, 그 차이는 중요합니다(Claude Code는 설명을 버리고, Codex는 skill 자체를 뺄 수도 있습니다). §4의 case 수는 의도적으로 고정하지 않았습니다. 출처가 검증된 개수를 밝히지 않으므로 이 파일은 개수 대신 **구성**을 요구합니다. 각 case는 다른 case가 검사하지 않는 것을 검사해야 합니다.

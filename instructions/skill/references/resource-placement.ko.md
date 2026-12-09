@@ -206,11 +206,11 @@ references/
 
 ## Sources
 
-> 링크는 다시 읽고 확인 2026-11-03.
+> 링크는 다시 읽고 확인 2026-12-10.
 
 | 주장 | 출처 |
 |---|---|
-| 실행 결과를 skill 디렉터리 밖에 두는 것, 실행별 `timing.json`·`grading.json`과 근거, 실행마다 독립 세션, 기계적 assertion을 스크립트로 확인하는 것, `with_skill`/`without_skill`/`old_skill` 명명, `feedback.json` — `SK-E-1`~`SK-E-6`의 근거 | <https://agentskills.io/skill-creation/evaluating-skills> |
+| 실행 결과를 skill 디렉터리 밖에 두는 것, 실행별 `timing.json`·`grading.json`과 근거, 실행마다 독립 세션, 기계적 assertion을 스크립트로 확인하는 것, `with_skill`/`without_skill`/`old_skill` 명명, `feedback.json` — `SK-E-1`∼`SK-E-6`의 근거 | <https://agentskills.io/skill-creation/evaluating-skills> |
 | `skill-creator`가 읽는 손수 작성 입력 `evals/evals.json`, 그리고 서로 바꿔 쓸 수 없는 별도 형식을 쓰는 `claude plugin eval` | <https://code.claude.com/docs/en/skills> |
 | 스크립트는 자립적이거나 의존성을 문서화하고, 도움이 되는 오류를 포함하며, edge case를 처리해야 함 | <https://agentskills.io/specification> |
 

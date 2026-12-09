@@ -15,10 +15,10 @@
 
 이 모델에는 두 가지 한계가 있다.
 
-- **명시적 캐시 객체는 프로바이더별 예외다.** 예를 들어 Google의 명시적 캐싱은 캐시 객체를 만들어 id로 참조하며 접두부 일치에 의존하지 않는다. 따라서 아래 규칙은 그 방식에 느슨하게만 적용된다.
+- **명시적 캐시 객체는 프로바이더별 예외다.** Google의 현행 Gemini 4 모델과 Interactions API는 암시적 접두부 캐싱만 지원하므로 아래 안정 접두부 계약이 그대로 적용된다. 캐시 객체를 만들어 id로 참조하는 명시적 캐싱은 Gemini 3와 Gemini 2.5의 레거시 `generateContent` 베타(`v1beta`)에만 한정되며, 이 방식에만 접두부 규칙이 느슨하게 적용된다.
 - **문제가 되는 것은 재사용 구간뿐이다.** 어떤 변경이 그 앞부분까지 반드시 무효화하는 것은 아니다.
 
-경계를 어디까지 고를 수 있는지는 프로바이더마다 다르다. Anthropic은 요청당 캐시 지점을 4개까지 허용하며 자동 또는 명시로 배치한다. OpenAI는 GPT-5.6 이후 요청에서 개발자가 표시한 지점에만 캐시를 쓰도록 제한할 수 있다. Google의 명시적 캐싱은 경계 선택 대신 만들고 참조하는 캐시 객체로 이를 대체한다. 경계를 고를 수 없으면 프로바이더가 경계를 정하므로, 안정적인 것을 앞에 두는 규칙이 설계 전체를 떠받쳐야 한다.
+경계를 어디까지 고를 수 있는지는 프로바이더마다 다르다. Anthropic은 요청당 캐시 지점을 4개까지 허용하며 자동 또는 명시로 배치한다. OpenAI는 GPT-5.6 이후 요청에서 개발자가 표시한 지점에만 캐시를 쓰도록 제한할 수 있다. Google은 암시적 캐싱(Gemini 4와 Interactions API의 유일한 방식)에서 자동 접두부 일치를 쓰며, 명시적 캐시 객체는 Gemini 3와 2.5의 레거시 `generateContent`에만 남긴다. 경계를 고를 수 없으면 프로바이더가 경계를 정하므로, 안정적인 것을 앞에 두는 규칙이 설계 전체를 떠받쳐야 한다.
 
 최소 캐시 길이, TTL, 가격은 프로바이더와 모델마다 다르다. 최신 수치는 이 계약보다 빨리 바뀌므로 여기 두지 않고 [`references/provider-cache-facts.ko.md`](references/provider-cache-facts.ko.md)에 둔다.
 
@@ -56,10 +56,10 @@
 - 내용이 같은데 순서만 바꾸는 것.
 - 요청 사이의 TTL 만료.
 - 다른 캐시 범위나 라우팅 키. 접두부를 공유한다고 캐시가 자동으로 공유되지는 않는다.
-- 프롬프트에 렌더링되는 요청 설정의 변경. Anthropic은 thinking 설정과 `output_config.effort`, OpenAI는 `model`, `tools`, `parallel_tool_calls`, `text.format`, `reasoning.effort`, `text.verbosity`가 여기에 든다. Anthropic은 각각이 무효화하는 캐시 계층을 표로 적고, OpenAI는 접두부를 다시 쓰는 설정을 적는다.
+- 프롬프트에 렌더링되는 요청 설정의 변경. Anthropic은 thinking 설정, `output_config.effort`, `speed: "fast"` 대 표준 모드, OpenAI는 `model`, `tools`, `parallel_tool_calls`, `text.format`, `reasoning.effort`, `text.verbosity`와 GPT-6.2 이후의 최상위 `instructions`(`input` *뒤*에 붙어 항상 비캐시로 과금되므로 재사용 지시는 `input`의 첫 `developer` 메시지에 둔다), Google Gemini 4는 `thinking_level`(맨 앞에 직렬화되어 바꾸면 접두부 100%가 무효화된다), 비지연 `tools`(`system_instruction` *앞*에 직렬화된다), 구조화 출력 JSON 모드 전환, 그리고 `previous_interaction_id` 후속 요청에서 `tools`·`system_instruction`·`generation_config` 누락이 여기에 든다.
 - 앞선 내용을 대체하는 compaction이나 절단. OpenAI는 compaction이 처음 바뀐 토큰부터 재사용을 막는다고 적는다.
 
-이 가운데 일부에는 이제 덧붙이기 방식의 대안이 있고, 그쪽을 택한다. Anthropic의 대화 중간 `system` 메시지는 최상위 `system` 필드를 고치지 않고 지시를 더하며, OpenAI의 `configuration_update` 항목은 접두부를 다시 쓰지 않고 응답 사이에 추론 노력도를 바꾼다.
+이 가운데 일부에는 이제 덧붙이기 방식의 대안이 있고, 그쪽을 택한다. Anthropic은 최상위 필드를 고치지 않는 대화 중간 `system` 메시지(메시지별 effort 변경 포함)와 `inline-tools-2026-09-15` 베타를 제공하고, OpenAI는 추론 노력도용 `configuration_update`, GPT-6 이후 포맷 갱신, `additional_tools`·`defer_loading: true`, GPT-6.2 이후 턴별 최상위 `instructions`를 지원한다. Google Gemini 4(2026년 12월 프리뷰, Interactions API `v1beta`)도 `system_input` 단계로 대화 중간 지시나 `added_tools`·`removed_tools`를 덧붙이고, `defer_loading: true`와 `tool_search`로 검색된 도구 스키마를 인라인 추가해 접두부를 보존한다.
 
 ## 5. 하네스 수준 재사용
 
@@ -76,8 +76,8 @@
 ## 6. 가정하지 말고 측정한다
 
 - 적중 여부를 추론하지 말고 응답 usage의 캐시 토큰 수를 읽는다. 필드 이름은 프로바이더마다 다르며 참조 파일에 정리해 두었다.
-- 쓰기 요금이 붙는 현재 모델에서는 캐시 **쓰기**가 일반 입력 토큰보다 비싸다. Anthropic은 5분 항목에 1.25배, 1시간 항목에 2배를 받고, OpenAI는 GPT-5.6 이후에서 기본 수명 30분인 30분 항목에 1.25배, 12시간 항목에 2.5배를 받는다. 이전 모델은 별도 쓰기 요금이 없고, `in_memory`와 `24h`를 모두 지원하는 모델은 Zero Data Retention을 쓰지 않으면 `24h` 보존이, 쓰면 `in_memory`가 기본이다(`GPT-5.5`와 `GPT-5.5 Pro`는 `24h`만 지원한다). Google은 쓰기 배수가 없고, 캐시된 입력에 할인 요율을 적용하는 한편 TTL 동안 캐시한 토큰 수에 보관 요금을 받는다. Anthropic과 OpenAI에서는 접두부를 한 번 쓰고 한 번 읽는 비용이 캐시 없이 한 번 처리하는 비용보다 크며, 재사용은 두 번째 읽기부터 이득이 된다.
-- 최소 캐시 길이가 존재하고 모델마다 다르다. Anthropic은 512~4,096 토큰, 현재 OpenAI 모델은 보이는 토큰 1,024개, Google 모델은 2,048 또는 4,096개다. 짧은 프롬프트는 아예 캐시되지 않을 수 있다.
+- 쓰기 요금이 붙는 현재 모델에서는 캐시 **쓰기**가 일반 입력 토큰보다 비싸다. Anthropic은 5분 항목에 1.25배, 1시간 항목에 2배를 받고, OpenAI는 GPT-5.6 이후에서 기본 수명 30분인 30분 항목에 1.25배, 12시간 항목에 2.5배를 받는다. 이전 모델은 별도 쓰기 요금이 없고, `in_memory`와 `24h`를 모두 지원하는 모델은 Zero Data Retention을 쓰지 않으면 `24h` 보존이, 쓰면 `in_memory`가 기본이다(`GPT-5.5`와 `GPT-5.5 Pro`는 `24h`만 지원한다). Google의 암시적 캐싱(Gemini 2.5 이후 기본이며 Gemini 4와 Interactions API의 유일한 방식)은 쓰기 배수와 보관 요금이 모두 없고(Gemini 4에서 95% 할인, Gemini 3와 2.5에서 최대 90% 할인), TTL 보관 요금은 Gemini 3와 2.5의 레거시 명시적 캐싱(`generateContent`)에만 붙는다. Anthropic과 OpenAI에서는 접두부를 한 번 쓰고 한 번 읽는 비용이 캐시 없이 한 번 처리하는 비용보다 크며, 재사용은 두 번째 읽기부터 이득이 된다.
+- 최소 캐시 길이가 존재하고 모델마다 다르다. Anthropic은 512∼4,096 토큰, 현재 OpenAI 모델은 보이는 토큰 1,024개, Google 모델은 2,048 또는 4,096개다. 짧은 프롬프트는 아예 캐시되지 않을 수 있다.
 - 세션 재개나 이어가기가 적중을 보장하지 않는다. 세션 연속성과 캐시 재사용은 다른 기제다.
 - 레이트 리밋 영향은 측정 대상 동작으로 다룬다. 프로바이더마다 캐시 토큰과 한도의 관계를 다르게 문서화하며, 게이트웨이가 계산을 바꿀 수 있다.
 
@@ -101,11 +101,13 @@
 
 | 출처 | URL | 확인일 |
 |---|---|---|
-| Anthropic, 프롬프트 캐싱 | <https://platform.claude.com/docs/en/build-with-claude/prompt-caching> | 확인 2026-11-03 |
-| OpenAI, 프롬프트 캐싱 | <https://developers.openai.com/api/docs/guides/prompt-caching> | 확인 2026-11-03 |
-| Google, generateContent API 컨텍스트 캐싱 | <https://aistudio.google.com/docs/caching?generate-content=true> | 확인 2026-11-03 |
-| Google, Interactions API 암시적 캐싱 | <https://aistudio.google.com/docs/caching> | 확인 2026-11-03 |
-| Google, GenerateContent API 참조 | <https://aistudio.google.com/api-reference/generate-content> | 확인 2026-11-03 |
+| Anthropic, 프롬프트 캐싱 | <https://platform.claude.com/docs/en/build-with-claude/prompt-caching> | 확인 2026-12-10 |
+| Claude Code, 프롬프트 캐싱 | <https://code.claude.com/docs/en/prompt-caching> | 확인 2026-12-10 |
+| OpenAI, 프롬프트 캐싱 | <https://developers.openai.com/api/docs/guides/prompt-caching> | 확인 2026-12-10 |
+| Google, Interactions API 암시적 캐싱 | <https://aistudio.google.com/docs/caching.md> | 확인 2026-12-10 |
+| Google, generateContent API 컨텍스트 캐싱 | <https://aistudio.google.com/docs/caching.md?generate-content=true> | 확인 2026-12-10 |
+| Google, GenerateContent API 참조 | <https://aistudio.google.com/api-reference/generate-content.md> | 확인 2026-12-10 |
+| Google, 대화 중간 시스템 지시 | <https://aistudio.google.com/docs/mid-conversation-instructions.md> | 확인 2026-12-10 |
 
 ## 함께 읽을 문서
 

@@ -40,7 +40,7 @@ Authors' conclusion:
 
 **Scope limits**: "The current evaluation is focused on Python", one sampled completion per configuration, generated task descriptions and tests. This is not a universal claim across all models and repositories.
 
-<https://arxiv.org/html/2602.11988v3> (submitted 2026-02-12, latest revision 2026-09-29, checked 2026-11-03)
+<https://arxiv.org/html/2602.11988v3> (submitted 2026-02-12, latest revision 2026-09-29, checked 2026-12-10)
 
 ### 2.2 A file's presence can cut runtime and tokens
 
@@ -50,25 +50,27 @@ Authors' conclusion:
 
 **Scope limits**: correctness and semantic quality were explicitly **out of scope**; only a manual sanity check on 50 tasks was performed. This supports "a good file reduces exploration cost." It does **not** show that `AGENTS.md` improves correctness.
 
-<https://arxiv.org/html/2601.20404v2> (submitted 2026-01-28, latest revision 2026-03-30, checked 2026-11-03)
+<https://arxiv.org/html/2601.20404v2> (submitted 2026-01-28, latest revision 2026-03-30, checked 2026-12-10)
 
-### 2.3 Four 2026 results that refine the picture
+### 2.3 Six 2026 results that refine the picture
 
-The headline "files don't help correctness" is now well replicated, but the same period produced results that say *why*, and one that shows a large gain from a small change:
+The headline "files don't help correctness" is now well replicated, but the same period produced results that say *why*, which phrasing styles hold up, and one that shows a large gain from a small change:
 
 | Study | Design | Result |
 |---|---|---|
 | *Do Context Files Help Coding Agents? A Two-Agent Ablation Study on Real Repositories* (Khatri; REALM 2026 workshop, ACL Anthology `2026.realm-1.5`) | Claude Code and Codex, 17 real tasks from 3 repositories, 288 runs, gold tests | "Context strategy does not measurably move correctness on either agent (bounded to ≤10–15pp via equivalence testing)." Failures were implementation-skill failures, not context failures |
 | *Probe-and-Refine Tuning of Repository Guidance for Coding Agents* (Shepard, Albrecht; arXiv:2606.20512) | Iterative probing of the repository to *derive* the file | 33.0% mean resolve rate vs 28.3% for the static knowledge base and 25.5% for no guidance (p < 0.001) — the gain comes from how the content was produced, not from having a file |
-| *Why Does CLAUDE.md Keep Growing? Catastrophic Remembering in Agentic Coding* (Chakrabarti; arXiv:2608.11095) | 247,694 instruction lifetimes in 1,867 repositories | Files grow "more than tripling over their lifetime (+226%), gaining +4.9 net instructions every commit"; prompt comments that record each instruction's latent reasoning "remove 99.3% of excess instructions" |
+| *Why Does CLAUDE.md Keep Growing? Catastrophic Remembering in Agentic Coding* (Chakrabarti; arXiv:2608.11095) | 247,694 instruction lifetimes in 1,867 repositories | Files grow "more than tripling over their lifetime (+226%) at +4.7 net instructions per commit"; "comments encoding latent reasoning remove 99.3% of excess size (+211.3% to +1.4%)" and "improve instruction-following in real repositories by 17.7%" |
 | *Stale Instruction Files Override the Code in Coding Agents: A One-Sentence Fix* (Xu, Wu; arXiv:2610.30571) | 320 runs against repositories where the file contradicts the code | "Without the sentence, 90.1% of the agents' choices followed the stale file"; the fix "raised the share of choices that follow the code from 4.2% to 91.4%" and took the test pass rate from 89.4% to 100% |
+| *Do Coding Agents Follow AGENTS.md? The Effect of Policy Wording on Instruction Compliance* (Tsuchida et al.; arXiv:2611.04367) | 86 CTXbench tasks × 4 wording styles × 4 harness–model pairs (3 reps each) | "Conditional phrasing was followed less often than Prescriptive and Explanatory" in all three non-floor pairs (e.g., 64.2% vs 78.0%/77.2% on Claude Code/Opus 5; 35.6% vs 71.6%/49.4% on Claude Code/Sonnet 5), while the winner between Prescriptive and Explanatory flipped across pairs (`gpt-oss-120b`: 20.4% Explanatory vs 6.7% Prescriptive) |
+| *Instruction Adherence in Coding Agent Configuration Files: A Factorial Study of Four File-Structure Variables* (McMillan; arXiv:2605.10039) | 1,650 Claude Code sessions (16,050 function-level observations), 4 structural variables | "None of the four structural variables or three two-way interactions produces a detectable contrast" (affirmative-null Bayes factors `BF10` 0.05–0.10 for size and conflict); the largest effect was within-session decay (`OR = 0.944`, ~5.6% lower compliance odds per generated function) |
 
 Two consequences for authoring, both stronger than anything in the vendor docs:
 
 - **A stale instruction file outranks the code.** The agent trusts the document over the source it can read, so every stale command or superseded architecture note is an active defect, not neutral noise. Say plainly, in the file, that the code wins when they disagree — that single sentence is what the fourth study fixed.
 - **Growth is the default trajectory, not an accident.** Left alone, the file accretes ~5 instructions per commit and triples. Pruning is a maintenance task with a schedule. The intervention that worked was writing down why each instruction exists; the paper notes that writing such a comment removes nothing, while acting on it by deleting entries should keep a person in the deletion path.
 
-Sources for the table, all checked 2026-11-03: <https://aclanthology.org/2026.realm-1.5/> (proceedings, Oct 2026; preprint <https://arxiv.org/abs/2607.27250>, 2026-07-28), <https://arxiv.org/abs/2606.20512> (2026-06-18), <https://arxiv.org/abs/2608.11095> (2026-08-11), <https://arxiv.org/abs/2610.30571> (2026-10-22). Only the REALM paper is peer-reviewed; treat the others' effect sizes as indications, not thresholds.
+Sources for the table, all checked 2026-12-10: <https://aclanthology.org/2026.realm-1.5/> (proceedings, Oct 2026; preprint <https://arxiv.org/abs/2607.27250>, 2026-07-28), <https://arxiv.org/abs/2606.20512> (2026-06-18, v2 2026-06-19), <https://arxiv.org/abs/2608.11095> (2026-08-11, v2 2026-11-20), <https://arxiv.org/abs/2610.30571> (2026-10-22), <https://arxiv.org/html/2611.04367v1> (2026-11-03), <https://arxiv.org/abs/2605.10039> (2026-05-11). Only the REALM paper is peer-reviewed; treat the others' effect sizes as indications, not thresholds.
 
 ### 2.4 Reading the results together
 
@@ -96,23 +98,25 @@ So the value case for an instruction file is **cost, consistency, and specifying
 
 This measures **what developers write, not what works**. Read it as a warning in two directions: implementation detail is over-represented (and is exactly what agents can discover themselves), while security and performance constraints — which agents cannot infer and cannot safely guess — appear in roughly one file in seven.
 
-<https://arxiv.org/html/2511.12884v2> (submitted 2025-11-17, latest revision 2026-08-09, checked 2026-11-03)
+<https://arxiv.org/html/2511.12884v2> (submitted 2025-11-17, latest revision 2026-08-09, checked 2026-12-10)
+
+A larger October 2026 census — *What Open-Source Projects Tell Their Coding Agents: A Census of AGENTS.md and CLAUDE.md* (Zarzycki; 22,854 active popular GitHub repositories across 13 languages, 341,852 statements) — reports that "Agent instructions appear in 26.3% of repositories and 59.6% of the most-starred". Where both files exist, `CLAUDE.md` usually points to `AGENTS.md`; 74.0% of directives give no reason; and while roughly a third show generation signatures, four in five are human-edited after creation. (<https://arxiv.org/abs/2610.31715>, submitted 2026-10-22, v2 2026-10-26, checked 2026-12-10)
 
 ---
 
 ## 4. On length limits
 
-**No rigorous dose-response evidence exists.** No reviewed study establishes an optimal line or token count, and the one controlled ablation that varied length found none: "the length of context files has no significant impact" on resolution rate (§2.1). Vendors nonetheless publish numbers, and those numbers are worth following as defaults because they reflect each runtime's own loading cost — not because they were measured against task success.
+**No rigorous dose-response evidence exists.** No reviewed study establishes an optimal line or token count, and the two controlled tests that varied length found none: CTXbench reported "the length of context files has no significant impact" on resolution rate (§2.1), and McMillan's factorial study found affirmative-null evidence for file size (`BF10` 0.05–0.10, §2.3). Vendors nonetheless publish numbers, and those numbers are worth following as defaults because they reflect each runtime's own loading cost — not because they were measured against task success.
 
 | Claim | Type | Source |
 |---|---|---|
 | "Size: target under 200 lines per CLAUDE.md file. Longer files consume more context and reduce adherence." | V | Claude Code memory docs |
 | "Keep CLAUDE.md under 200 lines. Move reference material to skills, which load on demand." | V | Claude Code features overview |
-| A launch-time `CLAUDE.md` over 4 MiB is skipped entirely; a nested one over its own limit is loaded only in part | V | Claude Code memory docs |
+| A launch-time `CLAUDE.md` over 4 MiB is skipped entirely; from v2.1.309+, nested `CLAUDE.md` and path-scoped rules cap at 40,000 chars (200K) or 150,000–200,000 chars (1M), loading only the start | V | Claude Code memory docs |
 | "Instructions must be no longer than 2 pages" | V | GitHub Copilot docs — appears only inside GitHub's copy-paste authoring prompt, not as a documented limit |
-| "Keep rules under 500 lines" | V | Cursor docs, stated for rules generally |
+| "Keep rules under 500 lines" | V | Grok Build (formerly Cursor) docs, stated for rules generally |
 | Observed files averaged 641 words (range 24–2,003) | D | CTXbench study |
-| Instructions per file grow +226% over their lifetime, +4.9 net per commit | M | Catastrophic-remembering study (§2.3) |
+| Instructions per file grow +226% over their lifetime, +4.7 net per commit | M | Catastrophic-remembering study (§2.3) |
 
 Two mechanics behind the Anthropic number are worth internalizing, because they explain *why* a cap exists at all:
 
@@ -126,7 +130,7 @@ Treat every number above as a vendor heuristic tied to its own runtime, never as
 
 > "the file works best when it only holds what Claude couldn't work out from the code itself"
 
-The older phrasing — "For each line, ask: 'Would removing this cause Claude to make mistakes?' If not, cut it." — no longer appears in the documentation; it was replaced by the two statements above, and `/doctor` now proposes the cuts mechanically for a checked-in `CLAUDE.md`.
+The older phrasing — "For each line, ask: 'Would removing this cause Claude to make mistakes?' If not, cut it." — no longer appears in the documentation; it was replaced by the two statements above, and in Claude Code `/doctor` proposes trim cuts mechanically for a checked-in `CLAUDE.md` while `/doctor prompt-audit` (v2.1.283+) flags outdated, broken, or conflicting instructions across instruction files, rules, and skills.
 
 Note also that "minimal" is not the same as "short":
 
@@ -134,7 +138,7 @@ Note also that "minimal" is not the same as "short":
 
 The post explicitly adds that minimal does not necessarily mean short. A long file of load-bearing constraints beats a short file of vague ones.
 
-<https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> (published 2025-09-29, last modified 2026-10-18, checked 2026-11-03)
+<https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> (published 2025-09-29, last modified 2026-10-18, checked 2026-12-10)
 
 ---
 
@@ -183,20 +187,23 @@ This mirrors the harness discipline in [`../../harness-engineering/HARNESS_ENGIN
 
 | Source | Grade | URL | Checked |
 |---|---|---|---|
-| Evaluating AGENTS.md (CTXbench) | M | <https://arxiv.org/html/2602.11988v3> | 2026-11-03 |
-| Impact of AGENTS.md on Efficiency | M | <https://arxiv.org/html/2601.20404v2> | 2026-11-03 |
-| Agent READMEs empirical study | D | <https://arxiv.org/html/2511.12884v2> | 2026-11-03 |
-| Two-agent context-file ablation (REALM 2026) | M | <https://aclanthology.org/2026.realm-1.5/> | 2026-11-03 |
-| Probe-and-refine repository guidance | M | <https://arxiv.org/abs/2606.20512> | 2026-11-03 |
-| Catastrophic remembering in CLAUDE.md | M | <https://arxiv.org/abs/2608.11095> | 2026-11-03 |
-| Stale instruction files override the code | M | <https://arxiv.org/abs/2610.30571> | 2026-11-03 |
-| Anthropic — effective context engineering | V | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2026-11-03 |
-| Anthropic — Claude Code best practices | V | <https://code.claude.com/docs/en/best-practices> | 2026-11-03 |
-| Claude Code memory documentation | V | <https://code.claude.com/docs/en/memory> | 2026-11-03 |
-| Claude Code features overview | V | <https://code.claude.com/docs/en/features-overview> | 2026-11-03 |
-| GitHub Copilot custom instructions | V | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 2026-11-03 |
-| GitHub Copilot repository instructions | V | <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions> | 2026-11-03 |
-| Cursor rules documentation | V | <https://cursor.com/en-US/docs/rules> | 2026-11-03 |
+| Evaluating AGENTS.md (CTXbench) | M | <https://arxiv.org/html/2602.11988v3> | 2026-12-10 |
+| Impact of AGENTS.md on Efficiency | M | <https://arxiv.org/html/2601.20404v2> | 2026-12-10 |
+| Agent READMEs empirical study | D | <https://arxiv.org/html/2511.12884v2> | 2026-12-10 |
+| Zarzycki — Census of AGENTS.md and CLAUDE.md | D | <https://arxiv.org/abs/2610.31715> | 2026-12-10 |
+| Two-agent context-file ablation (REALM 2026) | M | <https://aclanthology.org/2026.realm-1.5/> | 2026-12-10 |
+| Probe-and-refine repository guidance | M | <https://arxiv.org/abs/2606.20512> | 2026-12-10 |
+| Catastrophic remembering in CLAUDE.md (v2) | M | <https://arxiv.org/abs/2608.11095> | 2026-12-10 |
+| Stale instruction files override the code | M | <https://arxiv.org/abs/2610.30571> | 2026-12-10 |
+| Tsuchida et al. — Policy wording compliance | M | <https://arxiv.org/html/2611.04367v1> | 2026-12-10 |
+| McMillan — Factorial file-structure adherence | M | <https://arxiv.org/abs/2605.10039> | 2026-12-10 |
+| Anthropic — effective context engineering | V | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2026-12-10 |
+| Anthropic — Claude Code best practices | V | <https://code.claude.com/docs/en/best-practices> | 2026-12-10 |
+| Claude Code memory documentation | V | <https://code.claude.com/docs/en/memory> | 2026-12-10 |
+| Claude Code features overview | V | <https://code.claude.com/docs/en/features-overview> | 2026-12-10 |
+| GitHub Copilot custom instructions | V | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 2026-12-10 |
+| GitHub Copilot repository instructions | V | <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions> | 2026-12-10 |
+| Grok Build (formerly Cursor) rules | V | <https://docs.grok.com/build/agents-window/rules> | 2026-12-10 |
 
 ## Related documents
 

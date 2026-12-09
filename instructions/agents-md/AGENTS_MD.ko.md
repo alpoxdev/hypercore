@@ -27,9 +27,9 @@ instruction 파일은 **에이전트가 task가 무엇인지 알기 전에** 주
 1. **파일이 사는 것은 정확성이 아니라 비용이다.** CTXbench 138개 instance와 SWE-bench Lite에서 "providing context files does not generally improve task success rates, while increasing inference cost by over 20% on average." LLM 생성 파일은 해결률을 -0.5%/-2%, 개발자 작성 파일은 +2.4% 움직였고 둘 다 통계적으로 유의미하지 않았다. 반면 비용은 20%, 23% 늘었다.
 2. **믿을 만한 이득은 비용이다.** PR 124개 대응 연구에서 루트 `AGENTS.md`가 있을 때 중앙값 실행 시간 약 28.6%, 출력 토큰 약 16.6% 감소 — 다만 정확성은 명시적으로 범위 밖이었다.
 3. **낡은 내용은 코드보다 우선한다.** 파일이 저장소와 모순될 때 에이전트의 선택 가운데 90.1%가 파일을 따랐다. 코드가 이긴다는 한 문장을 넣자 코드를 따르는 비율이 4.2%에서 91.4%, 테스트 통과율이 89.4%에서 100%가 되었다. 그 문장을 쓴다.
-4. **"가장 가까운 파일이 이긴다"는 대체로 사실이 아니다.** Codex는 루트→말단으로 concatenate하고, Claude Code는 "rather than overriding each other" concatenate하며, Cursor는 부모와 결합한다. Copilot은 nearest-wins를 문서화했지만 GitHub.com의 Copilot Chat에 한정되며, 자사 문서가 대부분의 다른 surface는 "combine applicable instruction files"라고 밝힌다. 중첩 파일은 두 방식 모두에서 옳아야 한다.
+4. **"가장 가까운 파일이 이긴다"는 대체로 사실이 아니다.** Codex는 루트→말단으로 concatenate하고, Claude Code는 "rather than overriding each other" concatenate하며, Grok Build(구 Cursor)는 부모와 결합한다. Copilot은 nearest-wins를 문서화했지만 GitHub.com의 Copilot Chat에 한정되며, 자사 문서가 대부분의 다른 surface는 "combine applicable instruction files"라고 밝힌다. 중첩 파일은 두 방식 모두에서 옳아야 한다.
 5. **Claude Code는 v2.1.277부터 `AGENTS.md`를 직접 읽는다.** `AGENTS.md`만 둔 저장소도 `CLAUDE.md`나 import, 설정 없이 Claude Code에 지시를 전달한다. 다만 두 가지 조건은 여전히 중요하다. 작업 디렉토리나 그 위에 `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md` 중 하나가 있으면 기본 **Project instructions** 설정에서 `AGENTS.md`가 억제되고, `AGENTS.md`를 읽을 수 없는 세션(v2.1.277 이전, 리더 플러그인 비활성)은 `CLAUDE.md`만 읽는다([`references/discovery-and-precedence.ko.md`](references/discovery-and-precedence.ko.md) §2).
-6. **크기는 둘 이상의 런타임에서 하드 리밋이다.** Codex는 "stops adding files once the combined size reaches the limit defined by `project_doc_max_bytes` (32 KiB by default)" — 루트→말단 순서이므로, 비대한 루트 파일이 정작 지금 수정 중인 코드를 관장하는 중첩 파일을 조용히 굶길 수 있다. Claude Code도 시작할 때 로드하는 파일에 상한을 둔다. 파일당 4 MiB이며, 넘으면 그 파일을 통째로 건너뛰어 잘라 쓰지 않고 버린다.
+6. **크기는 둘 이상의 런타임에서 하드 리밋이다.** Codex는 "stops adding files once the combined size reaches the limit defined by `project_doc_max_bytes` (32 KiB by default)" — 루트→말단 순서이므로, 비대한 루트 파일이 정작 지금 수정 중인 코드를 관장하는 중첩 파일을 조용히 굶길 수 있다. Claude Code는 시작 시 로드하는 파일에 파일당 4 MiB 상한을 두고(초과하면 잘라 쓰지 않고 통째로 건너뛴다), v2.1.309부터는 지연 로드되는 하위 디렉터리 파일과 경로 범위 규칙에 파일당 40,000자(200K 컨텍스트 창) 또는 150,000∼200,000자(1M) 상한을 적용한다([`references/discovery-and-precedence.ko.md`](references/discovery-and-precedence.ko.md) §2).
 
 세부와 인용: [`references/evidence-and-evaluation.ko.md`](references/evidence-and-evaluation.ko.md), [`references/discovery-and-precedence.ko.md`](references/discovery-and-precedence.ko.md).
 
@@ -143,7 +143,7 @@ adapter에는 다른 런타임에서 거짓이거나 없는 내용만 담는다.
 - [ ] Claude Code가 대상이면 저장소가 자체 `AGENTS.md` 읽기(v2.1.277+, 작업 디렉토리나 그 위에 판정에 포함되는 `CLAUDE.md`·`CLAUDE.local.md` 없음)에 기대거나, `AGENTS.md`를 import 또는 심볼릭 링크하는 `CLAUDE.md`를 함께 제공한다.
 - [ ] 이 파일이 코드와 어긋날 때 코드가 이긴다는 문장이 한 줄 있다.
 - [ ] `@path` import가 4 hop 이내이고, import한 파일 기준 상대 경로로 해석되며, 실수로 따옴표나 코드 span 안에 들어가지 않았다.
-- [ ] 32 KiB 합산 상한에서 중첩 파일 몫이 남을 만큼 루트 파일이 작고, 시작 시 로드되는 어떤 파일도 4 MiB에 근접하지 않는다.
+- [ ] 32 KiB 합산 상한에서 중첩 파일 몫이 남을 만큼 루트 파일이 작고, 시작 시 로드되는 어떤 파일도 4 MiB에 근접하지 않으며, 지연 로드되는 하위 디렉터리 파일과 경로 범위 규칙도 Claude Code의 파일당 문자 상한(200K 컨텍스트 창에서 40,000자, 1M에서 150,000∼200,000자) 아래에 있다.
 - [ ] 저장소 루트나 `~/.codex`에 남은 `AGENTS.override.md`가 고친 파일을 조용히 대체하고 있지 않다.
 - [ ] 비밀값, 응답 스타일 선호, 임시 task 메모가 없다.
 - [ ] 최신성·벤더 주장에 source URL과 확인 날짜가 있다.
@@ -156,7 +156,7 @@ adapter에는 다른 런타임에서 거짓이거나 없는 내용만 담는다.
 
 중요한 instruction 변경은 개선이 아니라 실험으로 다룬다. 관찰된 반복 실패 이후에만 규칙을 추가하고, 대표 task에서 있을 때와 없을 때를 비교하며, 성공률*과* 비용을 함께 추적하고, 측정 가능한 효과가 없으면 지운다.
 
-정리는 추가할 때만이 아니라 일정에 따라 한다. 측정된 저장소들은 "+4.9 net instructions every commit"을 쌓아 파일 수명 동안 세 배 이상으로 키웠다. 덧붙이는 일은 싸고 안전하게 지우는 일은 비싸기 때문이다. 분기에 한 번 파일을 처음부터 다시 읽으며 코드에 이미 보이는 내용을 지우는 것이 그 대응이고, Claude Code의 `/doctor`가 체크인된 `CLAUDE.md`에 대해 그 삭제 후보를 제안한다.
+정리는 추가할 때만이 아니라 일정에 따라 한다. 측정된 저장소들은 "+4.7 net instructions per commit"을 쌓아 파일 수명 동안 세 배 이상(+226%)으로 키웠다. 덧붙이는 일은 싸고 안전하게 지우는 일은 비싸기 때문이다. 분기에 한 번 파일을 처음부터 다시 읽으며 코드에 이미 보이는 내용을 지우는 것이 그 대응이다. Claude Code에서는 `/doctor`가 체크인된 `CLAUDE.md`의 삭제 후보를 제안하고, `/doctor prompt-audit`(v2.1.283+)가 `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, rules, skills 전반에서 낡거나 깨졌거나 충돌하는 지시를 짚어 준다.
 
 ---
 
@@ -164,17 +164,18 @@ adapter에는 다른 런타임에서 거짓이거나 없는 내용만 담는다.
 
 | 출처 | URL | 확인일 |
 |---|---|---|
-| AGENTS.md 표준 | <https://agents.md/> | 확인 2026-11-03 |
-| Claude Code memory | <https://code.claude.com/docs/en/memory> | 확인 2026-11-03 |
-| Claude Code features overview | <https://code.claude.com/docs/en/features-overview> | 확인 2026-11-03 |
-| Claude Code best practices | <https://code.claude.com/docs/en/best-practices> | 확인 2026-11-03 |
-| New rules of context engineering (Claude 5) | <https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/> | 확인 2026-11-03 |
-| OpenAI Codex AGENTS.md | <https://learn.chatgpt.com/docs/agent-configuration/agents-md> | 확인 2026-11-03 |
-| GitHub Copilot custom instructions | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 확인 2026-11-03 |
-| Cursor rules | <https://cursor.com/en-US/docs/rules> | 확인 2026-11-03 |
-| Evaluating AGENTS.md (CTXbench, v3) | <https://arxiv.org/html/2602.11988v3> | 확인 2026-11-03 |
-| Impact of AGENTS.md on Efficiency | <https://arxiv.org/html/2601.20404v2> | 확인 2026-11-03 |
-| Stale instruction files override the code | <https://arxiv.org/abs/2610.30571> | 확인 2026-11-03 |
+| AGENTS.md 표준 | <https://agents.md/> | 확인 2026-12-10 |
+| Claude Code memory | <https://code.claude.com/docs/en/memory> | 확인 2026-12-10 |
+| Claude Code features overview | <https://code.claude.com/docs/en/features-overview> | 확인 2026-12-10 |
+| Claude Code best practices | <https://code.claude.com/docs/en/best-practices> | 확인 2026-12-10 |
+| New rules of context engineering (Claude 5) | <https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/> | 확인 2026-12-10 |
+| OpenAI Codex AGENTS.md | <https://learn.chatgpt.com/docs/agent-configuration/agents-md> | 확인 2026-12-10 |
+| GitHub Copilot custom instructions | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 확인 2026-12-10 |
+| Grok Build(구 Cursor) rules | <https://docs.grok.com/build/agents-window/rules> | 확인 2026-12-10 |
+| Evaluating AGENTS.md (CTXbench, v3) | <https://arxiv.org/html/2602.11988v3> | 확인 2026-12-10 |
+| Impact of AGENTS.md on Efficiency | <https://arxiv.org/html/2601.20404v2> | 확인 2026-12-10 |
+| Catastrophic remembering in CLAUDE.md (v2) | <https://arxiv.org/abs/2608.11095> | 확인 2026-12-10 |
+| Stale instruction files override the code | <https://arxiv.org/abs/2610.30571> | 확인 2026-12-10 |
 
 ---
 

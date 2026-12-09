@@ -6,13 +6,13 @@
 
 ## Why
 
-MCP는 "AI 애플리케이션을 외부 시스템에 연결하는 오픈소스 표준"이다. 외부 시스템에는 데이터 원본, 도구, 워크플로가 있다(MCP 소개 문서, 2026-11-07 확인). 이 문서는 세 가지 사실 위에 서 있다.
+MCP는 "AI 애플리케이션을 외부 시스템에 연결하는 오픈소스 표준"이다. 외부 시스템에는 데이터 원본, 도구, 워크플로가 있다(MCP 소개 문서, 확인 2026-12-10). 이 문서는 세 가지 사실 위에 서 있다.
 
-- **현재 판은 단절이다.** `2026-07-28`이 현재 프로토콜 버전이고 이 릴리스는 MCP를 "양방향 상태 기반 프로토콜에서 요청/응답 무상태 프로토콜로" 바꿨다. `initialize` 핸드셰이크도, 프로토콜 세션도, 서버가 시작하는 요청도 없다(버전 관리 문서와 릴리스 글, 2026-11-07 확인). `2025-11-25` 이전을 기준으로 쓰인 튜토리얼, SDK 예제, 모델의 기억은 더 이상 존재하지 않는 메커니즘을 설명하는데도 여전히 컴파일된다.
-- **프로토콜이 서버를 안전하게 만들지는 않는다.** 공식 로컬 서버 가이드는 "**어떤 검사도 서버가 무엇을 할지 증명하지 못한다**"고 적는다. 실제로 돌아가는 서버 45개를 대상으로 한 도구 오염(tool poisoning) 벤치마크는 공격 성공률을 최대 72.8%로 측정했고 거부율은 3% 아래였다(arXiv 2508.14925, 2026-09-29 개정, 둘 다 2026-11-07 확인). 안전은 서버 주위에서 호스트와 운영자가 강제하는 것에서 나온다.
-- **도구는 매 턴 컨텍스트를 소비한다.** 유지보수자 로드맵은 "도구가 백 개 달린 서버에 연결하면 사용자가 질문을 하나도 하기 전에 모델이 그 표면 전체에 값을 치르게 되고 목록이 길어질수록 도구 선택은 대체로 나빠진다"고 적는다(2026-08-22, 2026-11-07 확인).
+- **현재 판은 단절이다.** `2026-07-28`이 현재 프로토콜 버전이고 이 릴리스는 MCP를 "양방향 상태 기반 프로토콜에서 요청/응답 무상태 프로토콜로" 바꿨다. `initialize` 핸드셰이크도, 프로토콜 세션도, 서버가 시작하는 요청도 없다(버전 관리 문서와 릴리스 글, 확인 2026-12-10). `2025-11-25` 이전을 기준으로 쓰인 튜토리얼, SDK 예제, 모델의 기억은 더 이상 존재하지 않는 메커니즘을 설명하는데도 여전히 컴파일된다.
+- **프로토콜이 서버를 안전하게 만들지는 않는다.** 공식 로컬 서버 가이드는 "**어떤 검사도 서버가 무엇을 할지 증명하지 못한다**"고 적는다. 실제로 돌아가는 서버 45개를 대상으로 한 도구 오염(tool poisoning) 벤치마크는 공격 성공률을 최대 72.8%로 측정했고 거부율은 3% 아래였다(arXiv 2508.14925, 2026-09-29 개정, 둘 다 확인 2026-12-10). 안전은 서버 주위에서 호스트와 운영자가 강제하는 것에서 나온다.
+- **도구는 매 턴 컨텍스트를 소비한다.** 유지보수자 로드맵은 "도구가 백 개 달린 서버에 연결하면 사용자가 질문을 하나도 하기 전에 모델이 그 표면 전체에 값을 치르게 되고 목록이 길어질수록 도구 선택은 대체로 나빠진다"고 적는다(2026-08-22, 확인 2026-12-10).
 
-운영 체계는 안정적이다. Anthropic은 2025-12-09에 Linux Foundation 산하 Agentic AI Foundation에 MCP를 기증했고 유지보수자는 Specification Enhancement Proposal(SEP)과 최소 12개월 유예 기간을 둔 폐기 정책으로 기술 방향을 정한다(2026-11-07 확인).
+운영 체계는 안정적이다. Anthropic은 2025-12-09에 Linux Foundation 산하 Agentic AI Foundation에 MCP를 기증했고, 유지보수자는 Specification Enhancement Proposal(SEP), SEP-3398에 따른 6개월 정기 명세 릴리스 일정(3월과 9월 마지막 화요일, 다음 목표 `2027-03-30`, 공식 Release Manager 역할 포함), 그리고 최소 12개월 유예 기간 또는 신속 제거 예외 시 최소 90일을 두는 폐기 정책으로 기술 방향을 정한다(확인 2026-12-10).
 
 ## Definition
 
@@ -20,7 +20,7 @@ MCP는 "AI 애플리케이션을 외부 시스템에 연결하는 오픈소스 �
 - MCP-2: 프리미티브마다 제어자가 있다. 도구는 모델이 제어하고 리소스는 애플리케이션이 제어하며 프롬프트는 사용자가 제어한다. 서버가 의존할 수 있는 클라이언트 기능은 elicitation이고 Roots와 Sampling은 폐기 예정(Deprecated)이다.
 - MCP-3: 판은 날짜 문자열이다. `2026-07-28` 이후는 **modern**(모든 요청의 `_meta`에 버전과 능력을 담는다)이고 `2025-11-25` 이전은 **legacy**(핸드셰이크와 세션)이며 둘 다 지원하는 구현은 **dual-era**다. 이 세 이름은 명세의 용어라 원어로 쓴다.
 - MCP-4: 트랜스포트는 의미가 같은 바인딩이다. stdio 또는 Streamable HTTP다. HTTP+SSE는 폐기 예정이다.
-- MCP-5: 확장(Apps, Tasks, Skills, 인가 확장)은 코어 밖에 있고 `{vendor-prefix}/{name}` 형식으로 이름을 붙이며 양쪽이 모두 선택하지 않으면 꺼져 있다.
+- MCP-5: 확장(Apps, 인가 확장, Tasks, Skills, Server Cards, Events)은 SEP-3392의 3단계 수명주기(`Experimental → Beta → Stable`, 또는 코어 승격) 아래 코어 밖에 있고 `{vendor-prefix}/{name}` 형식으로 이름을 붙이며 양쪽이 모두 선택하지 않으면 꺼져 있다.
 
 ## When to build a server
 
@@ -48,7 +48,7 @@ MCP는 "AI 애플리케이션을 외부 시스템에 연결하는 오픈소스 �
 ## Server design rules
 
 - MCP-D-1: API 엔드포인트마다 도구 하나를 두지 말고 작업 모양의 도구 몇 개를 노출하며 관련 도구는 네임스페이스로 묶는다. 이름 선택은 평가로 측정한다.
-- MCP-D-2: 도구 이름은 `A-Z a-z 0-9 _ - .`에서 1~128자로 짓고 서버 안에서 유일하다. `tools/list`는 요청의 인가에 따라서만 달라진다.
+- MCP-D-2: 도구 이름은 `A-Z a-z 0-9 _ - .`에서 1∼128자로 짓고 서버 안에서 유일하다. `tools/list`는 요청의 인가에 따라서만 달라진다.
 - MCP-D-3: 모든 `inputSchema`는 유효한 JSON Schema 객체다. `outputSchema`가 있으면 그에 맞는 `structuredContent`와 텍스트 사본을 함께 돌려준다.
 - MCP-D-4: 모델이 고칠 수 있는 실패(잘못된 입력, API 오류, 비즈니스 규칙)는 실행 가능한 메시지와 함께 `isError: true`로 보고한다. JSON-RPC 오류는 알 수 없는 도구와 형식이 깨진 요청에만 쓴다.
 - MCP-D-5: 모든 응답을 페이지 나누기, 필터링, 잘라내기 가운데 하나로 제한하고 더 가져오는 방법을 밝힌다. 호스트는 출력에 상한을 둔다(Claude Code는 기본 25,000토큰).
@@ -73,7 +73,7 @@ MCP는 "AI 애플리케이션을 외부 시스템에 연결하는 오픈소스 �
 - MCP-U-1: 서버가 보내는 모든 것(결과, 리소스, 프롬프트, 설명, annotation, instructions, `serverInfo`)은 증거이고 권한이 아니다.
 - MCP-U-2: 저장소가 자기 서버를 스스로 승인할 수 없다. 프로젝트 범위 설정은 검토를 거쳐 신뢰하는 작업 공간에서만 효력을 낸다.
 - MCP-U-3: 사람이 어떤 호출이든 거부할 수 있게 둔다. 읽기 전용 힌트로 승인을 건너뛰는 것은 신뢰하는 서버에만 하고 호출 전에 인수를 보여준다.
-- MCP-U-4: 도구 정의에 예산을 둔다. 정의가 정한 임계값을 넘으면 불러오기를 미루거나 검색하거나 필요할 때 연결한다(MCP 클라이언트 가이드는 컨텍스트 창의 1~5%를 제안한다). 어느 임계값을 적용했는지 기록한다.
+- MCP-U-4: 도구 정의에 예산을 둔다. 정의가 정한 임계값을 넘으면 불러오기를 미루거나 검색하거나 필요할 때 연결한다(MCP 클라이언트 가이드는 컨텍스트 창의 1∼5%를 제안한다). 어느 임계값을 적용했는지 기록한다.
 - MCP-U-5: 대화 안에서 도구 배열을 안정적으로 유지한다. 새 정의는 캐시 중단점 뒤에 덧붙인다.
 - MCP-U-6: 설정됐다고 쓸 수 있는 것은 아니다. 에이전트가 의존하기 전에 실제 호출로 서버마다 입증한다.
 
@@ -122,22 +122,24 @@ MCP는 "AI 애플리케이션을 외부 시스템에 연결하는 오픈소스 �
 
 ## Sources
 
-> 모든 링크는 2026-11-07에 확인했고 명세 페이지는 `2026-07-28` 판이며 블로그·논문 날짜는 각 페이지에 표시된 값이다.
+> 모든 링크는 확인 2026-12-10 기준이며 명세 페이지는 `2026-07-28` 판이고 블로그·논문 날짜는 각 페이지에 표시된 값이다.
 
 | 주장 | 출처 | 게재 |
 |---|---|---|
 | MCP 정의 | <https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro> | 2026-07-28 판 |
-| 현재 판, era 구분, 폐기 유예 기간 | <https://modelcontextprotocol.io/docs/2026-07-28/learn/versioning> | 2026-07-28 판 |
+| 현재 판, era 구분, 폐기 유예 기간과 90일 신속 제거 예외 | <https://modelcontextprotocol.io/docs/2026-07-28/learn/versioning> | 2026-07-28 판 |
+| 6개월 릴리스 주기(SEP-3398)와 `2027-03-30` 목표 | <https://blog.modelcontextprotocol.io/posts/mcp-release-cycle/> | 2026-11-11 |
 | 호환성을 깨는 변경과 폐기 | <https://modelcontextprotocol.io/specification/2026-07-28/changelog> | 2026-07-28 판 |
 | 무상태 코어 릴리스 | <https://blog.modelcontextprotocol.io/posts/2026-07-28/> | 2026-07-28 |
 | 프리미티브 제어 모델 | <https://modelcontextprotocol.io/specification/2026-07-28/server> | 2026-07-28 판 |
+| 확장 개요, SEP-3392 수명주기, Beta Server Cards와 Events | <https://modelcontextprotocol.io/extensions/overview> | 갱신 2026-11-20 |
 | "어떤 검사도 서버가 무엇을 할지 증명하지 못한다" | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security> | 2026-07-28 판 |
 | 도구 오염 벤치마크 | <https://arxiv.org/abs/2508.14925> | 2025-08-19, 2026-09-29 개정 |
 | 도구 백 개의 비용 | <https://blog.modelcontextprotocol.io/posts/mcp-roadmap/> | 2026-08-22 |
 | Agentic AI Foundation에 기증 | <https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/> | 2025-12-09 |
 | 재단 설립, 독립 확인 | <https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation> | 2025-12-09 |
-| 1~5% 지연 임계값 | <https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices> | 2026-07-28 판 |
-| 호스트 출력 상한 | <https://code.claude.com/docs/en/mcp> | 2026-11-07 확인 |
+| 1∼5% 지연 임계값 | <https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices> | 2026-07-28 판 |
+| 호스트 출력 상한 | <https://code.claude.com/docs/en/mcp> | 확인 2026-12-10 |
 | 클라우드 API의 원격 기본값 | <https://modelcontextprotocol.io/docs/2026-07-28/develop/build-with-agent-skills> | 2026-07-28 판 |
 
 [`references/protocol-2026-07-28.ko.md`](references/protocol-2026-07-28.ko.md) · [`references/server-design.ko.md`](references/server-design.ko.md) · [`references/security-and-authorization.ko.md`](references/security-and-authorization.ko.md) · [`references/host-integration.ko.md`](references/host-integration.ko.md) · [`references/build-test-ship.ko.md`](references/build-test-ship.ko.md)

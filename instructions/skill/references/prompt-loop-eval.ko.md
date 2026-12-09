@@ -4,7 +4,7 @@
 
 이 문서는 skill을 단일 프롬프트가 아니라 **작고 반복 가능한 agent 프로그램**으로 설계하는 기준입니다. `SKILL.md`는 프로그램의 진입점이고, `rules/`, `references/`, `scripts/`, `assets/`는 필요할 때 로드되는 모듈입니다.
 
-출처 스냅샷: 2026-11-03. §12의 모든 URL은 그날 다시 읽었습니다.
+출처 스냅샷: 2026-12-10. §12의 모든 URL은 그날 다시 읽었습니다.
 
 ## 1. 핵심 원칙
 
@@ -144,7 +144,7 @@ Agentic, coding, 도구 사용 skill을 검증할 때 공개 benchmark 점수만
 - 집계 점수만 보지 않고 과제 유형, 저장소, 난이도, 실패 유형으로 나눕니다.
 - 공개 테스트가 약하면 hidden 테스트, differential 검사, oracle 개선을 더합니다.
 
-이 규율을 skill에 적용한 가장 분명한 공개 사례가 SWE-Skills-Bench(2026-03-16)입니다. Skill마다 저장소 commit을 고정하고, 저장소별 요구사항을 도출하고, 실행 verifier를 만들고, skill별 paired delta를 보고합니다. 98개 중 92개가 유의미한 효과가 없었고 평균 통과율은 76.6%에서 76.9%로 움직였습니다 <https://arxiv.org/abs/2603.15401>. 이 결과는 개별 skill에 대한 판결이 아니라 따라 만들 설계로 다룹니다.
+이 규율을 skill에 적용한 가장 분명한 공개 사례가 SWE-Skills-Bench(2026-03-16; v2 2026-10-27)입니다. Skill마다 저장소 commit을 고정하고, 저장소별 요구사항을 도출하고, 실행 verifier를 만들고, skill별 paired delta를 보고합니다. 98개 중 92개가 유의미한 효과가 없었고 평균 통과율은 76.6%에서 76.9%로 움직였습니다 <https://arxiv.org/abs/2603.15401>. 이 결과는 개별 skill에 대한 판결이 아니라 따라 만들 설계로 다룹니다.
 
 ## 7. 출처 근거가 있는 skill 작성
 
@@ -176,8 +176,8 @@ Skill은 선택기의 주의를 두고 설치된 다른 모든 skill과 경쟁�
 |---|---|---|
 | Skill당 metadata 비용 | 약 100토큰, 항상 로드 | 40개를 설치하면 작업 전에 이미 약 4,000토큰 |
 | Codex 목록 | 모델 컨텍스트의 2%, 크기를 모를 때는 8,000자. `skills.max_context_tokens`로 최대 10,000토큰 | 설명을 먼저 줄이고, skill을 경고와 함께 목록에서 뺄 수 있음 |
-| Claude Code 목록 | 모델 컨텍스트의 1%, 항목당 1,536자 | 호출 빈도가 낮은 skill부터 설명을 버림 |
-| Anthropic API | 요청당 skill 최대 20개 | 합치거나 요청을 skill 세트별로 라우팅해야 함 |
+| Claude Code 목록 | 모델 컨텍스트의 1%, 항목당 1,536자, 자동 압축 뒤 재부착 상한 5,000/25,000토큰 | 호출 빈도가 낮은 skill부터 설명을 버림 |
+| Anthropic API | 요청당 skill 최대 20개(Skills API GA, beta 헤더 불필요) | 합치거나 요청을 skill 세트별로 라우팅해야 함 |
 
 따라오는 운영 규칙:
 
@@ -227,7 +227,7 @@ Collect failures -> Draft contract -> Build eval set -> Run baseline/readback ->
 
 ## 12. Sources
 
-> 링크는 다시 읽고 확인 2026-11-03. OpenAI Codex 문서는 `learn.chatgpt.com/docs/*`에 있고, Anthropic 엔지니어링 노트는 이제 `/research/`로 redirect되므로 아래 canonical URL은 redirect 대상입니다.
+> 링크는 다시 읽고 확인 2026-12-10. OpenAI Codex 문서는 `learn.chatgpt.com/docs/*`에 있고, Anthropic 엔지니어링 노트는 이제 `/research/`로 redirect되므로 아래 canonical URL은 redirect 대상입니다.
 
 | 주장 | 출처 |
 |---|---|
@@ -236,27 +236,21 @@ Collect failures -> Draft contract -> Build eval set -> Run baseline/readback ->
 | 일곱 산출물 감사 범주와 심각도 표시 | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise> |
 | 제3자 skill을 코드 리뷰 대상으로 보는 것, 버전 고정과 재검토, 검사 범위의 빈틈 | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise> |
 | Skill당 metadata 약 100토큰 | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview> |
-| API 요청당 20개 제한 | <https://platform.claude.com/docs/en/build-with-claude/skills-guide> |
+| Skills API GA 상태(beta 헤더 불필요)와 API 요청당 20개 제한 | <https://platform.claude.com/docs/en/build-with-claude/skills-guide> |
 | Codex 목록 예산, `skills.max_context_tokens`, `[[skills.config]]` | <https://learn.chatgpt.com/docs/build-skills> |
-| Claude Code 목록 예산, 항목당 1,536자 제한, 호출 빈도 낮은 순서로 버리는 동작, `skillOverrides` | <https://code.claude.com/docs/en/skills> |
+| Claude Code 목록 예산, 항목당 1,536자 제한, 호출 빈도 낮은 순서로 버리는 동작, 자동 압축 뒤 재부착 상한(5,000/25,000토큰), `skillOverrides` | <https://code.claude.com/docs/en/skills> |
 | Skill별 paired delta 설계와 98개 중 92개 결과 | <https://arxiv.org/abs/2603.15401> |
 
-### 인용 URL
+### 추가 인용 URL
 
-- OpenAI Codex Agent Skills: <https://learn.chatgpt.com/docs/build-skills>
 - OpenAI API Skills: <https://developers.openai.com/api/docs/guides/tools-skills>
 - OpenAI agent evals: <https://developers.openai.com/api/docs/guides/agent-evals>
 - OpenAI skill eval 지침: <https://developers.openai.com/blog/eval-skills>
 - Anthropic Agent Skills 엔지니어링 노트: <https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills>
-- Anthropic Agent Skills overview: <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>
-- Anthropic Agent Skills API 안내: <https://platform.claude.com/docs/en/build-with-claude/skills-guide>
 - Anthropic skill 작성 best practices: <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>
-- Anthropic Agent Skills enterprise 보안: <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise>
-- Claude Code skills: <https://code.claude.com/docs/en/skills>
 - Anthropic prompt·eval 문서: <https://platform.claude.com/docs/en/test-and-evaluate/develop-tests>
 - Agent Skills specification: <https://agentskills.io/specification>
 - Agent Skills best practices: <https://agentskills.io/skill-creation/best-practices>
-- Agent Skills 출력 품질 평가: <https://agentskills.io/skill-creation/evaluating-skills>
 - Vercel `skills` CLI: <https://github.com/vercel-labs/skills>
 - ReAct: <https://arxiv.org/abs/2210.03629>
 - Reflexion: <https://arxiv.org/abs/2303.11366>
@@ -270,9 +264,8 @@ Collect failures -> Draft contract -> Build eval set -> Run baseline/readback ->
 - LiveCodeBench: <https://arxiv.org/abs/2403.07974>
 - LiveBench: <https://arxiv.org/abs/2406.19314>
 - SWE-bench Verified: <https://openai.com/index/introducing-swe-bench-verified/>
-- SWE-Skills-Bench: <https://arxiv.org/abs/2603.15401>
-- OWASP Top 10 for LLM Applications: <https://genai.owasp.org/llm-top-10/>
-- NIST AI Risk Management Framework: <https://www.nist.gov/itl/ai-risk-management-framework>
+- OWASP Top 10 for LLM Applications 2026: <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/>
+- NIST SI Risk Management Framework (AI RMF 1.0 및 초안 SI RMF 2.0 / NIST SP 2400-101, 2026-12-09 공개, 의견 마감 2027-02-08): <https://www.nist.gov/itl/ai-risk-management-framework>
 
 ### 근거 등급
 

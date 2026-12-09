@@ -12,7 +12,7 @@ Progressive disclosure is the core design principle for skills. If you assume th
 | Activation | The whole `SKILL.md` | Executing the core workflow and contract |
 | Execution | `references/`, `scripts/`, `assets/` | Using detailed knowledge and tools on demand |
 
-Anthropic's platform documentation gives the per-stage cost: metadata is always loaded at roughly **100 tokens per skill**, the body loads on trigger and should stay **under 5k tokens**, and bundled resources cost nothing until they are read. Scripts are the exception that proves the rule — the script's code never enters context, only its output (<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>, checked 2026-11-03).
+Anthropic's platform documentation gives the per-stage cost: metadata is always loaded at roughly **100 tokens per skill**, the body loads on trigger and should stay **under 5k tokens**, and bundled resources cost nothing until they are read. Scripts are the exception that proves the rule — the script's code never enters context, only its output (<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>, checked 2026-12-10).
 
 ## 2. What to keep in `SKILL.md`
 
@@ -24,7 +24,7 @@ Anthropic's platform documentation gives the per-stage cost: metadata is always 
 - Navigation telling when to read support files
 - Validation and stop conditions
 
-Gotchas earn their place here specifically: they are environment facts that defy reasonable assumptions, and a separate reference file only helps if the agent recognizes the situation and reads it. If an agent would not know to look, the correction belongs in `SKILL.md` (<https://agentskills.io/skill-creation/best-practices>, checked 2026-11-03).
+Gotchas earn their place here specifically: they are environment facts that defy reasonable assumptions, and a separate reference file only helps if the agent recognizes the situation and reads it. If an agent would not know to look, the correction belongs in `SKILL.md` (<https://agentskills.io/skill-creation/best-practices>, checked 2026-12-10).
 
 ## 3. What to push down
 
@@ -101,24 +101,24 @@ The listing is the scarce resource: metadata for every installed skill is charge
 |---|---|---|
 | Agent Skills spec | Not specified — the client decides | Undefined |
 | Codex | 2% of the model context, or 8,000 characters when unknown; `skills.max_context_tokens` raises it to at most 10,000 tokens | Descriptions are shortened first; some skills may be omitted from the list with a warning |
-| Claude Code | 1% of the model context window; each entry's `description` + `when_to_use` capped at 1,536 characters | Descriptions are dropped starting with the least-invoked skills |
-| Anthropic API | At most 20 skills per request | Requests are rejected; consolidate skills or route between sets |
+| Claude Code | 1% of the model context window; each entry's `description` + `when_to_use` capped at 1,536 characters | Descriptions are dropped starting with the least-invoked skills; after auto-compaction, re-attached skills keep at most 5,000 tokens per skill within a 25,000-token combined budget |
+| Anthropic API | At most 20 skills per request (Skills API GA; no beta header required) | Requests are rejected; consolidate skills or route between sets |
 
-Consequences for authoring: keep the trigger in the first sentence, assume the tail may never be seen, and watch the installed count as a budget rather than a free resource. Claude Code's `/skill-doctor` and `/doctor` report what each skill costs and which are never invoked (<https://code.claude.com/docs/en/skills>, checked 2026-11-03); Codex's `[[skills.config]]` disables a skill without deleting it.
+Consequences for authoring: keep the trigger in the first sentence, assume the tail may never be seen, and watch the installed count as a budget rather than a free resource. Claude Code's `/skill-doctor` and `/doctor` report what each skill costs and which are never invoked (<https://code.claude.com/docs/en/skills>, checked 2026-12-10); Codex's `[[skills.config]]` disables a skill without deleting it.
 
 ## Sources
 
-> Links re-read and re-checked 2026-11-03.
+> Links re-read and re-checked 2026-12-10.
 
 | Claim | Source |
 |---|---|
 | The 500-line and 5,000-token progressive-disclosure budgets, the removal question behind `SK-D-1` and `SK-D-2`, and the gotchas placement rule | <https://agentskills.io/skill-creation/best-practices> |
 | The three-stage model (metadata, then full instructions, then referenced files) and the one-level-deep file reference rule | <https://agentskills.io/specification> |
 | ~100 tokens of metadata per skill, the under-5k-token body, and script output as the only context cost | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview> |
-| The 20-skills-per-request API limit | <https://platform.claude.com/docs/en/build-with-claude/skills-guide> |
+| Skills API GA status (no beta header) and the 20-skills-per-request API limit | <https://platform.claude.com/docs/en/build-with-claude/skills-guide> |
 | The 92-of-98 no-effect result and the template-anchoring failure mode behind `SK-D-3` | <https://arxiv.org/abs/2603.15401> |
 | The 2%-of-context / 8,000-character Codex listing budget, `skills.max_context_tokens`, and `[[skills.config]]` | <https://learn.chatgpt.com/docs/build-skills> |
-| The 1%-of-context Claude Code listing budget, the 1,536-character entry cap, the least-invoked-first drop order, and `/skill-doctor` | <https://code.claude.com/docs/en/skills> |
+| The 1%-of-context Claude Code listing budget, the 1,536-character entry cap, the least-invoked-first drop order, post-auto-compaction re-attachment caps (5,000/25,000 tokens), and `/skill-doctor` | <https://code.claude.com/docs/en/skills> |
 
 ### Evidence grade
 

@@ -27,7 +27,7 @@ Write/delete 전에 real path와 symlink를 resolve한다. Ownership 밖 target�
 - Shared ref, common config, hook, remote, stash, maintenance state는 명시적으로 scope에 포함되고 별도로 checkpoint된 경우가 아니면 수정하지 않는다.
 - Commit은 index를 기록하지만 whole workspace 전체를 기록하지는 않는다. Plain patch도 staged, untracked, ignored, binary, mode, symlink, submodule, external state를 빠뜨릴 수 있다. Checkpoint coverage를 선언한다.
 
-공식 Git semantics, 확인 2026-11-03: [`git-worktree`](https://git-scm.com/docs/git-worktree), [`git-reset`](https://git-scm.com/docs/git-reset), [`git-apply`](https://git-scm.com/docs/git-apply), [`git-checkout`](https://git-scm.com/docs/git-checkout#_detached_head).
+공식 Git semantics, 확인 2026-12-10: [`git-worktree`](https://git-scm.com/docs/git-worktree), [`git-reset`](https://git-scm.com/docs/git-reset), [`git-apply`](https://git-scm.com/docs/git-apply), [`git-checkout`](https://git-scm.com/docs/git-checkout#_detached_head).
 
 ## 3. Checkpoint and rollback
 
@@ -180,13 +180,13 @@ Prior iteration이 finalized된 뒤에만 계속한다. Full SLSA provenance, wo
 
 ## Sources
 
-> 확인 2026-11-03.
+> 확인 2026-12-10.
 
 | 주장 | 출처 | Grade |
 |---|---|---|
 | Linked worktree는 `HEAD`, `index` 같은 per-worktree file만 빼고 모두 공유한다 | <https://git-scm.com/docs/git-worktree> | PRIMARY |
 | `git reset --hard`의 의미와 checkout의 detached `HEAD` 동작 | <https://git-scm.com/docs/git-reset>, <https://git-scm.com/docs/git-checkout#_detached_head> | PRIMARY |
 | `git apply`가 working tree 또는 index에 적용되는 범위와 제외되는 상태 | <https://git-scm.com/docs/git-apply> | PRIMARY |
-| Hook guardrail이 sandbox가 아닌 defense in depth이며 fail open으로 동작 | <https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/guide/hooks.md> | PRIMARY (repository) |
+| Hook guardrail이 sandbox가 아닌 defense in depth이며 fail open으로 동작 | <https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/guide/hooks.md> | PRIMARY (repository) |
 | Run-owned branch를 되감아 진 후보를 버리는 절차 | <https://github.com/karpathy/autoresearch/tree/228791fb499afffb54b46200aca536f79142f117> | PRIMARY (repository) |
 | Benchmark로 검증하면서 자신의 scaffolding을 수정하는 loop | <https://arxiv.org/abs/2505.22954> | PAPER |

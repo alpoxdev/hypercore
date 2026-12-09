@@ -160,11 +160,11 @@ When a subagent, browser agent, or tool collects sources, the parent writes the 
 
 | # | Source | Publisher | URL | Published/updated | Checked | Grade |
 |---:|---|---|---|---|---|---|
-| 1 | Reliable Search Guide, §5–§7 (grades, citations, ledger schema) | This repository | [`../reliable-search.md`](../reliable-search.md) | repository HEAD | checked 2026-11-03 | S (repo) |
-| 2 | OWASP Top 10 for LLM Applications 2026 (edition-in-title practice) | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | checked 2026-11-03 | S |
-| 3 | LLM01: Prompt Injection page still serving the 2025 body | OWASP GenAI Security Project | <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> | body labelled LLM01:2025 | checked 2026-11-03 | S |
-| 4 | Artificial Intelligence Risk Management Framework: Generative AI Profile (NIST AI 600-1), landing page with publication and update dates | NIST | <https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence> | 2024-07-26; page updated 2026-04-08 | checked 2026-11-03 | S |
-| 5 | Web search tool citation annotations (`url_citation`, consulted-sources list) | OpenAI | <https://developers.openai.com/api/docs/guides/tools-web-search> | not stated | checked 2026-11-03 | S |
-| 6 | Citations, span-based citation blocks | Anthropic | <https://platform.claude.com/docs/en/build-with-claude/citations> | not stated | checked 2026-11-03 | S |
+| 1 | Reliable Search Guide, §5–§7 (grades, citations, ledger schema) | This repository | [`../reliable-search.md`](../reliable-search.md) | repository HEAD | checked 2026-12-10 | S (repo) |
+| 2 | OWASP Top 10 for LLM Applications 2026 (edition-in-title practice) | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | checked 2026-12-10 | S |
+| 3 | LLM01: Prompt Injection page still serving the 2025 body | OWASP GenAI Security Project | <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> | body labelled LLM01:2025 | checked 2026-12-10 | S |
+| 4 | Artificial Intelligence Risk Management Framework: Generative AI Profile (NIST AI 600-1), landing page with publication and update dates | NIST | <https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence> | 2024-07-26; page updated 2026-04-08 | checked 2026-12-10 | S |
+| 5 | Web search tool citation annotations (`url_citation`, consulted-sources list) | OpenAI | <https://developers.openai.com/api/docs/guides/tools-web-search> | not stated | checked 2026-12-10 | S |
+| 6 | Citations, span-based citation blocks | Anthropic | <https://platform.claude.com/docs/en/build-with-claude/citations> | not stated | checked 2026-12-10 | S |
 
-The edition example in §8 was observed directly: the 2026 OWASP LLM Top 10 was published on 2026-08-03 while the per-entry page still served the 2025 body and the 2026 slug returned 404 (checked 2026-11-03).
+The edition example in §8 was observed directly: the 2026 OWASP LLM Top 10 was published on 2026-08-03 while the per-entry page still served the 2025 body and the 2026 slug returned 404 (checked 2026-12-10).

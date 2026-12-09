@@ -28,7 +28,7 @@ An instruction that sits too low becomes an edge-case dump; one that sits too hi
 [pass/fail criteria]
 ```
 
-Anthropic describes the same target as the "Goldilocks zone" between hardcoded brittle logic and vague guidance that "falsely assumes shared context," and pairs it with a sizing rule: aim for "the minimal set of information that fully outlines your expected behavior," noting that "minimal does not necessarily mean short" (checked 2026-11-03). Minimal means every sentence carries a signal, not that the document is short.
+Anthropic describes the same target as the "Goldilocks zone" between hardcoded brittle logic and vague guidance that "falsely assumes shared context," and pairs it with a sizing rule: aim for "the minimal set of information that fully outlines your expected behavior," noting that "minimal does not necessarily mean short" (checked 2026-12-10). Minimal means every sentence carries a signal, not that the document is short.
 
 ## 2. Context is a budget
 
@@ -89,16 +89,16 @@ Define -> Test -> Diagnose -> Patch -> Re-run -> Document
 
 ## Sources
 
-> Sources checked 2026-11-03.
+> Sources checked 2026-12-10.
 
 | Claim | Source | Published / updated |
 |---|---|---|
 | Right-altitude definition, "minimal does not necessarily mean short", compaction and note-taking rationale | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2025-09-29, revised 2026-10-18 |
 | Input length degrades performance across 18 models with difficulty held constant; distractors compound; coherent haystacks score worse than shuffled ones | <https://www.trychroma.com/research/context-rot> | 2025-07-14 |
-| Compaction, clearing, and isolation levers with per-vendor parameters | [`context-management.md`](context-management.md) | checked 2026-11-03 |
+| Compaction, clearing, and isolation levers with per-vendor parameters | [`context-management.md`](context-management.md) | checked 2026-12-10 |
 
 ## Related
 
 - [`prompt-authoring.md`](prompt-authoring.md): the role prompt authoring template
 - [`context-management.md`](context-management.md): the mechanisms that spend or reclaim the budget
-- Official sources follow the Sources table in [`../CONTEXT_ENGINEERING.md`](../CONTEXT_ENGINEERING.md) (checked 2026-07-29 for instruction surfaces; link resolution re-checked 2026-11-03).
+- Official sources follow the Sources table in [`../CONTEXT_ENGINEERING.md`](../CONTEXT_ENGINEERING.md) (re-checked 2026-12-10).

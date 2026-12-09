@@ -25,7 +25,7 @@ Anthropic states the second gate as an admission rule plus a pruning rule:
 
 > "the file works best when it only holds what Claude couldn't work out from the code itself"
 
-Apply it destructively. The default outcome of the test is deletion, and the current docs even automate the judgment: "`/doctor` suggests cuts for anything Claude can already work out from the code."
+Apply it destructively. The default outcome of the test is deletion, and the current docs automate the judgment: "`/doctor` suggests cuts for anything Claude can already work out from the code", while `/doctor prompt-audit` (v2.1.283+) also flags instructions written for older models, broken paths or commands, and contradictory files.
 
 ---
 
@@ -99,6 +99,8 @@ The test for correct altitude: **a competent new contributor could act on it wit
 - Name a scope or an observable check in every rule.
 - Use one term per concept, and keep the project's existing vocabulary.
 - Give a reason only when it changes judgment. Skip motivational prose.
+- Prefer direct imperative statements (or direct rules with a brief rationale) over conditional "If you..., then..." phrasing; Tsuchida et al. (arXiv:2611.04367) measured consistently lower compliance for conditional wording across tested harness–model pairs.
+- Drop `IMPORTANT` and ALL CAPS emphasis; current Claude Code guidance notes that current models follow plainly worded rules and over-apply emphasized ones, whereas zero-exception rules belong in hooks or deny rules.
 - Distinguish MUST / SHOULD / MAY only where the distinction actually changes behavior.
 - State the working directory whenever a command is not run from the repository root.
 
@@ -111,7 +113,7 @@ Current Anthropic guidance warns against over-constraining and recommends giving
 Two consequences for authoring:
 
 1. **Do not repeat a rule to make it stronger.** One canonical home per rule. Repetition produces drift, not emphasis.
-2. **Prefer progressive disclosure to completeness.** Put specialized procedures in a skill or a linked document and reference it, rather than growing the always-loaded file. Anthropic's stated escape hatch is exactly this: "Move reference material to skills, which load on-demand."
+2. **Prefer progressive disclosure to completeness.** Put specialized procedures in a skill or a linked document and reference it, rather than growing the always-loaded file. Anthropic's stated escape hatch is exactly this: "Move reference material to skills, which load on demand."
 
 ---
 
@@ -133,12 +135,13 @@ Two consequences for authoring:
 
 | Source | URL | Checked |
 |---|---|---|
-| Anthropic — Claude Code best practices | <https://code.claude.com/docs/en/best-practices> | 2026-11-03 |
-| Anthropic — effective context engineering | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2026-11-03 |
-| Claude Code memory documentation | <https://code.claude.com/docs/en/memory> | 2026-11-03 |
-| Claude Code features overview | <https://code.claude.com/docs/en/features-overview> | 2026-11-03 |
-| New rules of context engineering (Claude 5) | <https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/> | 2026-11-03 |
-| GitHub Copilot custom instructions | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 2026-11-03 |
+| Anthropic — Claude Code best practices | <https://code.claude.com/docs/en/best-practices> | 2026-12-10 |
+| Anthropic — effective context engineering | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2026-12-10 |
+| Claude Code memory documentation | <https://code.claude.com/docs/en/memory> | 2026-12-10 |
+| Claude Code features overview | <https://code.claude.com/docs/en/features-overview> | 2026-12-10 |
+| New rules of context engineering (Claude 5) | <https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/> | 2026-12-10 |
+| GitHub Copilot custom instructions | <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 2026-12-10 |
+| Tsuchida et al. — Policy wording compliance (arXiv:2611.04367) | <https://arxiv.org/html/2611.04367v1> | 2026-12-10 |
 
 ## Related documents
 

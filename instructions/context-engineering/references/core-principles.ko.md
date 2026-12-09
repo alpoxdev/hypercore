@@ -28,7 +28,7 @@ Instruction은 너무 낮으면 edge-case 덤프가 되고, 너무 높으면 실
 [통과/실패 기준]
 ```
 
-Anthropic도 같은 지점을 “골디락스 구간”이라고 부른다. 한쪽 끝은 프롬프트에 복잡하고 잘 부서지는 로직을 박아 넣는 방식이고, 다른 쪽 끝은 공유된 맥락이 있다고 잘못 가정하는 모호한 지침이다. 함께 제시하는 분량 기준은 “기대하는 동작을 온전히 규정하는 최소한의 정보”이며, 여기에 “최소가 반드시 짧다는 뜻은 아니다”라는 단서를 붙인다(확인 2026-11-03). 최소란 모든 문장이 신호를 담는다는 뜻이고, 문서가 짧다는 뜻이 아니다.
+Anthropic도 같은 지점을 “골디락스 구간”이라고 부른다. 한쪽 끝은 프롬프트에 복잡하고 잘 부서지는 로직을 박아 넣는 방식이고, 다른 쪽 끝은 공유된 맥락이 있다고 잘못 가정하는 모호한 지침이다. 함께 제시하는 분량 기준은 “기대하는 동작을 온전히 규정하는 최소한의 정보”이며, 여기에 “최소가 반드시 짧다는 뜻은 아니다”라는 단서를 붙인다(확인 2026-12-10). 최소란 모든 문장이 신호를 담는다는 뜻이고, 문서가 짧다는 뜻이 아니다.
 
 ## 2. Context Is A Budget
 
@@ -89,16 +89,16 @@ Define → Test → Diagnose → Patch → Re-run → Document
 
 ## Sources
 
-> 출처 확인 2026-11-03.
+> 출처 확인 2026-12-10.
 
 | 주장 | 출처 | 발행·갱신 |
 |---|---|---|
 | Right Altitude 정의, “최소가 반드시 짧다는 뜻은 아니다”, 압축과 노트 필기의 근거 | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2025-09-29 발행, 2026-10-18 갱신 |
 | 난이도를 고정해도 입력 길이가 늘면 모델 18종의 성능이 떨어진다. 방해 문서는 하락을 키우고, 정연한 문서가 섞은 문서보다 나쁘다 | <https://www.trychroma.com/research/context-rot> | 2025-07-14 |
-| 압축·비우기·격리 수단과 벤더별 파라미터 | [`context-management.ko.md`](context-management.ko.md) | 2026-11-03 확인 |
+| 압축·비우기·격리 수단과 벤더별 파라미터 | [`context-management.ko.md`](context-management.ko.md) | 2026-12-10 확인 |
 
 ## Related
 
 - [`prompt-authoring.ko.md`](prompt-authoring.ko.md): 역할 수행 프롬프트 작성 템플릿
 - [`context-management.ko.md`](context-management.ko.md): 예산을 쓰고 되찾는 기제
-- 공식 출처는 [`../CONTEXT_ENGINEERING.ko.md`](../CONTEXT_ENGINEERING.ko.md)의 Sources 표를 따른다(지시 표면은 2026-07-29 확인, 링크 사용 가능 여부는 2026-11-03 재확인).
+- 공식 출처는 [`../CONTEXT_ENGINEERING.ko.md`](../CONTEXT_ENGINEERING.ko.md)의 Sources 표를 따른다(2026-12-10 재확인).

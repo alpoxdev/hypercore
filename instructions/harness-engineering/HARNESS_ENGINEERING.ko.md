@@ -14,8 +14,7 @@ LLM 출력은 확률적이고 모델/도구/컨텍스트 변경에 민감하다.
 
 하네스는 한 실행에서 모델이 아닌 전부다. 모델이 읽는 지시, 호출할 수 있는 도구, 컨텍스트를 조립하고 압축하는 방식, 코드가 실행되는 장소, 출력을 검사하는 장치, 행동을 기록하는 수단, 그리고 산출물이 나가도 되는지 정하는 게이트가 모두 여기 들어간다.
 
-**HE-A-1.** 에이전트의 행동을 바꾸면서 모델 가중치가 아닌 구성 요소는 하네스의 일부이고, 이 문서의
-적용 대상이다.
+**HE-A-1.** 에이전트의 행동을 바꾸면서 모델 가중치가 아닌 구성 요소는 하네스의 일부이고, 이 문서의 적용 대상이다.
 
 Anthropic 문서도 같은 경계를 말한다. "Claude Code is the layer around the model that provides the tools and manages the context the model sees. This surrounding layer is what the term agentic harness refers to."이며, OpenAI는 설계상의 귀결을 이렇게 적는다. "From the agent's point of view, anything it can't access in-context while running effectively doesn't exist." 부품 목록과 가이드·센서 구분, 각 주장의 근거는 [`references/harness-anatomy.ko.md`](references/harness-anatomy.ko.md)에 있다.
 
@@ -39,24 +38,22 @@ Anthropic 문서도 같은 경계를 말한다. "Claude Code is the layer around
 - HE-A-4: 하네스 비용은 가정하지 않고 측정한다. 각 부품은 자기가 부과하는 토큰·벽시계 시간·비용 차이를 보고하고, 결과는 모델별로 낸다. 같은 부품이 어떤 모델에서는 결정적이고 다른 모델에서는 무의미할 수 있다.
 - HE-A-5: 쓸모 있는 하네스의 공간은 닫히지 않고 이동한다. 하네스 검토는 한 번의 이관이 아니라 상시 활동이다.
 
-HE-A-4 뒤의 측정은 코딩 과제의 짝 비교다. 더 강한 모델에서는 같은 하네스가 토큰 약 10.5배, 시간 약
-3배, 비용 약 7배를 썼고 아무것도 바뀌지 않았다. 더 약한 모델에서는 토큰 약 3.9배, 시간 약 2.2배,
-비용 약 3.2배를 썼고 3/10이 10/10이 되었다. 표는 [`references/harness-anatomy.ko.md`](references/harness-anatomy.ko.md)의 "정체(staleness) 규칙"에 있다.
+HE-A-4 뒤의 측정은 코딩 과제의 짝 비교다. 더 강한 모델에서는 같은 하네스가 토큰 약 10.5배, 시간 약 3배, 비용 약 7배를 썼고 아무것도 바뀌지 않았다. 더 약한 모델에서는 토큰 약 3.9배, 시간 약 2.2배, 비용 약 3.2배를 썼고 3/10이 10/10이 되었다. 표는 [`references/harness-anatomy.ko.md`](references/harness-anatomy.ko.md)의 "정체(staleness) 규칙"에 있다.
 
 ## Trace Fields
 
-trace는 증거이므로 필드를 즉석에서 정하지 않고 고정한다. 아래 이름은 OpenTelemetry GenAI 에이전트 관례에 맞춘다. 그 관례는 아직 **Development** 상태다. 2026년 5월에 전용 저장소로 옮겨 갔고, 코어 명세 v1.42.0은 기존 경로를 호환성 깨는 변경으로 폐기했으며, `invoke_agent`는 클라이언트 span과 내부 span으로 갈라졌다. 따라서 이 문서는 **정렬 대상이지 준수 대상이 아니다.** 모양이 계속 바뀌는 표준은 준수 대상이 될 수 없다.
+trace는 증거이므로 필드를 즉석에서 정하지 않고 고정한다. 아래 이름은 OpenTelemetry GenAI 에이전트 관례에 맞춘다. 이 관례는 2026년 5월 전용 저장소로 이전한 뒤 2026-11-21에 첫 독립 배포판 **v0.1.0**(코어 `semantic-conventions` v1.45.0 의존)을 냈지만 여전히 **Development** 상태다. v0.1.0은 원격 클라이언트 span을 `gen_ai.client.invoke_agent`로 개명하고 `invoke_workflow`를 `gen_ai.invoke_agent.internal`에 통합했다. 따라서 이 문서는 **정렬 대상이지 준수 대상이 아니다.** 모양이 계속 바뀌는 표준은 준수 대상이 될 수 없다.
 
 | 필드 | 내용 |
 |---|---|
-| HE-T-1: 작업 이름 | `gen_ai.operation.name`이며, 이 하네스가 내보내는 값 중 하나다 — `plan`, `invoke_agent`, `invoke_workflow`, `execute_tool`. 관례는 열여덟 개의 well-known 값(`chat`, `create_agent`, 검색·메모리 작업 등)을 두고 사용자 정의 값도 허용한다. 여기 네 개는 이 하네스가 **써야 하는 부분집합**이지 전체 영역이 아니다 |
-| HE-T-2: 에이전트 정체성 | `gen_ai.agent.id`, `gen_ai.agent.name`, 에이전트 버전. 관례는 수명이 짧은 메모리 내 인스턴스 id를 기록하지 말라고 권고한다 |
+| HE-T-1: 작업 이름 | `gen_ai.operation.name`이며, 이 하네스가 내보내는 값 중 하나다(`plan`, `invoke_agent`, `invoke_workflow`, `execute_tool`). 관례는 v0.1.0 기준 21개의 well-known 값(`chat`, `create_agent`, 검색·메모리 작업 등)을 두고 사용자 정의 값도 허용한다. v0.1.0은 `invoke_workflow`를 `gen_ai.invoke_agent.internal`에 통합했으며, 여기 네 개는 이 하네스가 **써야 하는 부분집합**이지 전체 영역이 아니다 |
+| HE-T-2: 에이전트 정체성 | `gen_ai.agent.id`, `gen_ai.agent.name`, `gen_ai.agent.version`. v0.1.0에서 `gen_ai.agent.id`와 `gen_ai.agent.version`은 `create_agent`와 원격 `gen_ai.client.invoke_agent` span에 적용되고 `gen_ai.invoke_agent.internal`에서는 제거됐다(내부 span은 `gen_ai.agent.name`과 `gen_ai.agent.invocation.root`를 기록). 수명이 짧은 메모리 내 인스턴스 id는 기록하지 않는다 |
 | HE-T-3: 대화 식별자 | `gen_ai.conversation.id`. 한 세션의 span을 묶는 식별자다 |
-| HE-T-4: 모델과 provider | 요청한 모델과 provider 이름 |
-| HE-T-5: 토큰 회계 | 입력·출력 토큰, 그리고 캐시 읽기·쓰기 |
-| HE-T-6: 종료 사유 | 종료 사유 배열. 누락된 사유는 생략하지 않고 오류로 기록한다 |
+| HE-T-4: 모델과 provider | 요청한 모델과 `gen_ai.provider.name`. 추론 span과 원격 클라이언트 span에 기록한다(v0.1.0에서 내부 `invoke_agent` span에서는 `gen_ai.provider.name`이 제거됐다) |
+| HE-T-5: 토큰 회계 | 입력·출력 토큰과 캐시 읽기·쓰기(v0.1.0에서 `cache_creation`을 `gen_ai.usage.cache_write.input_tokens`로 개명). 추론·원격 클라이언트 span에 기록하며(내부 `invoke_agent` span에서는 제거), span 유형이 다른 토큰 수는 단순 합산하지 않는다 |
+| HE-T-6: 종료 사유 | `gen_ai.response.finish_reasons` 배열. 기대한 종료 사유가 비어 있으면 호출자가 오류 없이 스트림을 닫은 경우 `interrupted`로, 생성이 실패하거나 스트림이 예기치 않게 끊긴 경우 `error`로 기록한다 |
 | HE-T-7: 도구 호출 | 호출 순서와 호출별 **인자 요약** |
-| HE-T-8: 콘텐츠 속성 | 메시지 본문·시스템 지시·도구 호출 인자와 결과는 opt-in이고 기본값은 `NO_CONTENT`이며 PII 경고를 붙인다. 관례가 정한 opt-in 스위치 이름은 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`다 |
+| HE-T-8: 콘텐츠 속성 | 메시지 본문·시스템 지시·도구 호출 인자와 결과는 opt-in(기본 `NO_CONTENT`)이며 PII 경고를 붙인다. 스위치는 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`(`SPAN_ONLY`, `EVENT_ONLY`, `SPAN_AND_EVENT`)이고, v0.1.0은 `OTEL_INSTRUMENTATION_GENAI_CONTENT_HOOK`을 통한 외부 저장 `*_ref` URI 속성을 추가했다 |
 
 ## Prompt / Role Instruction Smoke Eval
 
@@ -119,9 +116,7 @@ metrics:
 - HE-J-7: 추가한 컨텍스트는 **개입**이다. 목표 eval 셋에서 개선을 보이기 전까지 영구 컨텍스트가 되지 않는다. 그래서 새 참고 문서는 색인에 등록하되, 그 자리를 얻기 전까지 **항상 로드되는 목록에 넣지 않는다.**
 - HE-J-8: 벤치마크 점수는 판본, 채점기 버전, 자원 구성, 오염·결함 상태와 함께 기록한다. 두 체계의 한 자리 수 차이는 채점기와 자원 구성이 동등하다는 사실이 제시되기 전까지 미해결로 둔다.
 
-HE-J-4에 채점기 항목이 붙고 HE-J-8이 생긴 이유는 측정된 잡음이 사람들이 게이트로 삼는 효과보다 크기
-때문이다. 바뀌지 않은 궤적을 다시 채점해 공개 벤치마크가 최대 약 9점 움직였고, 기계 할당만 바꾼 실험에서 다른 벤치마크가 6%p 움직였다. 두 유도와 표본 크기 산식은 [`references/measurement.ko.md`](references/measurement.ko.md)에 있다. 이 규칙이 붙는 검증 깊이 단계는
-`instructions/validation/index.ko.md` §2다.
+HE-J-4에 채점기 항목이 붙고 HE-J-8이 생긴 이유는 측정된 잡음이 사람들이 게이트로 삼는 효과보다 크기 때문이다. 바뀌지 않은 궤적을 다시 채점해 공개 벤치마크가 최대 약 9점 움직였고, 기계 할당만 바꾼 실험에서 다른 벤치마크가 6%p 움직였다. 두 유도와 표본 크기 산식은 [`references/measurement.ko.md`](references/measurement.ko.md)에 있다. 이 규칙이 붙는 검증 깊이 단계는 `instructions/validation/index.ko.md` §2다.
 
 ## Evidence Discipline
 
@@ -253,8 +248,7 @@ HE-J-4에 채점기 항목이 붙고 HE-J-8이 생긴 이유는 측정된 잡음
 
 ## Sources
 
-> 링크 확인 2026-11-03. 표의 모든 URL이 그날 리다이렉트 없이 200으로 응답했고, 봇 차단으로 403을
-> 돌려준 두 페이지는 행에 그 사실을 적었다.
+> 링크 확인 2026-12-10. 표의 모든 URL이 그날 리다이렉트 없이 200으로 응답했다.
 
 저장소 검사기(`scripts/check-sources.sh`)는 검사를 셋 한다. 둘은 오프라인이고 strict다. `Checked YYYY-MM-DD`·`확인 YYYY-MM-DD` 표기가 실재하는 ISO 날짜로 해석되어야 하고, 모든 문서가 300줄 이하여야 한다. 셋째인 링크 검사는 `--strict`를 주지 않으면 advisory다. 인용 URL마다 HEAD로 요청하고, `400`·`404`·`405`·`501`이 오면 본문을 저장하지 않는 GET으로 한 번 더 요청해 그 결과로 판정한다(일부 서버는 HEAD를 거부하고 GET에만 응답한다. `nvlpubs.nist.gov`는 HEAD에 404, GET에 200을 돌려준다). 3xx는 최종 주소와 함께 `MOVED`로 보고하며, `403`·`405`·`429`는 살아 있는 것으로 본다(봇 차단, HEAD 미지원, 레이트리밋). 그 밖의 200 아닌 상태는 보고한다. 코드 블록 안 URL은 수집 전에 걷어내고 건너뛴 개수를 출력하며, RFC 2606 예시 도메인과 루프백 주소는 제외한다. 검사기는 상태 코드만 분류하고 응답 본문을 읽지 않는다. 그래서 **보충** 검사 — 인용 URL을 뽑아 GET으로 요청하고, 상태 코드와 함께 본문에서 not-found 페이지를 확인하는 것 — 가 200을 돌려주면서 "page not found" 본문을 담은 URL을 잡아낸다. 링크가 주장을 지탱할 때 보충 검사를 돌린다. 출처가 자기 내용이 낡았다고 말하면, 낡은 수치를 현재값으로 인용하지 않고 최신 방법론 페이지를 가리킨다.
 
@@ -262,10 +256,9 @@ HE-J-4에 채점기 항목이 붙고 HE-J-8이 생긴 이유는 측정된 잡음
 
 | 주장 | 출처 |
 |---|---|
-| OpenAI Evals API와 문서화된 평가 workflow. **폐기**: 2026-06-03 폐기 공지, 기존 eval은 **2026-10-31**부터 read-only, 대시보드·API 종료는 **2026-11-30** 예정. 새 작업의 문서화된 진입점은 Datasets이고 이관 경로는 Promptfoo다 | <https://developers.openai.com/api/docs/guides/evals> |
-| Evals 플랫폼과 채점기의 폐기 일정. 채점기는 대체재가 아니라 함께 폐기된다 | <https://developers.openai.com/api/docs/deprecations> |
-| OpenAI dataset 기반 prompt optimizer. Evals 플랫폼과 같은 일정으로 **폐기** | <https://developers.openai.com/api/docs/guides/prompt-optimizer> |
-| OpenAI agent workflow 평가 — trace grading에서 시작해 dataset/eval run으로 확장 | <https://developers.openai.com/api/docs/guides/agent-evals>, <https://developers.openai.com/api/docs/guides/trace-grading> |
+| OpenAI Evals API와 대시보드. **종료**: Evals API·대시보드·Datasets·prompt optimizer·eval용 채점기가 **2026-11-30**에 종료됐고, 문서화된 이관 경로는 Promptfoo(OpenAI 소속)다 | <https://developers.openai.com/api/docs/guides/evals>, <https://developers.openai.com/api/docs/guides/promptfoo-codex> |
+| OpenAI 과거 폐기 기록: 2026-11-30에 Evals API·대시보드·Datasets·prompt optimizer·eval용 채점기 종료(대체: Promptfoo, 파인튜닝은 별도) | <https://developers.openai.com/api/docs/deprecations> |
+| OpenAI agent workflow 평가 — Agents SDK 트레이스를 점검하고 실패를 반복 가능한 Promptfoo 테스트로 전환 | <https://developers.openai.com/api/docs/guides/agent-evals> |
 | OpenAI의 eval 주도 개발과 "vibe-based evals"라는 이름의 안티패턴 | <https://developers.openai.com/api/docs/guides/evaluation-best-practices> |
 | Anthropic 성공 기준(구체적·측정 가능·달성 가능·관련성)과 eval 구축 | <https://platform.claude.com/docs/en/test-and-evaluate/develop-tests> |
 | Anthropic의 eval 실천: eval 주도 개발, 실제 실패에서 뽑은 20-50개 케이스, 부분 점수, 경로가 아니라 결과 채점 | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> |
@@ -274,23 +267,19 @@ HE-J-4에 채점기 항목이 붙고 HE-J-8이 생긴 이유는 측정된 잡음
 | 하네스 정의, 초기화 세션과 증분 세션의 분리, 세션을 넘는 지속 산출물 | <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents> |
 | 하네스 설계: 리셋과 구조화된 인계, 일하는 자와 심판의 분리, 모델이 좋아지면 낡는 부품 | <https://www.anthropic.com/research/harness-design-long-running-apps> |
 | 하네스 가정을 자주 의심해야 한다는 지적과 dead weight가 된 부품 | <https://www.anthropic.com/research/managed-agents> |
-| 이름 붙은 실천으로서의 "harness engineering": 인간이 조종하고 에이전트가 실행한다, 설명서가 아니라 지도, 에이전트가 컨텍스트에서 접근할 수 없는 것은 존재하지 않는다 | <https://openai.com/index/harness-engineering> (자동 클라이언트에 403, 브라우저로 읽음) |
-| 둘러싼 실행 체계로서의 하네스, 자격증명 격리를 위한 하네스/연산 분리, 내구성 있는 실행 | <https://developers.openai.com/blog/codex-as-a-platform>, <https://openai.com/index/the-next-evolution-of-the-agents-sdk> (두 번째는 자동 클라이언트에 403) |
+| 이름 붙은 실천으로서의 "harness engineering": 인간이 조종하고 에이전트가 실행한다, 설명서가 아니라 지도, 에이전트가 컨텍스트에서 접근할 수 없는 것은 존재하지 않는다 | <https://openai.com/index/harness-engineering/> |
+| 둘러싼 실행 체계로서의 하네스, 자격증명 격리를 위한 하네스/연산 분리, 내구성 있는 실행 | <https://developers.openai.com/blog/codex-as-a-platform>, <https://openai.com/index/the-next-evolution-of-the-agents-sdk/> |
 | 하네스 래칫: 실패를 지속되는 통제로 바꾸고, 가장 빠른 길은 에이전트에게 틀렸다고 알려 주는 도구다 | <https://mitchellh.com/writing/my-ai-adoption-journey> |
 | 가이드 대 센서, LLM이 소비하기 좋은 센서 출력, 모든 코드베이스가 같은 정도로 하네스에 적합하지는 않다는 지적 | <https://martinfowler.com/articles/harness-engineering.html> |
 | 하네스의 측정된 비용과 모델별 가치 | <https://martinfowler.com/articles/are-harnesses-worth-the-cost.html> |
 | "A raw model is not an agent", 강제로서의 훅, 일하는 자와 심판의 분리 | <https://addyosmani.com/blog/agent-harness-engineering/> |
-| Google Vertex Gen AI evaluation — 프롬프트마다 pass/fail 기준을 생성하는 adaptive rubrics | <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-overview> |
-| adaptive rubric 세부 메트릭(`INSTRUCTION_FOLLOWING`, `TEXT_QUALITY` 등) | <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/rubric-metric-details> |
+| Google Gemini Enterprise Agent Platform(Gemini platform) Gen AI 평가 — `Agent Platform SDK`, adaptive v2/v3 루브릭 메트릭(`INSTRUCTION_FOLLOWING`, `TEXT_QUALITY`), 멀티턴 에이전트 메트릭(`MULTI_TURN_TASK_SUCCESS`, `MULTI_TURN_TOOL_USE_QUALITY`, `MULTI_TURN_TRAJECTORY_QUALITY`) | <https://docs.cloud.google.com/gemini/platform/models/evaluation>, <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/rubric-metric-details> |
 | LangSmith evaluation — dataset + evaluators + experiment workflow, offline/online 평가 유형 | <https://docs.langchain.com/langsmith/evaluation>, <https://docs.langchain.com/langsmith/evaluation-types> |
-| Promptfoo LLM-as-a-judge — 모델이 rubric으로 채점하고 pass/score/reason을 반환 | <https://www.promptfoo.dev/docs/guides/llm-as-a-judge/> |
-| Promptfoo red teaming — 적대적 입력 생성, RAG/agent 대상 가이드 | <https://www.promptfoo.dev/docs/red-team/> |
-| Google Responsible GenAI 안전 평가 | <https://ai.google.dev/responsible> |
+| Promptfoo(OpenAI) LLM-as-a-judge(루브릭 채점으로 pass·score·reason 반환)와 red teaming(RAG·에이전트 대상 적대적 입력 생성) | <https://www.promptfoo.dev/docs/guides/llm-as-a-judge/>, <https://www.promptfoo.dev/docs/red-team/> |
+| Google AI 안전 평가 — Automated Red Teaming(ART), SynthID, SAIF, Frontier Safety Framework | <https://ai.google/safety/> |
 | OpenAI skill eval 4축(outcome / process / style / efficiency), 2026-01-22 게시 | <https://developers.openai.com/blog/eval-skills> |
 | 하네스 엔지니어링 서베이: 계층 결합과 계층 간 제약 | <https://picrew.github.io/LLM-Harness/> |
 | 하네스 엔지니어링 벤더 문서: 행동 평가 vs 종단 벤치마크 구분, 3단계 행동 루프, 과제 복잡도에 따른 단언 강도 | <https://developers.googleblog.com/the-anatomy-of-harness-engineering-how-to-evaluate-iterate-and-guard-ai-coding-agents/> |
 | OWASP Top 10 for Agentic Applications(판본 "Version 2026", 2025-12-09 배포)과 그 두 생각, least agency와 strong observability | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> |
-| OpenTelemetry GenAI 시맨틱 관례 — Development 상태, 열여덟 개 작업 이름 값, `gen_ai.agent.id`·`gen_ai.agent.name`·`gen_ai.conversation.id`, `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`를 통한 opt-in 콘텐츠 수집, 2026년 저장소 이전과 `invoke_agent` 분리 | <https://github.com/open-telemetry/semantic-conventions-genai>, <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md> (`opentelemetry.io/docs/specs/semconv/gen-ai/` 페이지는 이제 이쪽을 가리키는 안내 페이지다) |
+| OpenTelemetry GenAI 시맨틱 관례 — v0.1.0(2026-11-21, Development, 코어 v1.45.0), 21개 작업 이름 값, `gen_ai.invoke_agent.internal` 대 `gen_ai.client.invoke_agent`, `cache_write` 개명, `finish_reasons` `interrupted` 대 `error`, `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`(기본 `NO_CONTENT`) opt-in 콘텐츠 수집 | <https://github.com/open-telemetry/semantic-conventions-genai>, <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md> (`opentelemetry.io/docs/specs/semconv/gen-ai/` 페이지는 이쪽을 가리키는 v1.45.0 안내 페이지다) |
 | LLM 심판이 자기 선호와 무관하게 perplexity가 낮은(더 친숙한) 텍스트에 보이는 편향 | <https://arxiv.org/abs/2410.21819> |
-
-이전 판은 `anthropic.com/engineering/...` 주소를 인용했는데, 그 주소는 이제 `anthropic.com/research/...`로 리다이렉트된다. 위 표는 리다이렉트 대상 주소를 쓴다.

@@ -4,21 +4,21 @@
 
 Which capability each runtime actually ships, under what status label, and with which documented limit. Read this before writing invocation syntax into a loop; read it again before assuming another runtime behaves the same way.
 
-Status and limits below were read on 2026-11-03. Vendor features move faster than this table; the source column exists so a stale row is checkable rather than arguable.
+Status and limits below were read on 2026-12-10. Vendor features move faster than this table; the source column exists so a stale row is checkable rather than arguable.
 
 ## Capability matrix
 
 | Capability | Claude Code | Codex | LangChain |
 |---|---|---|---|
 | Repeat until a condition holds | `/goal`, session-scoped, model-evaluated | `/goal` (Goal mode): the objective is also the completion criteria; no separate evaluator model or turn counter (see below) | `create_agent` plus middleware |
-| Repeat on an interval | `/loop` (local), cloud scheduled tasks | Automations with a time schedule | Deployment cron |
-| Start on an external event | Scheduled tasks: API and GitHub triggers | Automations: Gmail, Slack, GitHub events | Deployment webhooks, channels |
+| Repeat on an interval | `/loop` (local), cloud scheduled tasks | Scheduled tasks (formerly Automations) with a time schedule | Deployment cron |
+| Start on an external event | Scheduled tasks: API and GitHub triggers | Scheduled tasks (formerly Automations): Gmail, Slack, GitHub events | Deployment webhooks, channels |
 | Independent check | Stop hook with a prompt type; `/goal` evaluator | Not a documented evaluator feature | `RubricMiddleware`, `after_agent` hook, or a deterministic grader |
 | Parallel isolation | Git worktrees, subagents, dynamic workflows | Worktree per thread (as described by practitioners) | Process-level; describe it yourself |
 | Persistent state | Files in the repository (your design) | `AGENTS.md` plus files (your design) | Files or a store (your design) |
 | Hard caps | Turns in the condition, agent counts, task counts | Provider-side usage limits | Your code |
 | Observability | `/usage`, `/workflows`, transcript verdicts | Run history and results inbox | Traces in the platform |
-| Unattended permission model | Permission modes, sandbox, hooks | Sandbox policy plus approval policy | Your deployment |
+| Unattended permission model | Permission modes, sandbox, hooks | Sandbox policy plus approval policy and Auto-review (`approvals_reviewer = "auto_review"`) | Your deployment |
 
 Only the Persistent state row is "your design" for every runtime: state is not a feature you install but a part you add, which is why the root contract treats it as a required part rather than as a vendor capability. Caps are only partly vendor-supplied. The Hard caps row records where each runtime's outer limit comes from — Claude Code and Codex supply their own, LangChain leaves it to your code — and the loop's own caps (iterations, tokens, wall clock, kill path) are the part you add on top.
 
@@ -27,10 +27,10 @@ Only the Persistent state row is "your design" for every runtime: state is not a
 | Primitive | What it does | Status / limit |
 |---|---|---|
 | `/goal <condition>` | Ends each turn by sending the condition and the transcript to a small fast model, which returns not-yet-met, met, or impossible with a reason | One goal per session; condition up to 4,000 characters; evaluator has no tools; no-progress stop after several turns without tool use |
-| `/loop <interval> <prompt>` | Re-runs a prompt on an interval inside the current session | Bundled skill; minimum interval 1 minute; fires only while the session is open and idle; 50 tasks per session; recurring tasks expire after 7 days; no catch-up |
-| Cloud scheduled tasks (`/schedule`, formerly routines) | Saved configuration (prompt, repositories, connectors) run on Anthropic-managed infrastructure | **Research preview** — "Behavior, limits, and the API surface may change"; triggers: schedule, API, GitHub; 100 scheduled runs per hour per account, 30 per hour per task for run-now/API/one-off, 100 API fires per hour per account, no overage |
-| Dynamic workflows | A JavaScript script Claude writes that orchestrates subagents and holds the loop and branching itself | No preview label on the page; available on paid plans and through API and cloud providers; 1,000 agents per run, 16 concurrent by default, 4,096 items per parallel or pipeline call; resume replays completed agents from cache |
-| Permission modes | Six modes including a classifier-gated `auto` | Auto mode "reduces permission prompts but does not guarantee safety" |
+| `/loop <interval> <prompt>` | Re-runs a prompt on an interval inside the current session | Bundled skill; minimum interval 1 minute; fires only while the session is running and idle; 50 tasks per session; recurring tasks expire after 30 days (7 days before v2.1.330); persists across `--resume`/`--continue` and backgrounding; optional `.claude/loop.md` default prompt (25,000-byte cap); no catch-up |
+| Cloud scheduled tasks (`/schedule`, formerly routines) | Saved configuration (prompt, repositories, connectors) run on Anthropic-managed cloud or organization self-hosted environments | **Research preview** for Claude Code (including Enterprise) — "Behavior, limits, and the API surface may change" (Enterprise unified Chat/Cowork scheduled tasks are GA); available on Pro, Max, Ultra, Team, Enterprise; triggers: schedule, API, GitHub; 100 scheduled runs per hour per account, 30 per hour per task for run-now/API/one-off, 100 API fires per hour per account, no overage |
+| Dynamic workflows | A JavaScript script Claude writes that orchestrates subagents and holds the loop and branching itself | No preview label on the page; available on paid plans and through API and cloud providers; 1,000 agents per run, 16 concurrent by default (1–256 via `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`, v2.1.269+), 4,096 items per parallel or pipeline call; `Large workflow` advisory warning (>25 agents or >1.5M tokens) and `workflowSizeGuideline`; resume replays completed agents from cache |
+| Permission modes | Six modes including a classifier-gated `auto` (built-in starting mode for interactive terminal and VS Code sessions on v2.1.283+) | Auto mode "reduces permission prompts but does not guarantee safety"; `claude -p` and Agent SDK still start in `default`/Manual mode |
 | Stop hook (prompt type) | Model-evaluated check that runs when a turn ends; `/goal` is a session-scoped wrapper around it | Default 30-second timeout; runs on the background model unless overridden |
 | Worktrees | Separate working directory and branch per session, sharing repository history | Isolates file edits; does not isolate the `.git` directory or external side effects |
 
@@ -41,9 +41,9 @@ Three implementation notes matter more than the table. First, `/loop` requires a
 | Primitive | What it does | Documented behavior |
 |---|---|---|
 | `/goal <objective>` | Attaches a persisted objective to the active chat; `/goal edit`, `/goal pause`, `/goal resume`, `/goal clear` | Objective must be non-empty and at most 4,000 characters; "the goal text becomes both the first prompt and the completion criteria"; does not grant broader access |
-| Automations | Scheduled or event-triggered tasks; results land in a Scheduled inbox | Event triggers are available on the web and mobile but "aren't available in the ChatGPT desktop app, Codex CLI, or the IDE extension"; one task can use several event triggers but "can't combine event triggers with a time-based schedule"; custom cadence as an RFC 5545 recurrence rule |
+| Scheduled tasks (formerly Automations; URL `/docs/automations`) | Scheduled or event-triggered tasks; results land in a Scheduled inbox | Event triggers are available on the web and mobile but "aren't available in the ChatGPT desktop app, Codex CLI, or the IDE extension"; one task can use several event triggers but "can't combine event triggers with a time-based schedule"; custom cadence as an RFC 5545 recurrence rule |
 | Sandbox policy | `read-only`, `workspace-write`, `danger-full-access` | Governs filesystem and network access during command execution |
-| Approval policy | `on-request`, `never`, or granular | `untrusted` is documented as unsupported and can prevent a client from starting |
+| Approval policy and Auto-review | `on-request`, `never`, or granular; plus `approvals_reviewer = "auto_review"` (UI: **Approve for me**) | `untrusted` is documented as unsupported and can prevent a client from starting; Auto-review routes eligible approval requests to a reviewer agent, is "not a deterministic security guarantee", and interrupts the turn after 3 consecutive or 10-of-50 denials |
 
 The important portability difference: as documented at this revision, Codex's `/goal` starts Goal mode — the goal text becomes both the first prompt and the completion criteria, and work continues until the goal is met or a decision is needed — but the docs describe no separate evaluator model, verdict states, turn counter, or token readout for it. A loop written against the Claude Code `/goal` semantics therefore ports only in part: the objective carries over, while independent per-turn evaluation and stop accounting are yours to add, for example through an automation whose prompt states the completion criteria.
 
@@ -56,7 +56,7 @@ The important portability difference: as documented at this revision, Codex's `/
 | Deployment cron, webhooks, channels | The event-driven loop | External events or schedules start runs |
 | LangSmith Engine | The hill-climbing loop | An analysis agent reads production traces and rewrites the harness configuration |
 
-The framework's own framing is that the verification layer "increases latency and cost per run", which is the trade to price before enabling it (checked 2026-11-03).
+The framework's own framing is that the verification layer "increases latency and cost per run", which is the trade to price before enabling it (checked 2026-12-10).
 
 ## Documented limits worth designing around
 
@@ -64,14 +64,14 @@ The framework's own framing is that the verification layer "increases latency an
 |---|---|---|
 | Condition or objective length | 4,000 characters | Claude Code `/goal`; Codex `/goal` |
 | Minimum interval | 1 minute | Claude Code `/loop` |
-| Scheduled-task lifetime | 7 days for recurring tasks | Claude Code `/loop` |
+| Scheduled-task lifetime | 30 days for recurring tasks (7 days before v2.1.330) | Claude Code `/loop` |
 | Tasks per session | 50 | Claude Code `/loop` |
 | Cloud scheduled runs | 100 per hour per account; 30 per hour per task | Claude Code scheduled tasks |
 | Agents per workflow run | 1,000 | Claude Code workflows |
 | Concurrent workflow agents | 16 by default, 1–256 configurable | Claude Code workflows |
 | Items per `parallel()` or `pipeline()` call | 4,096 | Claude Code workflows |
 | Automatic retries before pausing | 3 | Claude Code `/goal` |
-| Check-in interval for background work | 30 minutes, doubling to 1 hour then 2 hours; at most 3 idle check-ins per goal | Claude Code `/goal` |
+| Check-in interval for background work | 30 minutes, doubling to 1 hour then 2 hours; at most 3 idle check-ins per goal between your prompts (v2.1.246+) | Claude Code `/goal` |
 
 Read these as design constraints, not trivia. A loop that schedules 200 runs an hour will be silently capped; a `/loop` task that must survive a laptop closing will not; a fan-out of 5,000 items will be rejected, and the correct design is to chunk the work rather than to raise the cap.
 
@@ -95,19 +95,20 @@ Read these as design constraints, not trivia. A loop that schedules 200 runs an 
 
 | Claim | Source | Date |
 |---|---|---|
-| `/goal` mechanics, limits, verdicts, evaluator model, check-ins, unavailable when hooks are disabled | <https://code.claude.com/docs/en/goal> | updated 2026-10-29, checked 2026-11-03 |
-| `/loop` behavior, minimum interval, open-session requirement, task cap, expiry | <https://code.claude.com/docs/en/scheduled-tasks> | checked 2026-11-03 |
-| Cloud scheduled tasks: research preview, cloud execution, three trigger types, hourly limits, beta API surface | <https://code.claude.com/docs/en/routines> | updated 2026-10-30, checked 2026-11-03 |
-| Dynamic workflows: script orchestration, availability wording, agent and item caps | <https://code.claude.com/docs/en/workflows> | updated 2026-10-27, checked 2026-11-03 |
-| Permission modes and classifier limits | <https://code.claude.com/docs/en/permission-modes> | checked 2026-11-03 |
-| Stop hook prompt type, background model, timeout | <https://code.claude.com/docs/en/hooks> | checked 2026-11-03 |
-| Worktree isolation scope | <https://code.claude.com/docs/en/worktrees> | checked 2026-11-03 |
-| Usage and cost reporting | <https://code.claude.com/docs/en/costs> | checked 2026-11-03 |
-| Codex `/goal` objective, edit/pause/resume/clear, 4,000-character cap | <https://learn.chatgpt.com/docs/developer-commands> | checked 2026-11-03 |
-| Goal mode: the goal text is the first prompt and the completion criteria; starting a goal keeps the same sandbox and approval policy | <https://learn.chatgpt.com/docs/long-running-work> | checked 2026-11-04 |
-| Codex automations: triggers, inbox, client availability, recurrence rules | <https://learn.chatgpt.com/docs/automations> | checked 2026-11-03 |
-| Sandbox and approval policies; `untrusted` unsupported | <https://learn.chatgpt.com/docs/agent-approvals-security> | checked 2026-11-03 |
-| Credit billing | <https://learn.chatgpt.com/docs/pricing> | checked 2026-11-03 |
-| Stacked-loop primitives: `create_agent`, rubric middleware, deployment triggers, hill-climbing engine; verification cost | <https://www.langchain.com/blog/the-art-of-loop-engineering> | 2026-06-16, checked 2026-11-03 |
-| Worktree-per-thread and the five primitives across both products (**practitioner account**) | <https://addyosmani.com/blog/loop-engineering/> | 2026-06-07, checked 2026-11-03 |
-| Agent loops as tool use with environmental feedback, and iteration caps | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, rev. 2026-10-09, checked 2026-11-03 |
+| `/goal` mechanics, limits, verdicts, evaluator model, idle check-ins between prompts, unavailable when hooks are disabled | <https://code.claude.com/docs/en/goal> | updated 2026-12-03, checked 2026-12-10 |
+| `/loop` behavior, minimum interval, running-session requirement, task cap, 30-day expiry (7 days before v2.1.330), resume persistence, `.claude/loop.md` | <https://code.claude.com/docs/en/scheduled-tasks> | updated 2026-12-03, checked 2026-12-10 |
+| Cloud scheduled tasks: research preview for Claude Code (Enterprise Chat/Cowork GA), cloud and org self-hosted execution, Ultra plan, three trigger types, hourly limits, beta API surface | <https://code.claude.com/docs/en/routines> | updated 2026-12-04, checked 2026-12-10 |
+| Dynamic workflows: script orchestration, availability wording, agent and item caps, `Large workflow` warning, `workflowSizeGuideline` | <https://code.claude.com/docs/en/workflows> | updated 2026-12-03, checked 2026-12-10 |
+| Permission modes, `auto` built-in starting mode on v2.1.283+, and classifier limits | <https://code.claude.com/docs/en/permission-modes> | updated 2026-12-08, checked 2026-12-10 |
+| Stop hook prompt type, background model, timeout | <https://code.claude.com/docs/en/hooks> | updated 2026-12-09, checked 2026-12-10 |
+| Worktree isolation scope | <https://code.claude.com/docs/en/worktrees> | updated 2026-12-07, checked 2026-12-10 |
+| Usage and cost reporting | <https://code.claude.com/docs/en/costs> | updated 2026-12-01, checked 2026-12-10 |
+| Codex `/goal` objective, edit/pause/resume/clear, 4,000-character cap | <https://learn.chatgpt.com/docs/developer-commands> | checked 2026-12-10 |
+| Goal mode: the goal text is the first prompt and the completion criteria; starting a goal keeps the same sandbox and approval policy | <https://learn.chatgpt.com/docs/long-running-work> | checked 2026-12-10 |
+| Codex Scheduled tasks (formerly Automations): triggers, inbox, client availability, recurrence rules | <https://learn.chatgpt.com/docs/automations> | checked 2026-12-10 |
+| Sandbox and approval policies; `untrusted` unsupported; `approvals_reviewer = "auto_review"` | <https://learn.chatgpt.com/docs/agent-approvals-security> | checked 2026-12-10 |
+| Codex Auto-review (`approvals_reviewer = "auto_review"`, UI **Approve for me**): reviewer agent, "not a deterministic security guarantee", 3 consecutive / 10-of-50 denial halt | <https://learn.chatgpt.com/docs/sandboxing/auto-review> | checked 2026-12-10 |
+| Credit billing | <https://learn.chatgpt.com/docs/pricing> | checked 2026-12-10 |
+| Stacked-loop primitives: `create_agent`, rubric middleware, deployment triggers, hill-climbing engine; verification cost | <https://www.langchain.com/blog/the-art-of-loop-engineering> | 2026-06-16, rev. 2026-10-28, checked 2026-12-10 |
+| Worktree-per-thread and the five primitives across both products (**practitioner account**) | <https://addyosmani.com/blog/loop-engineering/> | 2026-06-07, checked 2026-12-10 |
+| Agent loops as tool use with environmental feedback, and iteration caps | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, rev. 2026-10-09, checked 2026-12-10 |

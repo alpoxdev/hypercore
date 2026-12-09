@@ -27,7 +27,7 @@ The bare command is a dispatcher, and its routing is printed rather than implied
 | `--classic` | force classic |
 | `--auto` | force orchestrator |
 
-Orchestration is a meta-loop over the same subcommands: it classifies the goal into an archetype, derives a success predicate (a concrete command plus expected result), confirms once, dry-runs the predicate to prove it returns a value, prints its cycle budget, then routes between subcommands until the predicate holds, a plateau is reached (five flat cycles), or a ceiling is hit (default 50 cycles). Ship still requires explicit approval, and the orchestrator never edits code itself.
+Orchestration is a meta-loop over the same subcommands: it classifies the goal into an archetype, derives a success predicate (a concrete command plus expected result), confirms once, dry-runs the predicate to prove it returns a value, prints its cycle budget, then routes between subcommands until the predicate holds with `pending_verify` unset or `false`, a plateau is reached, or a ceiling is hit (default 50 cycles). In `v2.3.01`, predicate satisfaction never reports `CONVERGED` or enters the ship gate while `pending_verify` is `true` — `next-hop` keeps routing to independent verification and `verdict` returns `BLOCKED` (`ship=no`, exit 1). Hitting five flat cycles triggers up to two fork-and-flush rounds (`FORK`, unless `--no-fork`) before reporting `PLATEAU`, without extending the cycle ceiling. Ship still requires explicit approval, and the orchestrator never edits code itself.
 
 Two design consequences: a derived predicate is a proposed contract until a human confirms it, and the confirmation step is what makes the run auditable later. A predicate that cannot be dry-run into a value is not a predicate.
 
@@ -165,20 +165,21 @@ The portability rule follows. Never treat a hook, extension event, or gate that 
 
 ## Handoff and chaining
 
-Do not assume every command writes a handoff. In the pinned upstream v2.3.0 surface, chain commands write `handoff.json` and downstream commands consume it. Local runtimes may use different artifacts.
+Do not assume every command writes a handoff. In the pinned upstream v2.3.01 surface, chain commands write `handoff.json` and downstream commands consume it. Local runtimes may use different artifacts.
 
 A handoff is automatically resumable only when it satisfies [`core-loop.md`](core-loop.md) and [`safety-and-observability.md`](safety-and-observability.md). A summary filename without immutable frontier, explicit candidate, evidence, ownership, cleanup, redaction, and revalidation state is not a resume contract.
 
 ## Sources
 
-> Sources checked 2026-11-03. Upstream behavior is described at release v2.3.0, commit `7bddd056dfd0b0ded8360588d8101b1ecb5c0baa`; the per-runtime hook statement is taken from the repository README at that commit, because `guide/hooks.md` still says guardrails are Claude Code-only.
+> Sources checked 2026-12-10. Upstream behavior is described at release v2.3.01, commit `e3504cd43ba326393b8f273adad8093e0d53d234`; the per-runtime hook statement is taken from the repository README at that commit, because `guide/hooks.md` still says guardrails are Claude Code-only.
 
-- [v2.3.0 release](https://github.com/uditgoenka/autoresearch/releases/tag/v2.3.0)
-- [Pinned README: runtimes, hook coverage, bounded-by-default iterations](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/README.md)
-- [Pinned root skill and router](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/.agents/skills/autoresearch/SKILL.md)
-- [Pinned scenario archetype](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/.agents/skills/autoresearch/scenario.md)
-- [Pinned regression archetype](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/.agents/skills/autoresearch/regression.md)
-- [Pinned chains and handoff behavior](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/guide/chains-and-combinations.md)
-- [Pinned orchestrator mode](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/guide/autoresearch-orchestrator.md)
-- [Pinned hooks reference: defense in depth, fail-open, hook inventory](https://github.com/uditgoenka/autoresearch/blob/7bddd056dfd0b0ded8360588d8101b1ecb5c0baa/guide/hooks.md)
+- [v2.3.01 release](https://github.com/uditgoenka/autoresearch/releases/tag/v2.3.01)
+- [Pinned README: runtimes, hook coverage, bounded-by-default iterations](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/README.md)
+- [Pinned root skill and router](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/.agents/skills/autoresearch/SKILL.md)
+- [Pinned orchestrator script: `pending_verify` gate and fork-and-flush](https://raw.githubusercontent.com/uditgoenka/autoresearch/e3504cd43ba326393b8f273adad8093e0d53d234/.agents/skills/autoresearch/scripts/orchestrate.sh)
+- [Pinned scenario archetype](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/.agents/skills/autoresearch/scenario.md)
+- [Pinned regression archetype](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/.agents/skills/autoresearch/regression.md)
+- [Pinned chains and handoff behavior](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/guide/chains-and-combinations.md)
+- [Pinned orchestrator mode](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/guide/autoresearch-orchestrator.md)
+- [Pinned hooks reference: defense in depth, fail-open, hook inventory](https://github.com/uditgoenka/autoresearch/blob/e3504cd43ba326393b8f273adad8093e0d53d234/guide/hooks.md)
 - [OpenAI skill evaluation guidance](https://developers.openai.com/blog/eval-skills)

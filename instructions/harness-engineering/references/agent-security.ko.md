@@ -8,7 +8,8 @@
 **출처 표기.** 아래 위험 10종은 **OWASP의 것**이다. *OWASP Top 10 for Agentic Applications for 2026*
 으로 공개됐다. 판본명은 "Version 2026"이고 표지 날짜는 2025년 12월, 배포일은 2025-12-09다. 이 문서는
 OWASP의 목록을 그대로 전하고, **하네스 통제** 열 하나를 덧붙인다. 그 열은 이 저장소의 대응이며 OWASP의
-인용이 아니다. 2026-11-03 기준으로 리소스 페이지에는 판본이 하나뿐이고 개정판은 없다.
+인용이 아니다. 2026-12-10 기준으로 리소스 페이지에는 판본이 하나뿐이고 개정판은 없다(OWASP가 2026-11-10에
+동반 구축·방어 지침인 *Securing Agentic Applications V2*를 냈지만 Top 10 목록 자체는 개정하지 않았다).
 
 **인용 태도.** OWASP는 문서 앞머리의 서한에서 `Least-Agency`와 `strong observability` 두 가지 생각을
 제시하지만, 그것을 "원칙(principle)"이라고 부르지 않는다. 문서 전체에 그 단어가 나오지 않는다. "두 가지
@@ -73,7 +74,7 @@ OWASP가 최소 자율을 적용한 예로 든 문장은 ASI02 완화 목록에 
 
 ## 위험들이 공통으로 갖는 것
 
-ASI01~ASI10을 가로질러 한 가지 패턴이 반복된다. 많은 실패가 **정체성과 인가 문제로 위장**해 있다.
+ASI01∼ASI10을 가로질러 한 가지 패턴이 반복된다. 많은 실패가 **정체성과 인가 문제로 위장**해 있다.
 목표 탈취는 에이전트가 신뢰된 오케스트레이션과 신뢰할 수 없는 데이터를 구분하지 못할 때 성공한다.
 도구 오용은 인가를 도구가 아니라 에이전트에서 검사할 때 성공한다. 통제 이탈 에이전트는 검증된
 정체성에 묶인 행동 기준선이 없을 때 성공한다.
@@ -89,8 +90,7 @@ ASI01~ASI10을 가로질러 한 가지 패턴이 반복된다. 많은 실패가 
 
 ## 2026년 하네스 문헌이 보태는 것
 
-OWASP는 위험을 열거한다. 2026년 벤더 하네스 문헌은 그 목록이 비스듬히만 가리키는 통제 두 가지를
-제시한다.
+OWASP는 위험을 열거한다. 2026년 하네스 보안 문헌은 그 목록이 비스듬히만 가리키는 구조적 통제를 보탠다.
 
 - **하네스와 연산을 분리한다** (ASI01, ASI05). OpenAI의 Agents SDK 발표에서 인용한다.
 
@@ -109,9 +109,23 @@ OWASP는 위험을 열거한다. 2026년 벤더 하네스 문헌은 그 목록�
   발동할 때 작업을 파괴하는 격리 통제는 결국 필요로 하는 사람이 꺼 버린다. 그래서 내구성은 별도
   관심사가 아니라 보안 논증의 일부다.
 
+- **승인 프롬프트 대신 격리를 우선한다** (ASI02, ASI05, ASI09). Anthropic의 격리 보고(`2026-05-25`,
+  `2026-11-13` 갱신)는 승인 피로(사용자가 권한 프롬프트의 약 93%를 승인), OS 샌드박스의 권한 프롬프트
+  84% 감소, 신뢰 대화상자 이전 설정·훅 실행 위험, 그리고 송신 허용 목록이 능력 부여로 작동하는 문제
+  (예: 허용된 `api.anthropic.com`에 공격자 키로 데이터를 반출)를 보고한다.
+
+- **신뢰할 수 있는 결정적 제어 평면과 비신뢰 에이전트 실행을 분리한다** (ASI01, ASI03, ASI05).
+  OpenAI의 상시 에이전트 보안 아키텍처(`2026-11-12`)는 신뢰 제어 평면과 비신뢰 LLM 실행을 4축 샌드박스
+  (네트워크·작업공간·프로세스·비밀 브로커)로 가르고, 자동 검토 보조 에이전트와 분리된 에이전트 정체성·
+  서비스 계정을 둔다.
+
+- **관측성과 대화록 뷰어를 보안 핵심 인프라로 다룬다** (ASI06, ASI09). METR(`2026-10-06`)은 에이전트
+  출력과 대화록이 오동작을 은폐하거나 검토 뷰어를 공격할 수 있는 비신뢰 입력임을 보였다. 로그는 에이전트
+  쓰기 경계 밖에 불변으로 저장하고 비신뢰 모드로 렌더링해야 한다.
+
 ## Sources
 
-> 확인 2026-11-03.
+> 확인 2026-12-10.
 
 **등급 어휘.** 이 디렉터리의 모든 출처 표가 쓰는 하나의 닫힌 집합이다. [`../HARNESS_ENGINEERING.ko.md`](../HARNESS_ENGINEERING.ko.md)의 `## Sources`를 본다.
 
@@ -120,7 +134,8 @@ OWASP는 위험을 열거한다. 2026년 벤더 하네스 문헌은 그 목록�
 | 위험 10종의 제목, 위에 인용한 두 생각, `Least Agency and Least Privilege for Tools` 완화 항목, 그리고 요약 격자가 ASI02·ASI03에 `&`를 쓴다는 점 | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> (문서 PDF는 이 페이지에서 연결되며, 페이지와 PDF 모두 로그인 없이 응답한다) | PRIMARY |
 | 판본명 "Version 2026", 표지 날짜 2025년 12월, 배포일 2025-12-09, 개정판 부재 | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> | PRIMARY |
 | 짝을 이루는 *Agentic AI Threats and Mitigations* 분류와 그 별도 버전 관리 | <https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/> | PRIMARY |
-| 하네스/연산 분리, 자격증명 격리, 상태 외부화를 통한 내구성 | <https://openai.com/index/the-next-evolution-of-the-agents-sdk> | VENDOR |
-
-이 파일의 이전 판은 OWASP 페이지가 초록만 반환한다고 보고 원칙 진술과 위험 목록을 3자 요약 하나에
-의존했다. 문서는 로그인 없이 받을 수 있으므로, 제목과 인용문에 그 요약이 더는 필요하지 않다.
+| 동반 구축·방어 지침 *Securing Agentic Applications V2*(`2026-11-10`) | <https://genai.owasp.org/resource/securing-agentic-applications-v2/> | PRIMARY |
+| 하네스/연산 분리, 자격증명 격리, 상태 외부화를 통한 내구성 | <https://openai.com/index/the-next-evolution-of-the-agents-sdk/> | VENDOR |
+| 격리 우선 통제: 약 93% 승인 피로, OS 샌드박스의 프롬프트 84% 감소, 신뢰 대화상자 전 설정·훅 위험, 능력 부여로서의 송신 허용 목록(`2026-05-25`, `2026-11-13` 갱신) | <https://www.anthropic.com/research/how-we-contain-claude> | VENDOR |
+| 상시 에이전트 보안: 신뢰 제어 평면과 비신뢰 LLM 실행 분리, 4축 샌드박스(네트워크·작업공간·프로세스·비밀 브로커), 자동 검토 보조 에이전트, 분리 정체성(`2026-11-12`) | <https://developers.openai.com/blog/securing-persistent-agents-like-openclaw-at-openai> | VENDOR |
+| 에이전트 대화록·출력은 비신뢰 입력이며 관측성과 검토 뷰어는 보안 핵심 인프라다(`2026-10-06`) | <https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/> | PRIMARY |

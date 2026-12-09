@@ -53,10 +53,10 @@
 
 ## Sources
 
-> Checked 2026-11-23.
+> 확인 2026-12-10.
 
-| Claim | Source | Grade |
+| 주장 | 출처 | 등급 |
 |---|---|---|
-| 채점기가 확인하는 선언 줄, 상태 파일, 마무리 체크리스트 계약 | 이 저장소의 `skills/hyper/SKILL.md`, `skills/hyper-debug/SKILL.md`, `skills/hyper-debug/rules/working-loop.md` | `REPO` |
-| 사례마다 반복 실행하고 행동 검사와 종단 결과를 분리함 | [`measurement.ko.md`](measurement.ko.md), [`../HARNESS_ENGINEERING.ko.md`](../HARNESS_ENGINEERING.ko.md) | `REPO` |
-| omp와 Codex 플래그 | 2026-11-23에 실행한 `omp --help`(omp v19.1.1)와 `codex exec --help` | `REPO` |
+| 채점기가 확인하는 선언 줄, 상태 파일, 마무리 체크리스트 계약 | 이 저장소의 `skills/hyper/SKILL.md`, `skills/hyper-debug/SKILL.md`, `skills/hyper-debug/rules/working-loop.md` | REPO |
+| 사례마다 반복 실행하고 행동 검사와 종단 결과를 분리함 | [`measurement.ko.md`](measurement.ko.md), [`../HARNESS_ENGINEERING.ko.md`](../HARNESS_ENGINEERING.ko.md) | REPO |
+| omp와 Codex 플래그 | 2026-11-23에 실행한 `omp --help`(omp v19.1.1)와 `codex exec --help` | REPO |

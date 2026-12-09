@@ -170,13 +170,13 @@ Conditions for completion:
 
 | # | Source | Publisher | URL | Published/updated | Checked | Grade |
 |---:|---|---|---|---|---|---|
-| 1 | Agent Control Standard (ACS) | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agent-control-standard-acs/> | 2026-09-01 | checked 2026-11-03 | S |
-| 2 | OWASP Top 10 for Agentic Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> | 2025-12-09 | checked 2026-11-03 | S |
-| 3 | Agentic AI – Threats and Mitigations | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/> | 2025-02-17; PDF v1.1 2025-12 | checked 2026-11-03 | S |
-| 4 | OWASP Top 10 for LLM Applications 2026, LLM01 prompt injection | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | checked 2026-11-03 | S |
-| 5 | Designing AI agents to resist prompt injection (source/sink analysis) | OpenAI | <https://openai.com/index/designing-agents-to-resist-prompt-injection/> | 2026-03-11 | checked 2026-11-03 | S |
-| 6 | Mitigate jailbreaks and prompt injections (untrusted content in tool results, screening tool output) | Anthropic | <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks> | not stated | checked 2026-11-03 | S |
-| 7 | ATLAS knowledge base, LLM prompt injection technique family | MITRE | <https://atlas.mitre.org/> | v2026.10, 2026-10-28 | checked 2026-11-03 | S |
-| 8 | Demystifying evals for AI agents (transcript review, isolated trials) | Anthropic | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> | 2026-01-09 | checked 2026-11-03 | S |
+| 1 | Agent Control Standard (ACS) | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agent-control-standard-acs/> | 2026-09-01 | checked 2026-12-10 | S |
+| 2 | OWASP Top 10 for Agentic Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> | 2025-12-09 | checked 2026-12-10 | S |
+| 3 | Agentic AI – Threats and Mitigations | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/> | 2025-02-17; PDF v1.1 2025-12 | checked 2026-12-10 | S |
+| 4 | OWASP Top 10 for LLM Applications 2026, LLM01 prompt injection | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | checked 2026-12-10 | S |
+| 5 | Designing AI agents to resist prompt injection (source/sink analysis) | OpenAI | <https://openai.com/index/designing-agents-to-resist-prompt-injection/> | 2026-03-11 | checked 2026-12-10 | S |
+| 6 | Mitigate jailbreaks and prompt injections (untrusted content in tool results, screening tool output) | Anthropic | <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks> | not stated | checked 2026-12-10 | S |
+| 7 | ATLAS knowledge base, LLM prompt injection technique family (`AML.T0051.000/.001/.002`) | MITRE | <https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.11> | v2026.11, 2026-11-27 | checked 2026-12-10 | S |
+| 8 | Demystifying evals for AI agents (transcript review, isolated trials) | Anthropic | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> | 2026-01-09 | checked 2026-12-10 | S |
 
 The runtime-control properties in §4 are quoted from the OWASP ACS description; the source/sink requirement in §7.1 and the classifier limitation in §7 are OpenAI's published framing; the transcript-review rule in §3 follows Anthropic's eval guidance. Each is restated here as an internal checklist, not as vendor policy.

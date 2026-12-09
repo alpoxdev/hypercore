@@ -97,7 +97,7 @@ Claim → Risk → Evidence → Verification → Result → Caveat
 | 공식 문서/표준/법령/API reference | 강함 | 기술·제품·정책 claim의 1차 근거 |
 | 로컬 테스트/재현 로그 | 강함 | repo-local behavior claim의 1차 근거 |
 | GitHub release/commit/permalink | 강함 | 버전·구현 history 근거 |
-| 신뢰 기관 리포트/논문 | 중~강 | 시장/연구 claim, 방법론 확인 필요 |
+| 신뢰 기관 리포트/논문 | 중∼강 | 시장/연구 claim, 방법론 확인 필요 |
 | 자사 제품 밖을 다루는 벤더 해설, 제3자 블로그 | 중 | 맥락 보조, 편향 caveat 필요 |
 | 검색 snippet/model summary | 약함 | 후보 단서만. 최종 근거 금지 |
 
@@ -199,10 +199,10 @@ agent/tool workflow 검증은 [`references/agent-tool-validation.ko.md`](referen
 
 | # | 출처 | 발행 | URL | 발행·갱신일 | 확인일 | 등급 |
 |---:|---|---|---|---|---|---|
-| 1 | Demystifying evals for AI agents | Anthropic | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> | 2026-01-09 | 확인 2026-11-03 | S |
-| 2 | Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations | Evan Miller, arXiv:2411.00640 | <https://arxiv.org/abs/2411.00640> | 2024-11-01 | 확인 2026-11-03 | S |
-| 3 | Evaluation best practices | OpenAI | <https://developers.openai.com/api/docs/guides/evaluation-best-practices> | 표기 없음 | 확인 2026-11-03 | S |
-| 4 | Agent Control Standard (ACS) | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agent-control-standard-acs/> | 2026-09-01 | 확인 2026-11-03 | S |
-| 5 | OWASP Top 10 for LLM Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | 확인 2026-11-03 | S |
+| 1 | Demystifying evals for AI agents | Anthropic | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> | 2026-01-09 | 확인 2026-12-10 | S |
+| 2 | Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations | Evan Miller, arXiv:2411.00640 | <https://arxiv.org/abs/2411.00640> | 2024-11-01 | 확인 2026-12-10 | S |
+| 3 | Evaluation best practices | OpenAI | <https://developers.openai.com/api/docs/guides/evaluation-best-practices> | 표기 없음 | 확인 2026-12-10 | S |
+| 4 | Agent Control Standard (ACS) | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agent-control-standard-acs/> | 2026-09-01 | 확인 2026-12-10 | S |
+| 5 | OWASP Top 10 for LLM Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | 확인 2026-12-10 | S |
 
-출처 1~3은 §7의 trial, 채점, 보고 요구를 뒷받침하며 [`references/evaluation-design.ko.md`](references/evaluation-design.ko.md)에서 더 자세히 다룬다. 출처 4~5는 agent trace와 방어 층 기록 요구를 뒷받침한다. 이 출처들이 제시한 수치는 각자의 현장 보고와 논문이며 이 문서에서 독립 재현한 값이 아니다. OpenAI 평가 문서는 발행일이나 갱신일을 표시하지 않으므로 이 저장소가 확인한 날짜로 인용한다.
+출처 1∼3은 §7의 trial, 채점, 보고 요구를 뒷받침하며 [`references/evaluation-design.ko.md`](references/evaluation-design.ko.md)에서 더 자세히 다룬다. 출처 4∼5는 agent trace와 방어 층 기록 요구를 뒷받침한다. 이 출처들이 제시한 수치는 각자의 현장 보고와 논문이며 이 문서에서 독립 재현한 값이 아니다. OpenAI 평가 문서는 발행일이나 갱신일을 표시하지 않으므로 이 저장소가 확인한 날짜로 인용한다.

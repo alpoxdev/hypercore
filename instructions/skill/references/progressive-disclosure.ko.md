@@ -12,7 +12,7 @@ Progressive disclosure는 skill의 핵심 설계 원리입니다. Agent가 모�
 | Activation | `SKILL.md` 전체 | 핵심 workflow와 계약 실행 |
 | Execution | `references/`, `scripts/`, `assets/` | 상세 지식과 도구를 필요할 때 사용 |
 
-Anthropic 플랫폼 문서는 단계별 비용을 숫자로 밝힙니다. Metadata는 skill마다 약 **100토큰**으로 항상 로드되고, 본문은 트리거 시 로드되며 **5k 토큰 미만**을 유지해야 하고, 묶인 리소스는 읽기 전까지 비용이 없습니다. 스크립트는 예외를 증명하는 사례입니다. 스크립트 코드는 컨텍스트에 들어가지 않고 출력만 들어갑니다(<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>, 확인 2026-11-03).
+Anthropic 플랫폼 문서는 단계별 비용을 숫자로 밝힙니다. Metadata는 skill마다 약 **100토큰**으로 항상 로드되고, 본문은 트리거 시 로드되며 **5k 토큰 미만**을 유지해야 하고, 묶인 리소스는 읽기 전까지 비용이 없습니다. 스크립트는 예외를 증명하는 사례입니다. 스크립트 코드는 컨텍스트에 들어가지 않고 출력만 들어갑니다(<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>, 확인 2026-12-10).
 
 ## 2. `SKILL.md`에 남길 것
 
@@ -24,7 +24,7 @@ Anthropic 플랫폼 문서는 단계별 비용을 숫자로 밝힙니다. Metada
 - 지원 파일을 언제 읽을지 알려주는 안내
 - 검증과 정지 조건
 
-Gotcha가 여기 들어오는 이유는 분명합니다. Gotcha는 합리적 가정을 뒤집는 환경 사실이고, 별도 참조 파일은 agent가 그 상황을 알아보고 읽어야만 도움이 됩니다. 알아볼 계기가 없다면 그 수정은 `SKILL.md`에 있어야 합니다(<https://agentskills.io/skill-creation/best-practices>, 확인 2026-11-03).
+Gotcha가 여기 들어오는 이유는 분명합니다. Gotcha는 합리적 가정을 뒤집는 환경 사실이고, 별도 참조 파일은 agent가 그 상황을 알아보고 읽어야만 도움이 됩니다. 알아볼 계기가 없다면 그 수정은 `SKILL.md`에 있어야 합니다(<https://agentskills.io/skill-creation/best-practices>, 확인 2026-12-10).
 
 ## 3. 아래로 내릴 것
 
@@ -101,24 +101,24 @@ Run `scripts/validate-skill.sh` when the skill includes scripts, generated asset
 |---|---|---|
 | Agent Skills spec | 규정 없음. client가 결정 | 동작이 정의되지 않음 |
 | Codex | 모델 컨텍스트의 2%, 크기를 모를 때는 8,000자. `skills.max_context_tokens`로 최대 10,000토큰까지 상향 | 설명을 먼저 줄이고, 일부 skill을 경고와 함께 목록에서 뺄 수 있음 |
-| Claude Code | 모델 컨텍스트의 1%. 항목당 `description`과 `when_to_use`를 합쳐 1,536자 | 호출 빈도가 낮은 skill부터 설명을 버림 |
-| Anthropic API | 요청당 skill 최대 20개 | 요청이 거부됨. skill을 합치거나 세트를 나눠 라우팅해야 함 |
+| Claude Code | 모델 컨텍스트의 1%. 항목당 `description`과 `when_to_use`를 합쳐 1,536자 | 호출 빈도가 낮은 skill부터 설명을 버림. 자동 압축 뒤 다시 붙는 skill은 각 5,000토큰, 합계 25,000토큰까지만 유지됨 |
+| Anthropic API | 요청당 skill 최대 20개(Skills API GA, beta 헤더 불필요) | 요청이 거부됨. skill을 합치거나 세트를 나눠 라우팅해야 함 |
 
-작성에 주는 결론은 세 가지입니다. 트리거를 첫 문장에 두고, 뒷부분은 영영 보이지 않을 수 있다고 가정하며, 설치 개수를 공짜 자원이 아니라 예산으로 봅니다. Claude Code의 `/skill-doctor`와 `/doctor`는 skill마다 드는 비용과 한 번도 호출되지 않은 skill을 보고하고(<https://code.claude.com/docs/en/skills>, 확인 2026-11-03), Codex의 `[[skills.config]]`는 skill을 삭제하지 않고 끕니다.
+작성에 주는 결론은 세 가지입니다. 트리거를 첫 문장에 두고, 뒷부분은 영영 보이지 않을 수 있다고 가정하며, 설치 개수를 공짜 자원이 아니라 예산으로 봅니다. Claude Code의 `/skill-doctor`와 `/doctor`는 skill마다 드는 비용과 한 번도 호출되지 않은 skill을 보고하고(<https://code.claude.com/docs/en/skills>, 확인 2026-12-10), Codex의 `[[skills.config]]`는 skill을 삭제하지 않고 끕니다.
 
 ## Sources
 
-> 링크는 다시 읽고 확인 2026-11-03.
+> 링크는 다시 읽고 확인 2026-12-10.
 
 | 주장 | 출처 |
 |---|---|
 | 500줄·5,000토큰 disclosure 예산, `SK-D-1`·`SK-D-2`의 삭제 판단 질문, gotcha 배치 규칙 | <https://agentskills.io/skill-creation/best-practices> |
 | 3단계 모델(metadata → 전체 지시 → 참조 파일), 참조 한 단계 깊이 규칙 | <https://agentskills.io/specification> |
 | Skill당 metadata 약 100토큰, 5k 토큰 미만 본문, 스크립트 출력만 컨텍스트에 들어가는 점 | <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview> |
-| API 요청당 20개 제한 | <https://platform.claude.com/docs/en/build-with-claude/skills-guide> |
+| Skills API GA 상태(beta 헤더 불필요)와 API 요청당 20개 제한 | <https://platform.claude.com/docs/en/build-with-claude/skills-guide> |
 | 98개 중 92개 무효과 결과와 `SK-D-3`의 템플릿 고정 실패 양상 | <https://arxiv.org/abs/2603.15401> |
 | Codex 컨텍스트 2%/8,000자 목록 예산, `skills.max_context_tokens`, `[[skills.config]]` | <https://learn.chatgpt.com/docs/build-skills> |
-| Claude Code 컨텍스트 1% 목록 예산, 항목당 1,536자 제한, 호출 빈도 낮은 순서로 버리는 동작, `/skill-doctor` | <https://code.claude.com/docs/en/skills> |
+| Claude Code 컨텍스트 1% 목록 예산, 항목당 1,536자 제한, 호출 빈도 낮은 순서로 버리는 동작, 자동 압축 뒤 재부착 상한(5,000/25,000토큰), `/skill-doctor` | <https://code.claude.com/docs/en/skills> |
 
 ### 근거 등급
 

@@ -206,7 +206,7 @@ This repository already had two competing placements for eval material; adding a
 
 ## Sources
 
-> Links re-read and re-checked 2026-11-03.
+> Links re-read and re-checked 2026-12-10.
 
 | Claim | Source |
 |---|---|

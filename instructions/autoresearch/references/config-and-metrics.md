@@ -147,7 +147,7 @@ Delete streak rules such as “the same candidate wins three times.” Convergen
 
 ## Sources
 
-> Checked 2026-11-03.
+> Checked 2026-12-10.
 
 | Claim | Source | Grade |
 |---|---|---|

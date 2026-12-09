@@ -89,11 +89,11 @@ They meet at exactly one place, and it is worth designing deliberately.
 
 ## Sources
 
-> Links checked 2026-11-03: all were opened and read in full, and all resolve without a redirect.
+> Links checked 2026-12-10: all were opened and read in full, and all resolve without a redirect.
 
 | Claim | Source | Published / updated |
 |---|---|---|
-| GraphRAG: LLM-built entity graph plus community summaries; global sensemaking questions; 1M-token corpora; comprehensiveness and diversity | <https://arxiv.org/abs/2404.16130> | 2024-04-24 |
+| GraphRAG: LLM-built entity graph plus community summaries; global sensemaking questions; 1M-token corpora; comprehensiveness and diversity | <https://arxiv.org/abs/2404.16130> | v1 2024-04-24, v2 2025-02-19 |
 | Evidence graph with typed edges, hashed staleness detection, benchmark numbers and caveats, "evidence navigation" | <https://www.langchain.com/blog/building-agent-memory-openwiki-graphs> | 2026-10-28 |
 | RepoGraph: line-level nodes, dependency edges, repository-wide navigation | <https://arxiv.org/abs/2410.14684> | v1 2024-10-03, v2 2025-03-18 |
 | Execution graph vs knowledge graph: lifetime, purpose, and the disclaimer that they share a word | <https://www.puppygraph.com/learn/graph-engineering> | 2026-08-24 |
