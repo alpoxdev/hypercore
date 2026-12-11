@@ -6,3 +6,12 @@ hyper-pptx inventory,story,spec,render,images,package,delivery
 hyper-prd mode,platform,context,questions,stories,validation,handoff
 hyper-report brief,sources,source,formats,layout,delivery
 hyper-documentation mode,sources,scope,artifact,checks,verdict
+hyper-cleanup scope,baseline,ladder,proof,replay,diff
+hyper-debate optin,round1,round2,round3,bundle,approval,plan
+hyper-debug scope,repro,class,hypotheses,probe,toggle,fix,cleanup,result
+hyper-feedback items,map,decision,changes,checks,report
+hyper-issue mode,facts,duplicates,draft,tracker,batch,handoff
+hyper-review target,identity,commands,matrix,reviewer,verdict,recheck,report
+hyper-tdd oracle,coverage,red,green,replay
+hyper-loop goals,active,proof,gate,freshness,report
+hyper-mass scope,graph,preflight,run,recovery,verifier
