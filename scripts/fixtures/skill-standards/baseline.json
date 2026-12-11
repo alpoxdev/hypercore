@@ -7,9 +7,7 @@
     "hyper-architecture": {},
     "hyper-browsing": {},
     "hyper-database": {},
-    "hyper-design": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-design": {},
     "hyper-documentation": {},
     "hyper-docx": {},
     "hyper-execute": {},
@@ -19,9 +17,7 @@
     "hyper-google-tagmanager": {},
     "hyper-debate": {},
     "hyper-handoff": {},
-    "hyper-imagegen": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-imagegen": {},
     "hyper-interview": {},
     "hyper-issue": {},
     "hyper-mass": {},
