@@ -6,9 +6,7 @@
     },
     "hyper-architecture": {},
     "hyper-browsing": {},
-    "hyper-database": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-database": {},
     "hyper-design": {
       "FRONTMATTER_TRIGGER": 1
     },
@@ -17,9 +15,7 @@
     "hyper-execute": {},
     "hyper-excel": {},
     "hyper-feedback": {},
-    "hyper-git": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-git": {},
     "hyper-google-tagmanager": {},
     "hyper-debate": {},
     "hyper-handoff": {},
@@ -29,9 +25,7 @@
     "hyper-interview": {},
     "hyper-issue": {},
     "hyper-mass": {},
-    "hyper-mcp": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-mcp": {},
     "hyper-plan": {
       "CROSS_SKILL_REFERENCE": 9
     },
@@ -43,12 +37,8 @@
     "hyper-skill": {},
     "hyper-decision": {},
     "hyper-prd": {},
-    "hyper-deploy": {
-      "FRONTMATTER_TRIGGER": 1
-    },
-    "hyper-google-analytics": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-deploy": {},
+    "hyper-google-analytics": {},
     "hyper-diagram": {},
     "hyper-debug": {},
     "hyper-loop": {},
