@@ -726,6 +726,51 @@
         }
       },
       "behaviorContractId": "hyper--hyper-workflow-state"
+    },
+    {
+      "path": "skills/hyper-plan/scripts/verify-plan.sh",
+      "family": "hyper-plan",
+      "legacyOrigin": "authored-sh",
+      "sourcePreimage": {
+        "baselineAbsence": {
+          "baselineRef": "990359457e2ccbf2bd4bb65065037d456c5940bc",
+          "path": "skills/hyper-plan/scripts/verify-plan.sh",
+          "absent": true
+        }
+      },
+      "usage": "verify-plan",
+      "behavior": "plan-verification",
+      "behaviorContractId": "hyper-plan--verify-plan"
+    },
+    {
+      "path": "skills/hyper-execute/scripts/verify-run.sh",
+      "family": "hyper-execute",
+      "legacyOrigin": "authored-sh",
+      "sourcePreimage": {
+        "baselineAbsence": {
+          "baselineRef": "990359457e2ccbf2bd4bb65065037d456c5940bc",
+          "path": "skills/hyper-execute/scripts/verify-run.sh",
+          "absent": true
+        }
+      },
+      "usage": "verify-run",
+      "behavior": "execution-verification",
+      "behaviorContractId": "hyper-execute--verify-run"
+    },
+    {
+      "path": "skills/hyper-architecture/scripts/verify-tracks.sh",
+      "family": "hyper-architecture",
+      "legacyOrigin": "authored-sh",
+      "sourcePreimage": {
+        "baselineAbsence": {
+          "baselineRef": "990359457e2ccbf2bd4bb65065037d456c5940bc",
+          "path": "skills/hyper-architecture/scripts/verify-tracks.sh",
+          "absent": true
+        }
+      },
+      "usage": "verify-tracks",
+      "behavior": "track-verification",
+      "behaviorContractId": "hyper-architecture--verify-tracks"
     }
   ],
   "forbiddenDetectorReferences": {

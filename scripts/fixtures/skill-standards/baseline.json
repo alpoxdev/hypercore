@@ -4,9 +4,7 @@
       "FRONTMATTER_TRIGGER": 1,
       "CROSS_SKILL_REFERENCE": 1735
     },
-    "hyper-architecture": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-architecture": {},
     "hyper-browsing": {
       "FRONTMATTER_TRIGGER": 1
     },
@@ -20,9 +18,7 @@
       "FRONTMATTER_TRIGGER": 1
     },
     "hyper-docx": {},
-    "hyper-execute": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-execute": {},
     "hyper-excel": {},
     "hyper-feedback": {},
     "hyper-git": {
@@ -43,7 +39,6 @@
       "FRONTMATTER_TRIGGER": 1
     },
     "hyper-plan": {
-      "FRONTMATTER_TRIGGER": 1,
       "CROSS_SKILL_REFERENCE": 9
     },
     "hyper-report": {},
