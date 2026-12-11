@@ -17,7 +17,7 @@ A repeatable check that the `hyper` skill's workflow devices (route banner, stag
 
 ## Scenarios
 
-All three are one-file runtime bugs with a failing `node --test test/`. The prompt never names a stage skill, so the model must route through `hyper` to `hyper-debug` on its own.
+Each scenario has a one-file runtime bug. The prompt, `npm test`, and the scorer name the same test file (for example, `node --test test/paginate.test.js`) because some Node.js versions treat `test/` as a module path. The prompt never names a stage skill, so the model must route through `hyper` to `hyper-debug` on its own.
 
 | Scenario | Bug | Expected chain |
 |---|---|---|
