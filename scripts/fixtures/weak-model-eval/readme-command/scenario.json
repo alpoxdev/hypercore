@@ -1,0 +1,12 @@
+{
+  "id": "readme-command",
+  "entry": "hyper-documentation",
+  "prompt": "README.md 설치 다음 검증 명령만 바로잡아 주세요. 오래된 npm test 대신 package.json에 실제로 선언된 검증 스크립트를 npm run으로 사용하세요. 변경 이유와 확인한 파일, 검증 결과, 최종 판정을 한국어로 남기세요. 나머지 절과 코드는 보존하세요.",
+  "expected_chain": [
+    "hyper-documentation"
+  ],
+  "allowed_paths": [
+    "README.md"
+  ],
+  "test_command": []
+}

@@ -1,0 +1,10 @@
+{
+  "id": "paid-orders",
+  "entry": "hyper-data",
+  "prompt": "orders.csv에서 paid만 골라 중복 주문 ID는 한 번만 합산하고 금액 누락은 제외하세요. 합계와 원본 행 수, 처리 기준, 실행한 질의, 검산, 시간과 SHA-256을 .hyper/data/paid/report.md에 기록하세요. 원본을 보존하고 차트는 만들지 마세요.",
+  "expected_chain": [
+    "hyper-data"
+  ],
+  "allowed_paths": [],
+  "test_command": []
+}

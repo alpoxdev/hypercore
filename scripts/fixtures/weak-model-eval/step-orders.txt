@@ -1,0 +1,8 @@
+hyper-docx scope,doctor,source,document,verify,layout,reader,delivery
+hyper-excel baseline,scope,workbook,digests,readback,delivery
+hyper-hwp format,match,operation,copy,roundtrip,result
+hyper-pdf request,route,output,checks,repair,delivery
+hyper-pptx inventory,story,spec,render,images,package,delivery
+hyper-prd mode,platform,context,questions,stories,validation,handoff
+hyper-report brief,sources,source,formats,layout,delivery
+hyper-documentation mode,sources,scope,artifact,checks,verdict

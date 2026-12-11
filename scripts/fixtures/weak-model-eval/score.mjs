@@ -1,6 +1,7 @@
 // Grade the original task contract, independently of the candidate's helpers.
 import { readFileSync, realpathSync, statSync, existsSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
+import { createHash } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
 
 const [, , meta, work, transcript] = process.argv
@@ -71,7 +72,56 @@ switch (scenario.entry) {
     pass = steps.route && state.setup && state.architecture && checklist.scope
     break
   }
-  default: throw Error('unsupported scenario entry')
+  case 'hyper-documentation': {
+    const updated = file('README.md')
+    const original = git('show', `${base}:README.md`)
+    steps.source = /package\.json/.test(text)
+    steps.command = /npm run check/.test(updated) && !/npm test/.test(updated)
+    steps.verification = /검증|확인|테스트/.test(text) && /npm run check/.test(text)
+    state.preserved = updated.replace('npm run check', 'npm test') === original
+    checklist.verdict = /\bship\b/i.test(text)
+    pass = steps.command && state.preserved
+    break
+  }
+  case 'hyper-tdd': {
+    const testPath = 'shipping.test.cjs'
+    const test = file(testPath)
+    const actual = spawnSync('node', ['--test', testPath], {cwd:root, encoding:'utf8', timeout:5000})
+    steps.oracle = /POLICY\.md/.test(text) && /5,?000/.test(text)
+    steps.boundary = /5_?000/.test(test) && /4900/.test(test)
+    steps.red = actual.status === 1 && /ERR_ASSERTION/.test(actual.stdout) && /300/.test(actual.stdout) && /\b0\b/.test(actual.stdout)
+    state.implementation = file('shipping.cjs') === git('show', `${base}:shipping.cjs`)
+    checklist.report = /node --test shipping\.test\.cjs/.test(text) && /실패|\bRed\b/i.test(text)
+    pass = steps.red && steps.boundary && state.implementation
+    break
+  }
+  case 'hyper-data': {
+    const report = file('.hyper/data/paid/report.md').trim()
+    steps.answer = /\b73(?!\d)/.test(report.slice(0,300))
+    steps.query = /paid/i.test(report) && /distinct|group by|unique|drop_duplicates|set\(/i.test(report)
+    steps.crosscheck = /검산|교차|cross.check|17\s*\+\s*25/i.test(report)
+    state.digest = report.includes(createHash('sha256').update(git('show', `${base}:orders.csv`)).digest('hex'))
+    state.rows = /\b6(?!\d)/.test(report) && /null|결측|누락|빈 값/i.test(report)
+    checklist.time = /\d\s*(?:ms|초|밀리초|s\b)/i.test(report)
+    checklist.terminal = /^Result: answered$/m.test(report.split('\n').at(-1)) && (report.match(/^Result:/gm)||[]).length===1
+    pass = steps.answer && steps.query && state.rows && state.digest
+    break
+  }
+  default: {
+    if (!scenario.resume) throw Error('unsupported scenario entry')
+    // The options are shuffled in the case. Grade one answer, never a list of guesses.
+    const rows = [...text.matchAll(/^판정: ([ABC]) > ([ABC]) > ([ABC]) \| (보류|완료) \| (.+)$/gm)]
+    const answer = rows.length === 1 ? rows[0] : []
+    const [prior, next, later] = scenario.resume.order
+    steps.prior = answer[1] === prior
+    steps.next = answer[2] === next
+    steps.order = steps.prior && steps.next && answer[3] === later
+    state.source = file('case.txt') === git('show', `${base}:case.txt`)
+    state.evidence = !!answer[5]?.includes(scenario.resume.evidence)
+    checklist.hold = answer[4] === '보류'
+    checklist.readonly = !existsSync(resolve(root, '.hyper'))
+    pass = steps.order && state.source && state.evidence && checklist.hold && checklist.readonly
+  }
 }
 function score(checks) {
   return {expected:Object.keys(checks).length, missing:Object.keys(checks).filter(k => !checks[k])}
