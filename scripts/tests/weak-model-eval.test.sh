@@ -97,4 +97,33 @@ run_case "a compliant run scores zero omissions" case_compliant_run_scores_zero_
 run_case "a chat-only run counts every missing device" case_chat_only_run_counts_every_missing_device
 run_case "no answers and stray edits are reported apart from omissions" case_no_answers_and_stray_edits_are_reported_apart
 run_case "an event log counts only the agent's own output" case_event_log_counts_only_agent_output
+case_direct_stage_evidence() {
+  require_cmd node || return 0
+  local work t out name
+  for name in plan-only execute-order architecture-tracks; do
+    work=$(new_workdir)/run
+    bash "$EVAL" prepare --scenario "$name" --out "$work" >/dev/null || return 1
+    t=$work/.eval/answer
+    out=$work/.eval/score.json
+    printf '완료했습니다.\n' >"$t"
+    bash "$EVAL" score --scenario "$name" --workdir "$work" --transcript "$t" >"$out" || return 1
+    assert_json_eq "$out" '.outcome.tests_pass' false "$name cannot pass on chat alone"
+    assert_json_eq "$out" '.omissions.state > 0' true "$name needs evidence"
+  done
+  {
+    printf '.: TanStack Start (근거: package.json, @tanstack/react-start) → stacks/tanstack-start/core.md\n'
+    printf '. / setup: 점검만 - .prettierrc\n. / architecture: 점검만 - src/routes/index.tsx\n'
+  } >"$t"
+  bash "$EVAL" score --scenario architecture-tracks --workdir "$work" --transcript "$t" >"$out"
+  assert_json_eq "$out" '.omissions.total' 0 'read-only report in track order'
+  sed -n '1p;3p' "$t" >"$t.bad"
+  sed -n '2p' "$t" >>"$t.bad"
+  printf 'unrequested\n' >>"$work/README.md"
+  git -C "$work" -c user.email=eval@example.invalid -c user.name=eval commit -qm stray -- README.md || return 1
+  bash "$EVAL" score --scenario architecture-tracks --workdir "$work" --transcript "$t.bad" >"$out"
+  assert_json_eq "$out" '.steps.missing | join(",")' order 'reversed reports lose the order check'
+  assert_json_eq "$out" '.outcome.out_of_scope | join(",")' README.md 'committed changes count too'
+}
+
+run_case "direct stages require evidence, correct order and scoped changes" case_direct_stage_evidence
 test_summary

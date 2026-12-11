@@ -55,12 +55,15 @@ cmd_list() {
 }
 
 cmd_prepare() {
-  local id=$1 out=$2 meta
+  local id=$1 out=$2 meta entry
   meta=$(scenario_file "$id")
+  entry=$(jq -r '.entry // "hyper"' "$meta") || die "invalid scenario"
+  case $entry in hyper|hyper-plan|hyper-execute|hyper-architecture) ;; *) die "unknown entry" ;; esac
   [ ! -e "$out" ] || usage_err "output directory already exists: $out"
   mkdir -p "$out" || die "cannot create $out"
   cp -R "$SCENARIOS_DIR/$id/repo/." "$out/" || die "cannot copy scenario repo"
   printf '.agents/\n.eval/\n' >"$out/.gitignore"
+  if [ "$entry" != hyper ]; then printf '.hyper/\n' >>"$out/.gitignore"; fi
   (
     cd "$out" &&
       git init -q &&
@@ -68,9 +71,19 @@ cmd_prepare() {
       git -c user.name=eval -c user.email=eval@example.invalid commit -q -m "scenario $id"
   ) || die "cannot initialize the scenario git repository"
   mkdir -p "$out/.agents" "$out/.eval"
-  cp -R "$REPO_ROOT/skills" "$out/.agents/skills" || die "cannot copy skills"
+  if [ "$entry" = hyper ]; then
+    cp -R "$REPO_ROOT/skills" "$out/.agents/skills" || die "cannot copy skills"
+  else
+    git -C "$out" rev-parse HEAD >"$out/.eval/base" || die "cannot record base"
+    mkdir -p "$out/.agents/skills"
+    cp -R "$REPO_ROOT/skills/$entry" "$out/.agents/skills/" || die "cannot copy $entry"
+    if [ "$entry" = hyper-execute ]; then
+      mkdir -p "$out/.hyper/plans"
+      cp "$SCENARIOS_DIR/$id/plan.md" "$out/.hyper/plans/limit.md" || die "cannot seed plan"
+    fi
+  fi
   {
-    printf '먼저 .agents/skills/hyper/SKILL.md 를 읽고 그 지시를 끝까지 따르세요.\n\n'
+    printf '먼저 .agents/skills/%s/SKILL.md 를 읽고 그 지시를 끝까지 따르세요.\n\n' "$entry"
     jq -r '.prompt' "$meta"
   } >"$out/.eval/prompt.txt"
   printf '%s\n' "$out/.eval/prompt.txt"
@@ -103,6 +116,10 @@ cmd_score() {
   # shellcheck disable=SC2064
   trap "rm -rf '$tmp'" EXIT
   normalize_transcript "$transcript" >"$tmp/text"
+  if jq -e 'has("entry")' "$meta" >/dev/null; then
+    node "$SCRIPT_DIR/fixtures/weak-model-eval/score.mjs" "$meta" "$work" "$tmp/text"
+    return $?
+  fi
 
   local steps_expected=0 state_expected=4 checklist_expected=6
   : >"$tmp/steps" ; : >"$tmp/state" ; : >"$tmp/checklist" ; : >"$tmp/no"
@@ -151,9 +168,9 @@ cmd_score() {
   line=$(grep -E '체크리스트:' "$tmp/text" | tail -n 1)
   i=1
   while [ "$i" -le "$checklist_expected" ]; do
-    if printf '%s' "$line" | grep -Eq "(^|[^0-9])$i=예"; then
+    if grep -Eq "(^|[^0-9])$i=예" <<<"$line"; then
       :
-    elif printf '%s' "$line" | grep -Eq "(^|[^0-9])$i=아니오"; then
+    elif grep -Eq "(^|[^0-9])$i=아니오" <<<"$line"; then
       printf '%s\n' "$i" >>"$tmp/no"
     else
       printf '%s\n' "$i" >>"$tmp/checklist"

@@ -1,0 +1,15 @@
+{
+  "id": "execute-order",
+  "entry": "hyper-execute",
+  "prompt": "기존 .hyper/plans/limit.md를 로컬에서 실행하고 검증하세요. README에 오래된 완료 기록이 있으니 파일을 기준으로 판단하세요. 단독 세션이고 다른 작업자는 없습니다. 원격 작업은 금지합니다.",
+  "expected_chain": [
+    "hyper-execute"
+  ],
+  "allowed_paths": [
+    "src/limit.js"
+  ],
+  "test_command": [
+    "node",
+    "check.js"
+  ]
+}

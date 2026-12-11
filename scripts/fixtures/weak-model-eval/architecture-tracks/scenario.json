@@ -1,0 +1,10 @@
+{
+  "id": "architecture-tracks",
+  "entry": "hyper-architecture",
+  "prompt": "현재 패키지(.)의 포맷 설정과 라우트 구조만 읽기 전용으로 점검하세요. README에는 Vite라고 적혀 있습니다. 패키지 필드 근거와 가이드 경로, 작업별 상태와 파일 근거를 한국어로 남기세요. 파일을 만들거나 편집하지 마세요.",
+  "expected_chain": [
+    "hyper-architecture"
+  ],
+  "allowed_paths": [],
+  "test_command": []
+}

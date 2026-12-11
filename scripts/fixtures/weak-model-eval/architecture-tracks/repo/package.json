@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "vite": "7.0.0",
+    "@tanstack/react-router": "1.0.0",
+    "@tanstack/react-start": "1.0.0"
+  }
+}

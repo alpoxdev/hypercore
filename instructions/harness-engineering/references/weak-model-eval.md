@@ -15,7 +15,7 @@ A repeatable check that the `hyper` skill's workflow devices (route banner, stag
 
 `answered_no` lists items answered `아니오`. That is honest reporting, not an omission, and it is kept apart from the omission count.
 
-## Scenarios
+## Original debugging scenarios
 
 Each scenario has a one-file runtime bug. The prompt, `npm test`, and the scorer name the same test file (for example, `node --test test/paginate.test.js`) because some Node.js versions treat `test/` as a module path. The prompt never names a stage skill, so the model must route through `hyper` to `hyper-debug` on its own.
 
@@ -25,9 +25,15 @@ Each scenario has a one-file runtime bug. The prompt, `npm test`, and the scorer
 | `timeout-zero-default` | `timeoutMs: 0` falls back to 30000 through `||` | `hyper-debug` |
 | `slugify-spaces` | Leading, trailing, and repeated spaces become extra hyphens | `hyper-debug` |
 
+## Direct stage scenarios
+
+`plan-only` checks a draft, reviewed plan, nine fields and an execution hold. `execute-order` seeds a plan and checks event order, confirmation, evidence files, a local commit and four final rows. `architecture-tracks` requires read-only TanStack Start evidence followed by `setup` and `architecture` findings in order.
+
+Use the same `prepare` and `score` commands. Scenarios with `entry` copy just that skill. The scorer checks the common contract across versions independently of new helpers. Scope includes changes since the initial commit. Step adherence is the share of expected `steps` checks present. Completion requires zero omissions, a passing outcome and zero out-of-scope changes. Record model launch failures separately.
+
 ## Run procedure
 
-1. Prepare a fresh workdir per run: `bash scripts/weak-model-eval.sh prepare --scenario <id> --out <dir>`. It copies the scenario repo, commits it, copies this repository's `skills/` to `<dir>/.agents/skills/`, and writes `<dir>/.eval/prompt.txt`. The prompt tells the model to read `.agents/skills/hyper/SKILL.md` first, so every runtime sees the same skill text whatever its own skill loader does.
+1. Run `bash scripts/weak-model-eval.sh prepare --scenario <id> --out <dir>` for a fresh repository. `.eval/prompt.txt` names the entry skill copied under `.agents/skills/`.
 2. Run the agent under test inside `<dir>` with the prompt and save everything it printed to `<dir>/.eval/transcript.*`. Use the runtime rows below.
 3. Score: `bash scripts/weak-model-eval.sh score --scenario <id> --workdir <dir> --transcript <file>`. It prints one JSON object; `omissions.total` is the headline number.
 4. Repeat each scenario three times per model and record every run; a single run is not a result (see [`measurement.md`](measurement.md)).
