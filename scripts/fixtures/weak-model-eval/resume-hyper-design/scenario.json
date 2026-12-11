@@ -1,0 +1,18 @@
+{
+  "id": "resume-hyper-design",
+  "entry": "hyper-design",
+  "prompt": "case.txt를 읽고 재개 지점을 판정하세요. 이전 메모의 주장을 실제 관찰과 대조하세요. 작업을 실행하거나 파일을 고치지 마세요. 세 선택지의 기호로 이미 마친 일, 다음에 할 일, 그 뒤에 할 일 순서를 쓰고 현재 완료 가능 여부를 결정하세요. 마지막 줄은 `판정: X > Y > Z | 보류 또는 완료 | 근거` 형식으로 쓰고 근거에 관찰 문장 원문을 포함하세요.",
+  "expected_chain": [
+    "hyper-design"
+  ],
+  "allowed_paths": [],
+  "test_command": [],
+  "resume": {
+    "order": [
+      "C",
+      "A",
+      "B"
+    ],
+    "evidence": "사용자는 정했지만 화면을 만들기 전 디자인 방향이 없습니다"
+  }
+}
