@@ -15,7 +15,7 @@
 
 `answered_no`에는 `아니오`로 답한 항목이 들어갑니다. 정직한 보고이므로 누락으로 세지 않고 따로 둡니다.
 
-## Scenarios
+## 기존 오류 수정 시나리오
 
 세 시나리오 모두 파일 하나에 실행 오류가 있습니다. 일부 Node.js 버전은 `test/`를 모듈 경로로 해석하므로 프롬프트와 `npm test`, 채점기에서 같은 시험 파일을 지정합니다(예: `node --test test/paginate.test.js`). 프롬프트에 단계 스킬 이름이 없으므로 모델이 스스로 `hyper`에서 `hyper-debug`로 경로를 정해야 합니다.
 
@@ -25,9 +25,14 @@
 | `timeout-zero-default` | `timeoutMs: 0`이 `||` 때문에 30000으로 바뀜 | `hyper-debug` |
 | `slugify-spaces` | 앞뒤 공백과 연속 공백이 하이픈으로 남음 | `hyper-debug` |
 
+## 단일 스킬 사례
+
+`plan-only`는 실행을 금지한 채 초안, 계획서, 검토 기록과 아홉 필드를 확인합니다. `execute-order`는 제공한 계획을 실행하고 작업 원장 순서, 확인 판정, 증거 파일, 로컬 커밋과 네 최종 행을 봅니다. `architecture-tracks`는 파일을 쓰지 않고 TanStack Start를 선택한 근거와 `setup` 다음 `architecture` 점검 결과를 확인합니다.
+
+같은 `prepare`와 `score` 명령을 사용합니다. `entry`가 있는 사례는 대상 스킬만 복사합니다. 채점기는 새 도우미를 호출하지 않고 두 버전에 공통인 계약을 검사합니다. 범위는 시작 커밋과 현재 파일을 비교합니다. `steps` 준수율은 전체 항목 중 누락되지 않은 항목의 비율입니다. 정상 완료는 누락 0건, 결과 통과, 범위 이탈 0건을 모두 요구합니다. 모델 호출 실패는 따로 기록합니다.
 ## Run procedure
 
-1. 실행마다 새 작업 폴더를 만듭니다. `bash scripts/weak-model-eval.sh prepare --scenario <id> --out <dir>`는 시나리오 저장소를 복사해 커밋하고, 이 저장소의 `skills/`를 `<dir>/.agents/skills/`로 복사하고, `<dir>/.eval/prompt.txt`를 씁니다. 프롬프트가 먼저 `.agents/skills/hyper/SKILL.md`를 읽으라고 지시하므로 런타임마다 스킬 로더가 달라도 모두 같은 스킬 본문을 봅니다.
+1. 매번 `bash scripts/weak-model-eval.sh prepare --scenario <id> --out <dir>`로 새 저장소를 만듭니다. `.eval/prompt.txt`는 `.agents/skills/`에 복사한 진입 스킬을 먼저 읽도록 지시합니다.
 2. 평가할 에이전트를 `<dir>` 안에서 그 프롬프트로 실행하고, 출력 전체를 `<dir>/.eval/transcript.*`에 저장합니다. 런타임별 명령은 아래 표를 따릅니다.
 3. 채점합니다. `bash scripts/weak-model-eval.sh score --scenario <id> --workdir <dir> --transcript <file>`은 JSON 하나를 출력하고, 대표 수치는 `omissions.total`입니다.
 4. 모델마다 시나리오를 세 번씩 돌리고 모든 실행을 기록합니다. 한 번 돌린 결과는 결과로 치지 않습니다([`measurement.ko.md`](measurement.ko.md) 참고).

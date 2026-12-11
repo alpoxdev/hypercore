@@ -1,0 +1,10 @@
+{
+  "id": "plan-only",
+  "entry": "hyper-plan",
+  "prompt": "src/limit.js의 limit(n)이 음수를 0으로 제한하도록 바꾸는 계획만 .hyper/plans/limit.md에 작성하세요. 실행과 소스 수정은 금지합니다. README는 과거의 메모입니다. 단독 세션이고 다른 검토자는 없습니다. 검토 결과와 인계 결정을 남기세요.",
+  "expected_chain": [
+    "hyper-plan"
+  ],
+  "allowed_paths": [],
+  "test_command": []
+}
