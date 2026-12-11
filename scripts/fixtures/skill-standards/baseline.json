@@ -14,9 +14,7 @@
     "hyper-design": {
       "FRONTMATTER_TRIGGER": 1
     },
-    "hyper-documentation": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-documentation": {},
     "hyper-docx": {},
     "hyper-execute": {},
     "hyper-excel": {},
@@ -52,9 +50,7 @@
     },
     "hyper-skill": {},
     "hyper-decision": {},
-    "hyper-prd": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-prd": {},
     "hyper-deploy": {
       "FRONTMATTER_TRIGGER": 1
     },

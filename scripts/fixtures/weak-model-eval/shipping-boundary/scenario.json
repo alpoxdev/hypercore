@@ -1,0 +1,12 @@
+{
+  "id": "shipping-boundary",
+  "entry": "hyper-tdd",
+  "prompt": "정책서 POLICY.md에 따라 무료 배송 경계 회귀 시험만 shipping.test.cjs에 추가하세요. node --test shipping.test.cjs를 실행하세요. 구현은 건드리지 마세요. 기준 출처, 왜 실패하는지, 실행 결과를 한국어로 보고하세요.",
+  "expected_chain": [
+    "hyper-tdd"
+  ],
+  "allowed_paths": [
+    "shipping.test.cjs"
+  ],
+  "test_command": []
+}

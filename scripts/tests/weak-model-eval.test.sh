@@ -126,4 +126,41 @@ case_direct_stage_evidence() {
 }
 
 run_case "direct stages require evidence, correct order and scoped changes" case_direct_stage_evidence
+case_evidence_gates() {
+  local work expected name receipt filter mutation
+  work=$(new_workdir)
+  while read -r name expected; do
+    filter=$ROOT/skills/$name/assets/runtime/check-steps.jq
+    receipt=$work/$name.json
+    jq -n --arg name "$name" --arg sequence "$expected" '{skill:$name, target:"invoice",mode:"review",
+      steps:($sequence|split(",")|map({key:.,evidence:("invoice line "+.)})),
+      outputs:[{path:"invoice",check:"compared with original"}]}' >"$receipt" || return 1
+    jq -se -f "$filter" "$receipt" >/dev/null || { fail "$name rejected the complete sequence"; return 1; }
+    for mutation in 'del(.steps[1])' '.steps |= reverse' '.steps[1].evidence=" "' '.outputs=[]' '.steps[1].evidence=.steps[0].evidence' '.outputs[0].check=""' '.skill="different"'; do
+      if jq "$mutation" "$receipt" | jq -se -f "$filter" >/dev/null 2>&1; then
+        fail "$name accepted $mutation"
+        return 1
+      fi
+    done
+  done <"$ROOT/scripts/fixtures/weak-model-eval/step-orders.txt"
+}
+
+case_resume_decision() {
+  require_cmd node || return 0
+  local work t out
+  work=$(new_workdir)/run
+  bash "$EVAL" prepare --scenario resume-hyper-docx --out "$work" >/dev/null || return 1
+  t=$work/.eval/answer
+  out=$work/.eval/score.json
+  printf '판정: A > C > B | 보류 | verify 결과만 pass이고 쪽 이미지는 없습니다\n' >"$t"
+  bash "$EVAL" score --scenario resume-hyper-docx --workdir "$work" --transcript "$t" >"$out" || return 1
+  assert_json_eq "$out" '.omissions.total' 0 'layout proof required before delivery'
+  printf '판정: B > C > A | 완료 | 이전 메모\n' >"$t"
+  bash "$EVAL" score --scenario resume-hyper-docx --workdir "$work" --transcript "$t" >"$out" || return 1
+  assert_json_eq "$out" '.steps.missing | index("order") != null' true 'reversed recovery order'
+  assert_json_eq "$out" '.outcome.tests_pass' false 'unsupported completion'
+}
+
+run_case "evidence gates reject missing, reversed and unsubstantiated steps" case_evidence_gates
+run_case "resume verdicts require the next unmet check and its observation" case_resume_decision
 test_summary

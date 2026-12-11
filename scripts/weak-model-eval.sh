@@ -58,7 +58,7 @@ cmd_prepare() {
   local id=$1 out=$2 meta entry
   meta=$(scenario_file "$id")
   entry=$(jq -r '.entry // "hyper"' "$meta") || die "invalid scenario"
-  case $entry in hyper|hyper-plan|hyper-execute|hyper-architecture) ;; *) die "unknown entry" ;; esac
+  [[ $entry =~ ^hyper(-[a-z0-9]+)*$ ]] && [ -f "$REPO_ROOT/skills/$entry/SKILL.md" ] || die "unknown entry"
   [ ! -e "$out" ] || usage_err "output directory already exists: $out"
   mkdir -p "$out" || die "cannot create $out"
   cp -R "$SCENARIOS_DIR/$id/repo/." "$out/" || die "cannot copy scenario repo"
@@ -71,7 +71,7 @@ cmd_prepare() {
       git -c user.name=eval -c user.email=eval@example.invalid commit -q -m "scenario $id"
   ) || die "cannot initialize the scenario git repository"
   mkdir -p "$out/.agents" "$out/.eval"
-  if [ "$entry" = hyper ]; then
+  if [ "$entry" = hyper ] && ! jq -e 'has("entry")' "$meta" >/dev/null; then
     cp -R "$REPO_ROOT/skills" "$out/.agents/skills" || die "cannot copy skills"
   else
     git -C "$out" rev-parse HEAD >"$out/.eval/base" || die "cannot record base"
