@@ -1,5 +1,4 @@
 {
-  "hyper-mass|FRONTMATTER_TRIGGER": "The [Hyper] prefix is kept by user decision, so the description cannot start with `Use this skill when`; the trigger clause follows the prefix in the first sentence.",
   "hyper-mcp|FRONTMATTER_TRIGGER": "The [Hyper] prefix is kept by user decision, so the description cannot start with `Use this skill when`; the trigger clause follows the prefix in the first sentence.",
   "hyper-plan|CROSS_SKILL_REFERENCE": "User-directed exception (2026-11-03): hyper-plan continues into hyper-execute unless the user opts out, so it names hyper-execute only in its handoff rule, its Sources row, and its eval routes.",
   "hyper-research|FRONTMATTER_TRIGGER": "The [Hyper] prefix is kept by user decision, so the description cannot start with `Use this skill when`; the trigger clause follows the prefix in the first sentence.",
