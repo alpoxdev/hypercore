@@ -15,3 +15,9 @@ hyper-review target,identity,commands,matrix,reviewer,verdict,recheck,report
 hyper-tdd oracle,coverage,red,green,replay
 hyper-loop goals,active,proof,gate,freshness,report
 hyper-mass scope,graph,preflight,run,recovery,verifier
+hyper-aso app,channels,listings,findings,score,validation
+hyper-browsing authority,tier,attempts,body,digest,report
+hyper-data question,engine,profile,placement,query,crosscheck,report
+hyper-decision mode,fit,route,artifacts,offline,consent,report
+hyper-research scope,channels,sources,convergence,claims,report
+hyper-seo scope,channels,sources,dimensions,grades,artifacts,iteration
