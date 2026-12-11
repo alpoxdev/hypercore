@@ -5,9 +5,7 @@
       "CROSS_SKILL_REFERENCE": 1735
     },
     "hyper-architecture": {},
-    "hyper-browsing": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-browsing": {},
     "hyper-database": {
       "FRONTMATTER_TRIGGER": 1
     },
@@ -39,13 +37,9 @@
     },
     "hyper-report": {},
     "hyper-aso": {},
-    "hyper-research": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-research": {},
     "hyper-review": {},
-    "hyper-seo": {
-      "FRONTMATTER_TRIGGER": 1
-    },
+    "hyper-seo": {},
     "hyper-skill": {},
     "hyper-decision": {},
     "hyper-prd": {},
