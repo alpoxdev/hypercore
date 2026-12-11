@@ -111,6 +111,9 @@ metadata_for() {
     skills/hyper-research/scripts/validate-report.sh) printf 'research-validate-report\tresearch-report-validation\n' ;;
     skills/hyper-research/scripts/report-state.sh) printf 'research-report-state\tresearch-run-state\n' ;;
     skills/hyper/scripts/hyper-workflow-state.sh) printf 'hyper-workflow-state\tworkflow-stage-state\n' ;;
+    skills/hyper-plan/scripts/verify-plan.sh) printf 'verify-plan\tplan-verification\n' ;;
+    skills/hyper-execute/scripts/verify-run.sh) printf 'verify-run\texecution-verification\n' ;;
+    skills/hyper-architecture/scripts/verify-tracks.sh) printf 'verify-tracks\ttrack-verification\n' ;;
     skills/hyper-cleanup/scripts/mutation-proof.sh) printf 'prove-mutation\tmutation-proof\n' ;;
     skills/hyper-cleanup/scripts/scan-test-junk.sh) printf 'scan-test-junk\ttest-junk-scan\n' ;;
     skills/hyper-handoff/scripts/handoff-memo.sh) printf 'handoff-memo\tmemo-fingerprint-check\n' ;;
@@ -300,12 +303,12 @@ validate_script_edges() {
 jq -e 'type == "object"' "$manifest" >/dev/null 2>&1 || die "manifest must be a JSON object"
 jq -e '(.scripts | type) == "array"' "$manifest" >/dev/null 2>&1 || die "manifest scripts must be an array"
 row_count=$(jq -r '.scripts | length' "$manifest")
-[ "$row_count" -eq 45 ] || die "manifest must contain exactly 45 scripts"
+[ "$row_count" -eq 48 ] || die "manifest must contain exactly 48 scripts"
 jq -e 'all(.scripts[]; type == "object")' "$manifest" >/dev/null 2>&1 || die "manifest rows must be objects"
 
 legacy_origins=$(printf '%s\n' authored-mjs authored-sh former-py former-sh retained-mjs)
-usage_enum=$(printf '%s\n' analyze-structure audit-gtm-container check-decision-request check-deployment check-gtm-site check-lint collect-rendered-evidence commit-files detect-engines detect-ga-signals detect-gtm-install detect-package-manager deck-editing deck-inspection deck-rendering detect-slop detect-stack edit-deck handoff-memo hyper-workflow-state inspect-deck inspect-repository probe-engines prove-mutation push-commit render-dashboard render-deck render-diagram research-report-state research-validate-report resolve-context run-build run-contract-evals run-detector-evals scan-test-junk slop-engine-css slop-engine-markup slop-engine-text slop-rule-registry slop-rule-shared validate-report validate-skill validate-waivers verify-loop-state)
-behavior_enum=$(printf '%s\n' context-resolution contract-eval-run decision-request-validation deployment-readiness-check deck-editing deck-inspection deck-rendering detector-eval-run diagram-rendering engine-detection engine-probe fast-git-commit ga-signal-detection git-push gtm-container-audit gtm-install-detection gtm-site-check lint-readiness-check loop-state-verification memo-fingerprint-check mutation-proof package-manager-detection project-build render-dashboard rendered-evidence-collection report-validation repository-discovery repository-status research-report-validation research-run-state scoped-git-commit skill-validation slop-detection slop-engine-css slop-engine-markup slop-engine-text slop-rule-registry slop-rule-shared stack-detection structure-analysis test-junk-scan waiver-validation workflow-stage-state)
+usage_enum=$(printf '%s\n' analyze-structure audit-gtm-container check-decision-request check-deployment check-gtm-site check-lint collect-rendered-evidence commit-files detect-engines detect-ga-signals detect-gtm-install detect-package-manager deck-editing deck-inspection deck-rendering detect-slop detect-stack edit-deck handoff-memo hyper-workflow-state inspect-deck inspect-repository probe-engines prove-mutation push-commit render-dashboard render-deck render-diagram research-report-state research-validate-report resolve-context run-build run-contract-evals run-detector-evals scan-test-junk slop-engine-css slop-engine-markup slop-engine-text slop-rule-registry slop-rule-shared validate-report validate-skill validate-waivers verify-loop-state verify-plan verify-run verify-tracks)
+behavior_enum=$(printf '%s\n' context-resolution contract-eval-run decision-request-validation deployment-readiness-check deck-editing deck-inspection deck-rendering detector-eval-run diagram-rendering engine-detection engine-probe fast-git-commit ga-signal-detection git-push gtm-container-audit gtm-install-detection gtm-site-check lint-readiness-check loop-state-verification memo-fingerprint-check mutation-proof package-manager-detection project-build render-dashboard rendered-evidence-collection report-validation repository-discovery repository-status research-report-validation research-run-state scoped-git-commit skill-validation slop-detection slop-engine-css slop-engine-markup slop-engine-text slop-rule-registry slop-rule-shared stack-detection structure-analysis test-junk-scan waiver-validation workflow-stage-state plan-verification execution-verification track-verification)
 
 former_sh=0
 former_py=0
@@ -399,8 +402,8 @@ while IFS=$'\x1f' read -r idx rtype field_ok path family legacy usage behavior s
   i=$((i + 1))
 done <"$tmp/manifest-rows.tsv"
 
-[ "$former_sh" -eq 11 ] && [ "$former_py" -eq 0 ] && [ "$retained_mjs" -eq 2 ] && [ "$authored_mjs" -eq 23 ] && [ "$authored_sh" -eq 9 ] ||
-  die "manifest historical origin counts must be exactly 11/0/2/23/9"
+[ "$former_sh" -eq 11 ] && [ "$former_py" -eq 0 ] && [ "$retained_mjs" -eq 2 ] && [ "$authored_mjs" -eq 23 ] && [ "$authored_sh" -eq 12 ] ||
+  die "manifest historical origin counts must be exactly 11/0/2/23/12"
 
 if ! jq -e '.portPreimage | (type == "object") and (.baselineRef | type == "string" and test("^[a-f0-9]{40}$")) and (.model | type == "string" and test("\\S")) and (.note | type == "string" and test("\\S")) and (.workingTreeEdited | type == "array" and length == 4)' "$manifest" >/dev/null 2>&1; then
   die "manifest portPreimage must record the port baseline and the uncommitted pre-port edits"
@@ -417,11 +420,11 @@ sort "$tmp/approved" | uniq -d >"$tmp/approved-dupes"
 jq -e 'type == "object"' "$contracts" >/dev/null 2>&1 || die "behavior contracts must be a JSON object"
 [ "$(jq -r '.requiredBy' "$contracts")" = "scripts/fixtures/skill-script-parity/manifest.json" ] ||
   die "behavior contracts must name the manifest as their central owner"
-if ! jq -e '(.coverage | type == "object") and .coverage.expectedRows == 45 and .coverage.expectedFixtures == 135' "$contracts" >/dev/null 2>&1; then
-  die "behavior contract coverage must be exactly 45 rows and 135 fixtures"
+if ! jq -e '(.coverage | type == "object") and .coverage.expectedRows == 48 and .coverage.expectedFixtures == 144' "$contracts" >/dev/null 2>&1; then
+  die "behavior contract coverage must be exactly 48 rows and 144 fixtures"
 fi
 contract_rows=$(jq -r '.rows | length' "$contracts")
-[ "$contract_rows" -eq 45 ] || die "behavior contracts must contain exactly 45 rows"
+[ "$contract_rows" -eq 48 ] || die "behavior contracts must contain exactly 48 rows"
 
 jq -r '.scripts[] | [(.path // ""), (.behaviorContractId // "")] | join("\u001f")' "$manifest" >"$tmp/script-contract-ids"
 cat >"$tmp/contract-rows.jq" <<'JQ'
@@ -561,4 +564,4 @@ while IFS= read -r file; do
   fi
 done <"$tmp/approved"
 
-printf 'Validated %s bash skill scripts (11 former-sh, 0 former-py, 2 retained-mjs, 23 authored-mjs, 9 authored-sh historical origins).\n' "$(wc -l <"$tmp/approved" | tr -d ' ')"
+printf 'Validated %s bash skill scripts (11 former-sh, 0 former-py, 2 retained-mjs, 23 authored-mjs, 12 authored-sh historical origins).\n' "$(wc -l <"$tmp/approved" | tr -d ' ')"

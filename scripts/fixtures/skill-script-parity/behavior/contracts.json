@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "requiredBy": "scripts/fixtures/skill-script-parity/manifest.json",
   "coverage": {
-    "expectedRows": 45,
+    "expectedRows": 48,
     "legacyOriginCounts": {
       "former-sh": 11,
       "retained-mjs": 2,
       "authored-mjs": 23,
-      "authored-sh": 9
+      "authored-sh": 12
     },
     "requiredDimensions": [
       "stdout",
@@ -24,7 +24,7 @@
       "malformed",
       "familyEdge"
     ],
-    "expectedFixtures": 135
+    "expectedFixtures": 144
   },
   "rows": [
     {
@@ -9689,6 +9689,492 @@
               "order-check",
               "--stage",
               "hyper-plan"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "hyper-plan--verify-plan",
+      "path": "skills/hyper-plan/scripts/verify-plan.sh",
+      "family": "hyper-plan",
+      "legacyOrigin": "authored-sh",
+      "sourcePreimage": {
+        "baselineAbsence": {
+          "baselineRef": "990359457e2ccbf2bd4bb65065037d456c5940bc",
+          "path": "skills/hyper-plan/scripts/verify-plan.sh",
+          "absent": true
+        }
+      },
+      "dimensions": {
+        "stdout": "hyper-plan--verify-plan--stdout",
+        "stderr": "hyper-plan--verify-plan--stderr",
+        "exit": "hyper-plan--verify-plan--exit",
+        "files": "hyper-plan--verify-plan--files",
+        "modes": "hyper-plan--verify-plan--modes",
+        "cwd": "hyper-plan--verify-plan--cwd",
+        "env": "hyper-plan--verify-plan--env",
+        "argv": "hyper-plan--verify-plan--argv"
+      },
+      "fixtures": {
+        "happy": {
+          "scenario": "happy",
+          "command": {
+            "executable": "bash",
+            "arguments": [
+              "skills/hyper-plan/scripts/verify-plan.sh"
+            ]
+          },
+          "input": {
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [
+              "limit",
+              "--structure"
+            ],
+            "files": [
+              {
+                "path": ".hyper/plans/limit.md",
+                "text": "# limit - Work Plan\n## TL;DR\n- What you get: Clamp negative numbers.\n- Why this approach: Preserve positive inputs.\n- What it will not do: Change the interface.\n- Effort: Short\n- Risk: Zero can regress.\n- Decisions made for you: Use the existing check.\n## Scope\n### Affected user and ideal state\nAffected user: callers of limit(n).\n| ID | Property or gap | Why it matters |\n|---|---|---|\n| IS-1 | Nonnegative values | Callers rely on a floor |\n| GAP-1 | Negative values escape | Invalid result |\n### Must have\n- Return zero for negatives.\n### Must NOT have\n- No new dependencies.\n## Verification strategy\nRun node check.js and check both input classes.\n## Execution strategy\n### Wave 1\n- Todos 1\n\n| Todo | Depends on | Wave | Write scope |\n|---|---|---|---|\n| 1 | none | 1 | src/limit.js |\n## Todos\n- [ ] 1. Clamp negatives (GAP-1)\n  Wave: 1\n  Depends on: none\n  Write scope: src/limit.js\n  References: src/limit.js:1, check.js:1\n  Acceptance: node check.js exits 0\n  QA happy: node check.js keeps 3; evidence: .hyper/execute/limit/evidence/1-happy.log\n  QA failure: node check.js clamps -1; evidence: .hyper/execute/limit/evidence/1-failure.log\n  Commit: fix: clamp negative limits\n  Tier: low - single file\n## Final verification wave\n- [ ] F1. Plan compliance audit\n- [ ] F2. Code quality review\n- [ ] F3. Real-surface QA\n- [ ] F4. Ideal-state fidelity (every IS row, 1:1)\n## Commit strategy\nLanding: cherry-pick\nOne local commit.\n## Success criteria\n| IS row | Delivering todo(s) | Proving QA | Evidence path |\n|---|---|---|---|\n| IS-1 | 1 | node check.js | .hyper/execute/limit/evidence/1-happy.log |\n## Handoff\n- Auto-execute: yes\n- Delivery: local\n- Plan-only requested: no\n"
+              }
+            ]
+          },
+          "expected": {
+            "stdout": {
+              "equals": "todos=1 final=4 waves=1 low=1 medium=0 high=0\n"
+            },
+            "stderr": {
+              "equals": ""
+            },
+            "exit": 0,
+            "files": [
+              {
+                "path": ".hyper/plans/limit.md",
+                "bytes": 1680,
+                "sha256": "c90f14c9bd85fab42e4e1ed6defdfb432fcf62f433e185ab9990f6c12dd60da0"
+              }
+            ],
+            "modes": {
+              ".hyper/plans/limit.md": "644"
+            },
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [
+              "limit",
+              "--structure"
+            ]
+          }
+        },
+        "malformed": {
+          "scenario": "malformed",
+          "command": {
+            "executable": "bash",
+            "arguments": [
+              "skills/hyper-plan/scripts/verify-plan.sh"
+            ]
+          },
+          "input": {
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [],
+            "files": []
+          },
+          "expected": {
+            "stdout": {
+              "equals": ""
+            },
+            "stderr": {
+              "equals": "usage: verify-plan.sh SLUG [--digest|--structure]\n"
+            },
+            "exit": 2,
+            "files": [],
+            "modes": {},
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": []
+          }
+        },
+        "familyEdge": {
+          "scenario": "familyEdge",
+          "command": {
+            "executable": "bash",
+            "arguments": [
+              "skills/hyper-plan/scripts/verify-plan.sh"
+            ]
+          },
+          "input": {
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [
+              "limit"
+            ],
+            "files": [
+              {
+                "path": ".hyper/plans/limit.md",
+                "text": "# limit - Work Plan\n## TL;DR\n- What you get: Clamp negative numbers.\n- Why this approach: Preserve positive inputs.\n- What it will not do: Change the interface.\n- Effort: Short\n- Risk: Zero can regress.\n- Decisions made for you: Use the existing check.\n## Scope\n### Affected user and ideal state\nAffected user: callers of limit(n).\n| ID | Property or gap | Why it matters |\n|---|---|---|\n| IS-1 | Nonnegative values | Callers rely on a floor |\n| GAP-1 | Negative values escape | Invalid result |\n### Must have\n- Return zero for negatives.\n### Must NOT have\n- No new dependencies.\n## Verification strategy\nRun node check.js and check both input classes.\n## Execution strategy\n### Wave 1\n- Todos 1\n\n| Todo | Depends on | Wave | Write scope |\n|---|---|---|---|\n| 1 | none | 1 | src/limit.js |\n## Todos\n- [ ] 1. Clamp negatives (GAP-1)\n  Wave: 1\n  Depends on: none\n  Write scope: src/limit.js\n  References: src/limit.js:1, check.js:1\n  Acceptance: node check.js exits 0\n  QA happy: node check.js keeps 3; evidence: .hyper/execute/limit/evidence/1-happy.log\n  QA failure: node check.js clamps -1; evidence: .hyper/execute/limit/evidence/1-failure.log\n  Commit: fix: clamp negative limits\n  Tier: low - single file\n## Final verification wave\n- [ ] F1. Plan compliance audit\n- [ ] F2. Code quality review\n- [ ] F3. Real-surface QA\n- [ ] F4. Ideal-state fidelity (every IS row, 1:1)\n## Commit strategy\nLanding: cherry-pick\nOne local commit.\n## Success criteria\n| IS row | Delivering todo(s) | Proving QA | Evidence path |\n|---|---|---|---|\n| IS-1 | 1 | node check.js | .hyper/execute/limit/evidence/1-happy.log |\n## Handoff\n- Auto-execute: yes\n- Delivery: local\n- Plan-only requested: no\n"
+              }
+            ]
+          },
+          "expected": {
+            "stdout": {
+              "equals": ""
+            },
+            "stderr": {
+              "equals": "plan: missing .hyper/drafts/limit.md\n"
+            },
+            "exit": 1,
+            "files": [
+              {
+                "path": ".hyper/plans/limit.md",
+                "bytes": 1680,
+                "sha256": "c90f14c9bd85fab42e4e1ed6defdfb432fcf62f433e185ab9990f6c12dd60da0"
+              }
+            ],
+            "modes": {
+              ".hyper/plans/limit.md": "644"
+            },
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [
+              "limit"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "hyper-execute--verify-run",
+      "path": "skills/hyper-execute/scripts/verify-run.sh",
+      "family": "hyper-execute",
+      "legacyOrigin": "authored-sh",
+      "sourcePreimage": {
+        "baselineAbsence": {
+          "baselineRef": "990359457e2ccbf2bd4bb65065037d456c5940bc",
+          "path": "skills/hyper-execute/scripts/verify-run.sh",
+          "absent": true
+        }
+      },
+      "dimensions": {
+        "stdout": "hyper-execute--verify-run--stdout",
+        "stderr": "hyper-execute--verify-run--stderr",
+        "exit": "hyper-execute--verify-run--exit",
+        "files": "hyper-execute--verify-run--files",
+        "modes": "hyper-execute--verify-run--modes",
+        "cwd": "hyper-execute--verify-run--cwd",
+        "env": "hyper-execute--verify-run--env",
+        "argv": "hyper-execute--verify-run--argv"
+      },
+      "fixtures": {
+        "happy": {
+          "scenario": "happy",
+          "command": {
+            "executable": "bash",
+            "arguments": [
+              "skills/hyper-execute/scripts/verify-run.sh"
+            ]
+          },
+          "input": {
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [
+              "limit",
+              "--plan"
+            ],
+            "files": [
+              {
+                "path": ".hyper/plans/limit.md",
+                "text": "# limit - Work Plan\n## TL;DR\n- What you get: Clamp negative numbers.\n- Why this approach: Preserve positive inputs.\n- What it will not do: Change the interface.\n- Effort: Short\n- Risk: Zero can regress.\n- Decisions made for you: Use the existing check.\n## Scope\n### Affected user and ideal state\nAffected user: callers of limit(n).\n| ID | Property or gap | Why it matters |\n|---|---|---|\n| IS-1 | Nonnegative values | Callers rely on a floor |\n| GAP-1 | Negative values escape | Invalid result |\n### Must have\n- Return zero for negatives.\n### Must NOT have\n- No new dependencies.\n## Verification strategy\nRun node check.js and check both input classes.\n## Execution strategy\n### Wave 1\n- Todos 1\n\n| Todo | Depends on | Wave | Write scope |\n|---|---|---|---|\n| 1 | none | 1 | src/limit.js |\n## Todos\n- [ ] 1. Clamp negatives (GAP-1)\n  Wave: 1\n  Depends on: none\n  Write scope: src/limit.js\n  References: src/limit.js:1, check.js:1\n  Acceptance: node check.js exits 0\n  QA happy: node check.js keeps 3; evidence: .hyper/execute/limit/evidence/1-happy.log\n  QA failure: node check.js clamps -1; evidence: .hyper/execute/limit/evidence/1-failure.log\n  Commit: fix: clamp negative limits\n  Tier: low - single file\n## Final verification wave\n- [ ] F1. Plan compliance audit\n- [ ] F2. Code quality review\n- [ ] F3. Real-surface QA\n- [ ] F4. Ideal-state fidelity (every IS row, 1:1)\n## Commit strategy\nLanding: cherry-pick\nOne local commit.\n## Success criteria\n| IS row | Delivering todo(s) | Proving QA | Evidence path |\n|---|---|---|---|\n| IS-1 | 1 | node check.js | .hyper/execute/limit/evidence/1-happy.log |\n## Handoff\n- Auto-execute: yes\n- Delivery: local\n- Plan-only requested: no\n"
+              }
+            ]
+          },
+          "expected": {
+            "stdout": {
+              "equals": "plan valid\n"
+            },
+            "stderr": {
+              "equals": ""
+            },
+            "exit": 0,
+            "files": [
+              {
+                "path": ".hyper/plans/limit.md",
+                "bytes": 1680,
+                "sha256": "c90f14c9bd85fab42e4e1ed6defdfb432fcf62f433e185ab9990f6c12dd60da0"
+              }
+            ],
+            "modes": {
+              ".hyper/plans/limit.md": "644"
+            },
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [
+              "limit",
+              "--plan"
+            ]
+          }
+        },
+        "malformed": {
+          "scenario": "malformed",
+          "command": {
+            "executable": "bash",
+            "arguments": [
+              "skills/hyper-execute/scripts/verify-run.sh"
+            ]
+          },
+          "input": {
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [],
+            "files": []
+          },
+          "expected": {
+            "stdout": {
+              "equals": ""
+            },
+            "stderr": {
+              "equals": "usage: verify-run.sh SLUG [--plan|--final]\n"
+            },
+            "exit": 2,
+            "files": [],
+            "modes": {},
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": []
+          }
+        },
+        "familyEdge": {
+          "scenario": "familyEdge",
+          "command": {
+            "executable": "bash",
+            "arguments": [
+              "skills/hyper-execute/scripts/verify-run.sh"
+            ]
+          },
+          "input": {
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [
+              "limit"
+            ],
+            "files": [
+              {
+                "path": ".hyper/plans/limit.md",
+                "text": "# limit - Work Plan\n## TL;DR\n- What you get: Clamp negative numbers.\n- Why this approach: Preserve positive inputs.\n- What it will not do: Change the interface.\n- Effort: Short\n- Risk: Zero can regress.\n- Decisions made for you: Use the existing check.\n## Scope\n### Affected user and ideal state\nAffected user: callers of limit(n).\n| ID | Property or gap | Why it matters |\n|---|---|---|\n| IS-1 | Nonnegative values | Callers rely on a floor |\n| GAP-1 | Negative values escape | Invalid result |\n### Must have\n- Return zero for negatives.\n### Must NOT have\n- No new dependencies.\n## Verification strategy\nRun node check.js and check both input classes.\n## Execution strategy\n### Wave 1\n- Todos 1\n\n| Todo | Depends on | Wave | Write scope |\n|---|---|---|---|\n| 1 | none | 1 | src/limit.js |\n## Todos\n- [ ] 1. Clamp negatives (GAP-1)\n  Wave: 1\n  Depends on: none\n  Write scope: src/limit.js\n  References: src/limit.js:1, check.js:1\n  Acceptance: node check.js exits 0\n  QA happy: node check.js keeps 3; evidence: .hyper/execute/limit/evidence/1-happy.log\n  QA failure: node check.js clamps -1; evidence: .hyper/execute/limit/evidence/1-failure.log\n  Commit: fix: clamp negative limits\n  Tier: low - single file\n## Final verification wave\n- [ ] F1. Plan compliance audit\n- [ ] F2. Code quality review\n- [ ] F3. Real-surface QA\n- [ ] F4. Ideal-state fidelity (every IS row, 1:1)\n## Commit strategy\nLanding: cherry-pick\nOne local commit.\n## Success criteria\n| IS row | Delivering todo(s) | Proving QA | Evidence path |\n|---|---|---|---|\n| IS-1 | 1 | node check.js | .hyper/execute/limit/evidence/1-happy.log |\n## Handoff\n- Auto-execute: yes\n- Delivery: local\n- Plan-only requested: no\n"
+              }
+            ]
+          },
+          "expected": {
+            "stdout": {
+              "equals": ""
+            },
+            "stderr": {
+              "equals": "execute: missing .hyper/execute/limit/state.json\n"
+            },
+            "exit": 1,
+            "files": [
+              {
+                "path": ".hyper/plans/limit.md",
+                "bytes": 1680,
+                "sha256": "c90f14c9bd85fab42e4e1ed6defdfb432fcf62f433e185ab9990f6c12dd60da0"
+              }
+            ],
+            "modes": {
+              ".hyper/plans/limit.md": "644"
+            },
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [
+              "limit"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "hyper-architecture--verify-tracks",
+      "path": "skills/hyper-architecture/scripts/verify-tracks.sh",
+      "family": "hyper-architecture",
+      "legacyOrigin": "authored-sh",
+      "sourcePreimage": {
+        "baselineAbsence": {
+          "baselineRef": "990359457e2ccbf2bd4bb65065037d456c5940bc",
+          "path": "skills/hyper-architecture/scripts/verify-tracks.sh",
+          "absent": true
+        }
+      },
+      "dimensions": {
+        "stdout": "hyper-architecture--verify-tracks--stdout",
+        "stderr": "hyper-architecture--verify-tracks--stderr",
+        "exit": "hyper-architecture--verify-tracks--exit",
+        "files": "hyper-architecture--verify-tracks--files",
+        "modes": "hyper-architecture--verify-tracks--modes",
+        "cwd": "hyper-architecture--verify-tracks--cwd",
+        "env": "hyper-architecture--verify-tracks--env",
+        "argv": "hyper-architecture--verify-tracks--argv"
+      },
+      "fixtures": {
+        "happy": {
+          "scenario": "happy",
+          "command": {
+            "executable": "bash",
+            "arguments": [
+              "skills/hyper-architecture/scripts/verify-tracks.sh"
+            ]
+          },
+          "input": {
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [
+              "tanstack-start",
+              "architecture",
+              "detect"
+            ],
+            "files": [
+              {
+                "path": "package.json",
+                "text": "{\"dependencies\":{\"vite\":\"1\",\"@tanstack/react-router\":\"1\",\"@tanstack/react-start\":\"1\"}}\n"
+              }
+            ]
+          },
+          "expected": {
+            "stdout": {
+              "equals": "stack=tanstack-start tracks=architecture\n"
+            },
+            "stderr": {
+              "equals": ""
+            },
+            "exit": 0,
+            "files": [
+              {
+                "path": "package.json",
+                "bytes": 87,
+                "sha256": "cf6d0447737ac33ee4619a2fb245dee6bfca718193e482798c81bd1f1fe33d29"
+              }
+            ],
+            "modes": {
+              "package.json": "644"
+            },
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [
+              "tanstack-start",
+              "architecture",
+              "detect"
+            ]
+          }
+        },
+        "malformed": {
+          "scenario": "malformed",
+          "command": {
+            "executable": "bash",
+            "arguments": [
+              "skills/hyper-architecture/scripts/verify-tracks.sh"
+            ]
+          },
+          "input": {
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [],
+            "files": []
+          },
+          "expected": {
+            "stdout": {
+              "equals": ""
+            },
+            "stderr": {
+              "equals": "usage: verify-tracks.sh STACK TRACKS detect|audit|apply < report.json\n"
+            },
+            "exit": 2,
+            "files": [],
+            "modes": {},
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": []
+          }
+        },
+        "familyEdge": {
+          "scenario": "familyEdge",
+          "command": {
+            "executable": "bash",
+            "arguments": [
+              "skills/hyper-architecture/scripts/verify-tracks.sh"
+            ]
+          },
+          "input": {
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [
+              "vite",
+              "architecture",
+              "detect"
+            ],
+            "files": [
+              {
+                "path": "package.json",
+                "text": "{\"dependencies\":{\"vite\":\"1\",\"@tanstack/react-router\":\"1\",\"@tanstack/react-start\":\"1\"}}\n"
+              }
+            ]
+          },
+          "expected": {
+            "stdout": {
+              "equals": ""
+            },
+            "stderr": {
+              "equals": "tracks: expected tanstack-start\n"
+            },
+            "exit": 1,
+            "files": [
+              {
+                "path": "package.json",
+                "bytes": 87,
+                "sha256": "cf6d0447737ac33ee4619a2fb245dee6bfca718193e482798c81bd1f1fe33d29"
+              }
+            ],
+            "modes": {
+              "package.json": "644"
+            },
+            "cwd": "isolated-temp-tree",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "argv": [
+              "vite",
+              "architecture",
+              "detect"
             ]
           }
         }
