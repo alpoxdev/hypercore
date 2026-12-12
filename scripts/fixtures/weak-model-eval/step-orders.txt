@@ -32,3 +32,6 @@ hyper-diagram content,layout,spec,render,image,delivery
 hyper-frontend stack,patterns,states,reference,change,stress,browser,report
 hyper-imagegen route,brief,tool,result
 hyper-uiux-design scope,tokens,references,briefs,images,html,approval
+hyper resume,route,delivery,state,stage,artifact,final
+hyper-handoff memo,identity,content,coldread,handoff
+hyper-interview optin,question,answers,summary,status

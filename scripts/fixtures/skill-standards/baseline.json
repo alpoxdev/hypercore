@@ -1,8 +1,7 @@
 {
   "skills": {
     "hyper": {
-      "FRONTMATTER_TRIGGER": 1,
-      "CROSS_SKILL_REFERENCE": 1735
+      "CROSS_SKILL_REFERENCE": 1654
     },
     "hyper-architecture": {},
     "hyper-browsing": {},
@@ -46,7 +45,7 @@
     "hyper-pdf": {},
     "hyper-tdd": {},
     "hyper-uiux-design": {
-      "CROSS_SKILL_REFERENCE": 23
+      "CROSS_SKILL_REFERENCE": 19
     }
   }
 }

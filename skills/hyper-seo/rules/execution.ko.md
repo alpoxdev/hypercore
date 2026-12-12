@@ -52,17 +52,7 @@
 
 ### `artifact_contract`
 
-```text
-.hyper/seo/[slug]/
-├── dashboard.html      # 브라우저용 대시보드 (render-dashboard.sh 생성)
-├── results.json        # 구조화된 감사 결과
-├── results.js          # file:// 폴백 페이로드
-├── report.md           # 한국어 마크다운 리포트 (기본 assets/report.template.ko.md)
-├── sources.md          # 출처 원장 (URL, 날짜, 주장, 증거 등급, 한계)
-└── flow.json           # complex·optimize 모드 단계 추적기
-```
-
-complex·`optimize` 모드의 `flow.json`은 `scope` → `measurement` → `technical` → `platform_policy` → `onpage` → `content` → `aeo` → `geo` → `report` 순서를 따르며, 대시보드는 `bash <skill-dir>/scripts/render-dashboard.sh <artifact-dir>`로 생성합니다.
+`SKILL.ko.md`의 `<artifact_contract>` 파일 목록과 단계 순서를 따릅니다.
 
 ### `audit_dimensions`
 
@@ -70,17 +60,7 @@ complex·`optimize` 모드의 `flow.json`은 `scope` → `measurement` → `tech
 
 ### `scoring`
 
-근거가 충분할 때 투명한 100점 점수를 씁니다.
-
-- 기술 SEO: 20
-- 온페이지 SEO: 20
-- 콘텐츠 SEO: 15
-- Core Web Vitals: 15
-- 구조화 데이터: 10
-- AEO 준비도: 10
-- GEO/LLMO 준비도: 10
-
-근거가 불완전한 카테고리는 `unknown`, 비해당 카테고리는 `not-applicable`로 표시하고 분모에서 제외합니다. 스키마는 [references/artifact-spec.md](../references/artifact-spec.md)를 따릅니다.
+`SKILL.ko.md`의 `<scoring>` 배점으로 적용 대상의 분모를 계산합니다.
 
 ## 자료 선택
 

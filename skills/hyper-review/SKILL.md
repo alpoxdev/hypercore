@@ -1,7 +1,7 @@
 ---
 name: hyper-review
 description: "Use this skill when asked to review an existing diff, branch or pull request with a content-bound verdict and hands-on QA. Do not use it for a change that does not exist yet, a design or look review, a deployment failure, a runtime failure to diagnose, or a one-line wording edit."
-compatibility: "Needs file read and search over the reviewed tree, git, and a shell for the project's own build, test, and run commands. The independent reviewer lane needs a subagent capability; without it the leader applies the rubric itself and records `review: self`. Rendered or remote surfaces need the browser, credentials, or hardware they use, and a row that cannot be exercised is reported as unproven with the exact blocker. No bundled script."
+compatibility: "Needs file read and search over the reviewed tree, git, and a shell for the project's own build, test, and run commands. The independent reviewer lane needs a subagent capability; without it the leader applies the rubric itself and records `review: self`. Rendered or remote surfaces need the browser, credentials, or hardware they use, and a row that cannot be exercised is reported as unproven with the exact blocker. The evidence filter uses jq 1.6+."
 ---
 
 # Hyper Review

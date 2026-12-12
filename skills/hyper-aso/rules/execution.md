@@ -46,32 +46,11 @@ Classify before scoring: `stores` (`app_store`, `google_play`, both, plus `one_s
 
 ### `artifact_contract`
 
-```text
-.hyper/aso/[slug]/
-├── dashboard.html      # Browser-readable dashboard
-├── results.json        # Structured audit results (validated by check-results.jq)
-├── results.js          # file:// fallback generated from results.json
-├── report.md           # Korean Markdown report or setup plan
-├── sources.md          # Source and evidence ledger
-└── flow.json           # Phase tracker for complex/optimize modes
-```
-
-Validate `results.json` with `jq -r -f <skill-dir>/assets/runtime/check-results.jq <artifact-dir>/results.json` (`ok` required) before generating `results.js`, `dashboard.html`, `report.md` ([assets/report.template.ko.md](../assets/report.template.ko.md)), and `sources.md`.
+Use the file list and phase order in `<artifact_contract>` in `SKILL.md`.
 
 ### `scoring`
 
-Use a transparent 100-point score when enough evidence exists:
-
-- Metadata and keywords: 25
-- Creative assets: 20
-- Ratings and reviews: 15
-- Localization: 10
-- Conversion tools (custom pages, experiments, events, promoted content): 10
-- Quality signals (stability, size, store warnings): 10
-- Policy risk: 5
-- Web-to-app links: 5
-
-Exclude `unknown` and `not-applicable` categories from the denominator; schema details live in [references/artifact-spec.md](../references/artifact-spec.md).
+Use the weights in `<scoring>` in `SKILL.md` to compute the applicable denominator.
 
 ## Resources
 

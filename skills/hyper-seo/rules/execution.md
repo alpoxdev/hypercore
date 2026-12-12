@@ -52,17 +52,7 @@ Assign every finding one `evidence_grade`: `official`, `live`, `field`, `tool`, 
 
 ### `artifact_contract`
 
-```text
-.hyper/seo/[slug]/
-├── dashboard.html      # Browser-readable dashboard (rendered via render-dashboard.sh)
-├── results.json        # Structured audit results
-├── results.js          # file:// fallback payload
-├── report.md           # Korean Markdown report (assets/report.template.ko.md default)
-├── sources.md          # Source ledger (URL, date, claim, evidence class, limitation)
-└── flow.json           # Phase tracker for complex/optimize modes
-```
-
-In complex or `optimize` mode, `flow.json` tracks phases in order: `scope` → `measurement` → `technical` → `platform_policy` → `onpage` → `content` → `aeo` → `geo` → `report`. Render `dashboard.html` with `bash <skill-dir>/scripts/render-dashboard.sh <artifact-dir>`.
+Use the file list and phase order in `<artifact_contract>` in `SKILL.md`.
 
 ### `audit_dimensions`
 
@@ -70,17 +60,7 @@ Audit relevant surfaces per [rules/seo-workflow.md](../rules/seo-workflow.md), [
 
 ### `scoring`
 
-Use a transparent 100-point score when enough evidence exists:
-
-- Technical SEO: 20
-- On-page SEO: 20
-- Content SEO: 15
-- Core Web Vitals: 15
-- Structured data: 10
-- AEO readiness: 10
-- GEO/LLMO readiness: 10
-
-Mark incomplete categories `unknown` and irrelevant categories `not-applicable` (excluded from denominator). Schema details live in [references/artifact-spec.md](../references/artifact-spec.md).
+Use the weights in `<scoring>` in `SKILL.md` to compute the applicable denominator.
 
 ## Resources
 

@@ -131,6 +131,8 @@ JSON 객체 한 건을 사용합니다. 기존 실행 기록에 보관하거나 
 
 ## Sources
 
+> 확인 2026-12-12. 저장소 내부의 절차와 검사 기준만 확인했습니다. 아래 외부 자료는 재검증하지 않았습니다.
+
 - ECMA-376 WordprocessingML 패키지와 파트 모델 — https://ecma-international.org/publications-and-standards/standards/ecma-376/
 - Microsoft Open XML SDK 문서, WordprocessingML 구조와 변경 표시 — https://learn.microsoft.com/en-us/office/open-xml/word/
 - python-docx 사용자 문서, 패키지와 스타일 동작 — https://python-docx.readthedocs.io/

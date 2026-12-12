@@ -106,6 +106,35 @@ compatibility: "공개 스토어 페이지와 Apple·Google 공식 문서 접근
 | 5 | 순위·추천·승인·설치 증가 약속이나 라이브 콘솔 무단 수정 없이 `report.md`와 `sources.md`를 저장했는가? (예/아니오) | 5단계 |
 </workflow>
 
+<artifact_contract>
+```text
+.hyper/aso/[slug]/
+├── dashboard.html      # 브라우저용 대시보드
+├── results.json        # 구조화된 감사 결과 (check-results.jq 검증 필수)
+├── results.js          # results.json에서 생성한 file:// 폴백
+├── report.md           # 한국어 마크다운 리포트 또는 세팅 계획
+├── sources.md          # 출처와 근거 원장
+└── flow.json           # complex·optimize 모드 단계 추적기
+```
+
+`results.json` 작성 직후 `jq -r -f <skill-dir>/assets/runtime/check-results.jq <artifact-dir>/results.json`(`ok` 필수)으로 게이트한 뒤 `results.js`, `dashboard.html`, [assets/report.template.ko.md](assets/report.template.ko.md) 기반 `report.md`, `sources.md`를 작성합니다.
+</artifact_contract>
+
+<scoring>
+근거가 충분할 때 투명한 100점 점수를 씁니다.
+
+- 메타데이터와 키워드: 25
+- 크리에이티브 에셋: 20
+- 평점과 리뷰: 15
+- 현지화: 10
+- 전환 도구(맞춤 페이지, 실험, 이벤트, 프로모션 콘텐츠): 10
+- 품질 신호(안정성, 크기, 스토어 경고): 10
+- 정책 위험: 5
+- 웹-앱 연결: 5
+
+`unknown`과 `not-applicable` 카테고리는 분모에서 제외하며 스키마는 [references/artifact-spec.md](references/artifact-spec.md)에 있습니다.
+</scoring>
+
 <required>
 각 키를 순서대로 기록합니다. 적용하지 않는 분기는 모드별 근거를 적습니다. 필수 검사는 생략하지 않습니다.
 완료 전 `jq -se -f <skill-dir>/assets/runtime/check-steps.jq`에 기록 한 건을 표준 입력으로 전달합니다.
