@@ -102,6 +102,34 @@ Resume from disk. Reopen the target, prior output and recorded checks. Start at 
 | 4 | Are `sources.md` and `report.md` saved on disk with zero promised rankings/AI citations, and (in `optimize`) baseline, guards, discarded passes, and stop reason recorded? (Yes/No) | Step 6 |
 </workflow>
 
+<artifact_contract>
+```text
+.hyper/seo/[slug]/
+├── dashboard.html      # Browser-readable dashboard (rendered via render-dashboard.sh)
+├── results.json        # Structured audit results
+├── results.js          # file:// fallback payload
+├── report.md           # Korean Markdown report (assets/report.template.ko.md default)
+├── sources.md          # Source ledger (URL, date, claim, evidence class, limitation)
+└── flow.json           # Phase tracker for complex/optimize modes
+```
+
+In complex or `optimize` mode, `flow.json` tracks phases in order: `scope` → `measurement` → `technical` → `platform_policy` → `onpage` → `content` → `aeo` → `geo` → `report`. Render `dashboard.html` with `bash <skill-dir>/scripts/render-dashboard.sh <artifact-dir>`.
+</artifact_contract>
+
+<scoring>
+Use a transparent 100-point score when enough evidence exists:
+
+- Technical SEO: 20
+- On-page SEO: 20
+- Content SEO: 15
+- Core Web Vitals: 15
+- Structured data: 10
+- AEO readiness: 10
+- GEO/LLMO readiness: 10
+
+Mark incomplete categories `unknown` and irrelevant categories `not-applicable` (excluded from denominator). Schema details live in [references/artifact-spec.md](references/artifact-spec.md).
+</scoring>
+
 <required>
 Record each key in order. For an inapplicable branch cite its mode rule. Never skip a required check.
 Before claiming completion run `jq -se -f <skill-dir>/assets/runtime/check-steps.jq` on one receipt via stdin.

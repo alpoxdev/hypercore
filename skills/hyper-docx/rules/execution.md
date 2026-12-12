@@ -131,6 +131,8 @@ Check the real output against the requirements above first. The filter checks st
 
 ## Sources
 
+> Checked 2026-12-12. Local workflow and validation contract only. External sources below were not rechecked.
+
 - ECMA-376 WordprocessingML package and part model — https://ecma-international.org/publications-and-standards/standards/ecma-376/
 - Microsoft Open XML SDK documentation, WordprocessingML structure and revision marks — https://learn.microsoft.com/en-us/office/open-xml/word/
 - python-docx user documentation, package and style behavior — https://python-docx.readthedocs.io/

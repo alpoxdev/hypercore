@@ -12,7 +12,7 @@ compatibility: "이슈 읽기·쓰기용 인증된 트래커 CLI(예: GitHub CLI
 - **산출물**: 검증된 영어 트래커 이슈(또는 `.hyper/issues/<slug>/drafts/` 초안), `.hyper/issues/<slug>/batch.md` 레인 명세, 조건 충족 시 `hyper` 인계.
 
 <output_language>
-한국어로 보고합니다. 경로와 키, 명령은 원문을 유지합니다.
+새 세션 에이전트가 바로 읽도록 이슈 제목과 본문은 평이한 명령형 영어로 작성하며(`##` 제목과 `hyper:` YAML 키 원문 유지), 사용자에게 보이는 보고서·배치 명세·실행 메모·질문은 기본으로 한국어로 작성합니다(`instructions/harness-engineering/references/skill-common-rules.ko.md`).
 </output_language>
 
 <purpose>

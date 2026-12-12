@@ -12,7 +12,7 @@ compatibility: "Needs an authenticated issue-tracker CLI (for example GitHub CLI
 - **Output**: Verified English tracker issue(s) (or `.hyper/issues/<slug>/drafts/` fallback), `.hyper/issues/<slug>/batch.md` lane manifest, and optional `hyper` hand-off.
 
 <output_language>
-Report in Korean. Preserve literal paths, keys and commands.
+Write issue titles and bodies in plain imperative English (preserving `##` headers and `hyper:` YAML keys verbatim) so a fresh agent session can execute them; default all user-facing reports, manifests, run notes, and questions to Korean (`instructions/harness-engineering/references/skill-common-rules.md`).
 </output_language>
 
 <purpose>

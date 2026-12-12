@@ -105,6 +105,35 @@ Resume from disk. Reopen the target, prior output and recorded checks. Start at 
 | 5 | Are `report.md` and `sources.md` saved with zero promised ranks/approvals/install lifts and zero live console mutations? (Yes/No) | Step 5 |
 </workflow>
 
+<artifact_contract>
+```text
+.hyper/aso/[slug]/
+├── dashboard.html      # Browser-readable dashboard
+├── results.json        # Structured audit results (validated by check-results.jq)
+├── results.js          # file:// fallback generated from results.json
+├── report.md           # Korean Markdown report or setup plan
+├── sources.md          # Source and evidence ledger
+└── flow.json           # Phase tracker for complex/optimize modes
+```
+
+Validate `results.json` with `jq -r -f <skill-dir>/assets/runtime/check-results.jq <artifact-dir>/results.json` (`ok` required) before generating `results.js`, `dashboard.html`, `report.md` ([assets/report.template.ko.md](assets/report.template.ko.md)), and `sources.md`.
+</artifact_contract>
+
+<scoring>
+Use a transparent 100-point score when enough evidence exists:
+
+- Metadata and keywords: 25
+- Creative assets: 20
+- Ratings and reviews: 15
+- Localization: 10
+- Conversion tools (custom pages, experiments, events, promoted content): 10
+- Quality signals (stability, size, store warnings): 10
+- Policy risk: 5
+- Web-to-app links: 5
+
+Exclude `unknown` and `not-applicable` categories from the denominator; schema details live in [references/artifact-spec.md](references/artifact-spec.md).
+</scoring>
+
 <required>
 Record each key in order. For an inapplicable branch cite its mode rule. Never skip a required check.
 Before claiming completion run `jq -se -f <skill-dir>/assets/runtime/check-steps.jq` on one receipt via stdin.

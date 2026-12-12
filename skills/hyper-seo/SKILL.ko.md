@@ -103,6 +103,34 @@ compatibility: "라이브 웹 접근, 브라우저 점검, 로컬 소스 검색,
 | 4 | 순위·AI 인용 보장 없이 `sources.md`와 `report.md`를 저장했고(`optimize`면 기준선·가드·폐기 반복·중단 사유 포함) 완료 게이트를 통과했는가? (예/아니오) | 6단계 |
 </workflow>
 
+<artifact_contract>
+```text
+.hyper/seo/[slug]/
+├── dashboard.html      # 브라우저용 대시보드 (render-dashboard.sh 생성)
+├── results.json        # 구조화된 감사 결과
+├── results.js          # file:// 폴백 페이로드
+├── report.md           # 한국어 마크다운 리포트 (기본 assets/report.template.ko.md)
+├── sources.md          # 출처 원장 (URL, 날짜, 주장, 증거 등급, 한계)
+└── flow.json           # complex·optimize 모드 단계 추적기
+```
+
+complex·`optimize` 모드의 `flow.json`은 `scope` → `measurement` → `technical` → `platform_policy` → `onpage` → `content` → `aeo` → `geo` → `report` 순서를 따르며, 대시보드는 `bash <skill-dir>/scripts/render-dashboard.sh <artifact-dir>`로 생성합니다.
+</artifact_contract>
+
+<scoring>
+근거가 충분할 때 투명한 100점 점수를 씁니다.
+
+- 기술 SEO: 20
+- 온페이지 SEO: 20
+- 콘텐츠 SEO: 15
+- Core Web Vitals: 15
+- 구조화 데이터: 10
+- AEO 준비도: 10
+- GEO/LLMO 준비도: 10
+
+근거가 불완전한 카테고리는 `unknown`, 비해당 카테고리는 `not-applicable`로 표시하고 분모에서 제외합니다. 스키마는 [references/artifact-spec.md](references/artifact-spec.md)를 따릅니다.
+</scoring>
+
 <required>
 각 키를 순서대로 기록합니다. 적용하지 않는 분기는 모드별 근거를 적습니다. 필수 검사는 생략하지 않습니다.
 완료 전 `jq -se -f <skill-dir>/assets/runtime/check-steps.jq`에 기록 한 건을 표준 입력으로 전달합니다.

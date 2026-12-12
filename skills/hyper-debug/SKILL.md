@@ -1,7 +1,7 @@
 ---
 name: hyper-debug
 description: "Use this skill when asked to diagnose a crash, wrong output or flaky test with a reproduction and causal toggle, fixing only on request. Do not use for a deployment or platform failure, a product-language change request, a new feature plan, or a commit."
-compatibility: "Needs file read, search, edit, and a shell to run the reproduction and the runtime's own checks. The failing program must be runnable in this environment; when it is not, the run reports the missing access instead of a cause. No bundled script, and no network access beyond what the reproduction itself needs."
+compatibility: "Needs file read, search, edit, and a shell to run the reproduction and the runtime's own checks. The failing program must be runnable in this environment; when it is not, the run reports the missing access instead of a cause. Use the network only when the reproduction requires it. The evidence filter uses jq 1.6+."
 ---
 
 # Hyper Debug
