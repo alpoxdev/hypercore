@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="720" viewBox="0 0 1600 720" font-family="Helvetica Neue,Arial,sans-serif" fill="#ffffff">
+ <!-- The cover and file stack are drawn directly in SVG. Keep the opaque cobalt background for both themes.
+      Render at 1600 × 720 in a browser with Helvetica Neue and Menlo on macOS, then export from this directory:
+      cwebp -lossless -m 6 hypercore-agent-skills.png -o hypercore-agent-skills.webp -->
+ <title>Hypercore Agent Skills</title>
+ <desc>A stack of files labeled SKILL.md beside an arrow from codebase analysis to release.</desc>
+ <rect width="1600" height="720" fill="#183ec8"/>
+ <g transform="translate(77 75)" fill="#bcf2fd"><path d="M0 48 12 0H26L21.5 18H39.5L44 0H58L46 48H32L36.5 30H18.5L14 48Z"/></g>
+ <text x="156" y="111" font-size="31" font-weight="bold" letter-spacing="2.4">AGENT SKILLS</text>
+ <text x="66" y="320" font-size="151" font-weight="bold" letter-spacing="-5" textLength="684" lengthAdjust="spacingAndGlyphs">Hypercore</text>
+ <text x="79" y="413" font-size="48" font-weight="500" letter-spacing="-1.6">Each skill is a file</text>
+ <text x="79" y="471" font-size="48" font-weight="500" letter-spacing="-1.6">your agent can read.</text>
+ <text x="79" y="633" font-size="32" font-weight="bold" letter-spacing="-.6">Codebase analysis</text>
+ <path d="M385 621H571m-18 -16 18 16 -18 16" stroke="#bcf2fd" stroke-width="4.5" fill="none"/>
+ <text x="599" y="633" font-size="32" font-weight="bold" letter-spacing="-.6">Release</text>
+ <g transform="matrix(1 .395 0 1 1122 92.20000000000002)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 1106 100.4)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#112b85" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 1090 108.60000000000002)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 1074 116.80000000000001)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 1058 125.00000000000001)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 1042 133.20000000000002)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 1026 141.4)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 1010 149.60000000000002)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#112b85" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 994 157.8)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 978 166)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 962 59.19999999999999)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#baf5fb" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   <path d="M36 21h78m-78 24h199m-199 18h147" stroke="#112b85" stroke-width="7"/>
+   </g><g transform="matrix(1 .395 0 1 946 182.4)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 930 190.60000000000002)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 914 198.8)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#112b85" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 898 207)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 882 215.2)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 866 223.4)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 850 231.6)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 834 239.8)">
+   <path d="M0 0 Q0 -10 10 -10 H359 L403 34 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#7da9fa" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 -10V34H403" fill="#112b85"/>
+   
+   </g><g transform="matrix(1 .395 0 1 818 248)">
+   <path d="M0 0 Q0 -10 10 -10 H132 L159 16 H393 Q403 16 403 26 V248 Q403 258 393 258 H10 Q0 258 0 248Z" fill="#f5fcff" stroke="#112b85" stroke-width="4" stroke-linejoin="round"/>
+   <g fill="#112b85"><path d="M33 53h32l17 17v43H33z"/><path d="M63 53v19h19" fill="#f5fcff"/><path d="M43 85h29m-29 11h22" stroke="#f5fcff" stroke-width="3.5"/>
+   <text x="100" y="103" font-size="47" font-family="Menlo,monospace" font-weight="bold" letter-spacing="-2">SKILL.md</text>
+   <path d="M34 153H368" stroke="#112b85" stroke-width="2.5"/>
+   <g transform="translate(32 184) scale(.82)"><path d="M0 48 12 0H26L21.5 18H39.5L44 0H58L46 48H32L36.5 30H18.5L14 48Z"/></g>
+   <path d="M278 224l20 -40m-1 40 20 -40m-1 40 20 -40m-1 40 20 -40m-1 40 20 -40" fill="none" stroke="#3767da" stroke-width="9"/></g>
+   
+   </g>
+ </svg>
