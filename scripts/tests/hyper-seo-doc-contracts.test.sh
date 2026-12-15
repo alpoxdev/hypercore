@@ -286,7 +286,7 @@ case_heuristic_thresholds() {
 }
 
 case_boundary_section() {
-  local en_ids ko_ids
+  local en_ids
   en_ids=$(section_ids "$(doc "$HS_CHECKLIST_EN")" "$BOUNDARY_SECTION_EN" | join_commas)
   assert_eq "$BOUNDARY_IDS" "$en_ids" "en boundary ids"
   assert_eq "6" "$(printf '%s\n' "$en_ids" | tr ',' '\n' | wc -l | tr -d ' ')" "boundary id count"
@@ -358,26 +358,24 @@ case_fundamentals_structure() {
 
 case_pipeline_stages() {
   local path table
-  for path in "$HS_FUNDAMENTALS_EN"; do
+  path="$HS_FUNDAMENTALS_EN"
     table=$(table_with_header_cell "$(doc "$path")" "Stage")
     assert_nonempty "$table" "$path: stage table"
     assert_eq "$PIPELINE_STAGE_IDS" "$(first_column_ids "$table" | join_commas)" "$path: stage ids"
     assert_success hs_table_is_aligned "$table" "$(hs_table_header "$table" | awk -F '\t' '{ print NF }')"
-  done
 }
 
 case_spam_policies() {
   local path table
-  for path in "$HS_FUNDAMENTALS_EN"; do
+  path="$HS_FUNDAMENTALS_EN"
     table=$(table_with_header_cell "$(doc "$path")" "Policy")
     assert_nonempty "$table" "$path: policy table"
     assert_eq "$SPAM_POLICY_IDS" "$(first_column_ids "$table" | join_commas)" "$path: policy ids"
-  done
 }
 
 case_structured_data_status() {
   local path table row
-  for path in "$HS_FUNDAMENTALS_EN"; do
+  path="$HS_FUNDAMENTALS_EN"
     assert_empty "$(status_table_problems "$(doc "$path")")" "$path: status contract"
     table=$(table_with_header_cell "$(doc "$path")" "Status")
     assert_nonempty "$table" "$path: status table"
@@ -404,12 +402,11 @@ case_structured_data_status() {
     row=$(row_with_id "$table" "Type" "ClaimReview")
     assert_nonempty "$row" "$path: ClaimReview row"
     assert_eq "unverified" "$(cell_of "$table" "$row" "Status")" "$path: ClaimReview status"
-  done
 }
 
 case_ledger_dates() {
   local path markdown table dated total
-  for path in "$HS_FUNDAMENTALS_EN"; do
+  path="$HS_FUNDAMENTALS_EN"
     markdown=$(doc "$path")
     assert_empty "$(ledger_problems "$markdown")" "$path: ledger contract"
     table=$(table_with_header_cell "$markdown" "Accessed")
@@ -421,7 +418,6 @@ case_ledger_dates() {
     assert_eq "$dated" "$(hs_table_rows "$table" | awk -F '\t' -v hdr="$(hs_table_header "$table")" -v re="$DOC_DATE_RE" '
       BEGIN { n = split(hdr, h, "\t"); for (i = 1; i <= n; i++) if (h[i] == "Notice") c = i; else if (h[i] == "Effective") e = i }
       $c ~ re { total++; if ($c != $e) differ++ } END { print total }')" "$path: dated rows differ"
-  done
 }
 
 case_ledger_missing_accessed_detected() {
@@ -512,7 +508,7 @@ case_aeo_section_dropped_detected() {
 # ---- conditional platform items -----------------------------------------
 
 case_naver_conditional_items() {
-  local en  naver_en naver_ko
+  local en naver_en
   en=$(doc "$HS_CHECKLIST_EN")
   naver_en=$(hs_conditional_items_for_target "$en" "naver" | join_commas)
   assert_eq "$NAVER_CONDITIONAL_IDS" "$naver_en" "en naver ids"
@@ -570,7 +566,7 @@ case_target_marker_change_detected() {
 }
 
 case_bing_conditional_items() {
-  local en  bing_en bing_ko
+  local en bing_en
   en=$(doc "$HS_CHECKLIST_EN")
   bing_en=$(hs_conditional_items_for_target "$en" "bing" | join_commas)
   assert_eq "$BING_CONDITIONAL_IDS" "$bing_en" "en bing ids"
