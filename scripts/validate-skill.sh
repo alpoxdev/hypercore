@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Validates one skill folder: metadata, direct links, bilingual structure, core
-# parity, and code fences. Uses bash and jq only.
+# Validates one skill folder: metadata, direct support links, and code fences.
+# Uses bash and jq only.
 set -euo pipefail
 shopt -s dotglob nullglob
 
@@ -75,10 +75,6 @@ is_inside() {
 
 # --- issue helpers ----------------------------------------------------------
 
-issue_code_msg() { # file code message
-  jq -cn --arg code "$2" --arg message "$3" '{code:$code,message:$message}' >> "$1"
-}
-
 issue_path() { # file code message path
   jq -cn --arg code "$2" --arg message "$3" --arg path "$4" \
     '{code:$code,message:$message,path:$path}' >> "$1"
@@ -130,10 +126,6 @@ frontmatter_value() { # file key
       }
     }
   ' "$1"
-}
-
-extract_tags() { # text file
-  LC_ALL=C awk '{ line = tolower($0); if (line ~ /^<\/?[a-z][a-z0-9_]*>[ \t\f\v\r]*$/) print line }' "$1"
 }
 
 extract_links() { # text file
@@ -209,16 +201,6 @@ collect_markdown() { # root
   MD_FILES=(${list[@]+"${list[@]}"})
 }
 
-md_contains() { # root relpath
-  local root=$1 want=$2 file
-  for file in ${MD_FILES[@]+"${MD_FILES[@]}"}; do
-    if [ "${file#"$root"/}" = "$want" ]; then
-      return 0
-    fi
-  done
-  return 1
-}
-
 # --- argument parsing -------------------------------------------------------
 
 target_arg=''
@@ -255,7 +237,7 @@ parse_args() {
 print_help() {
   printf '%s\n' 'Usage: bash scripts/validate-skill.sh <skill-folder> [--json]'
   printf '\n'
-  printf '%s\n' 'Checks local metadata, direct links, bilingual structure, core parity, and code fences with bash and jq.'
+  printf '%s\n' 'Checks local metadata, direct support links and code fences with bash and jq.'
 }
 
 # --- validation -------------------------------------------------------------
@@ -275,30 +257,25 @@ emit_result() { # ok target checks-json
 }
 
 validate() {
-  local target target_name skill_path korean_path core
-  local directory=false metadata=false support_links=false bilingual=false parity=false fences=false
-  local tags_match=0 links_match=0 links_ok=true fail_frontmatter=0 fail_name=0 fail_description=0
-  local name description lines link resolved rel sibling file unbalanced=0
-  local -a missing_pairs=()
+  local target target_name skill_path core
+  local directory=false metadata=false support_links=false fences=false
+  local links_ok=true fail_frontmatter=0 fail_name=0 fail_description=0
+  local name description lines link resolved file unbalanced=0
 
   target=$(abspath "$target_arg")
   target_name=${target##*/}
   skill_path="$target/SKILL.md"
-  korean_path="$target/SKILL.ko.md"
 
   if [ ! -e "$target" ] || [ ! -d "$target" ]; then
     issue_path "$fails" TARGET_NOT_DIRECTORY "Target is not a directory: $target_arg" "$target_arg"
     emit_result false "$(result_target "$target")" \
-      '{"directory":false,"metadata":false,"supportLinks":false,"bilingualPairs":false,"coreParity":false,"codeFences":false}'
+      '{"directory":false,"metadata":false,"supportLinks":false,"codeFences":false}'
     return 1
   fi
   directory=true
 
   if [ ! -e "$skill_path" ]; then
     issue_path "$fails" SKILL_MISSING 'Missing SKILL.md' 'SKILL.md'
-  fi
-  if [ ! -e "$korean_path" ]; then
-    issue_path "$fails" KOREAN_CORE_MISSING 'Missing SKILL.ko.md' 'SKILL.ko.md'
   fi
 
   if [ -e "$skill_path" ]; then
@@ -342,41 +319,8 @@ validate() {
     support_links=$links_ok
   fi
 
-  if [ -e "$skill_path" ] && [ -e "$korean_path" ]; then
-    if cmp -s <(extract_tags "$skill_path") <(extract_tags "$korean_path"); then
-      tags_match=1
-    fi
-    if cmp -s <(extract_links "$skill_path" | sed 's/\.ko\.md$/.md/') \
-               <(extract_links "$korean_path" | sed 's/\.ko\.md$/.md/'); then
-      links_match=1
-    fi
-    if [ "$tags_match" -eq 0 ]; then
-      issue_code_msg "$fails" BILINGUAL_TAG_DRIFT 'SKILL.md and SKILL.ko.md structural tags differ.'
-    fi
-    if [ "$links_match" -eq 0 ]; then
-      issue_code_msg "$fails" BILINGUAL_LINK_DRIFT 'SKILL.md and SKILL.ko.md direct support links differ.'
-    fi
-    if [ "$tags_match" -eq 1 ] && [ "$links_match" -eq 1 ]; then
-      parity=true
-    fi
-  fi
-
   if [ "$directory" = true ]; then
     collect_markdown "$target"
-    for file in ${MD_FILES[@]+"${MD_FILES[@]}"}; do
-      rel=${file#"$target"/}
-      case $rel in
-        *.ko.md) sibling="${rel%.ko.md}.md" ;;
-        *) sibling="${rel%.md}.ko.md" ;;
-      esac
-      if ! md_contains "$target" "$sibling"; then
-        missing_pairs[${#missing_pairs[@]}]=$rel
-        issue_path "$fails" BILINGUAL_PAIR_MISSING "Markdown sibling is missing: $sibling" "$rel"
-      fi
-    done
-    if [ "${#missing_pairs[@]}" -eq 0 ]; then
-      bilingual=true
-    fi
     for file in ${MD_FILES[@]+"${MD_FILES[@]}"}; do
       if ! fences_balanced "$file"; then
         unbalanced=1
@@ -390,9 +334,9 @@ validate() {
 
   local checks ok=true count
   checks=$(jq -cn --argjson directory "$directory" --argjson metadata "$metadata" \
-    --argjson supportLinks "$support_links" --argjson bilingualPairs "$bilingual" \
-    --argjson coreParity "$parity" --argjson codeFences "$fences" \
-    '{directory:$directory,metadata:$metadata,supportLinks:$supportLinks,bilingualPairs:$bilingualPairs,coreParity:$coreParity,codeFences:$codeFences}')
+    --argjson supportLinks "$support_links" \
+    --argjson codeFences "$fences" \
+    '{directory:$directory,metadata:$metadata,supportLinks:$supportLinks,codeFences:$codeFences}')
   count=$(wc -l < "$fails" | tr -d ' ')
   if [ "$count" -gt 0 ]; then ok=false; fi
   emit_result "$ok" "$(result_target "$target")" "$checks"

@@ -3,8 +3,8 @@
 #
 # Shared document-contract parser for the hyper-seo rule docs. It reads
 # structure, not prose: headings, checkbox items and table cells. Checklist
-# items are matched across languages by position and by their first backticked
-# identifier, never by sentence text.
+# items are matched across a baseline and a test copy by position and by
+# their first backticked identifier, never by sentence text.
 #
 # The parser is one awk pass per document. Records are emitted with the ASCII
 # unit separator (0x1f) so empty fields survive `read`:
@@ -21,19 +21,12 @@
 # Exported so the test files that source this library can use them directly.
 
 export HS_VALIDATION_EN="skills/hyper-seo/rules/validation.md"
-export HS_VALIDATION_KO="skills/hyper-seo/rules/validation.ko.md"
 export HS_WORKFLOW_EN="skills/hyper-seo/rules/seo-workflow.md"
-export HS_WORKFLOW_KO="skills/hyper-seo/rules/seo-workflow.ko.md"
 export HS_REPORT_TEMPLATE_EN="skills/hyper-seo/assets/report.template.md"
-export HS_REPORT_TEMPLATE_KO="skills/hyper-seo/assets/report.template.ko.md"
 export HS_CHECKLIST_EN="skills/hyper-seo/references/seo-checklist.md"
-export HS_CHECKLIST_KO="skills/hyper-seo/references/seo-checklist.ko.md"
 export HS_AEO_GEO_EN="skills/hyper-seo/references/aeo-geo-guide.md"
-export HS_AEO_GEO_KO="skills/hyper-seo/references/aeo-geo-guide.ko.md"
 export HS_FUNDAMENTALS_EN="skills/hyper-seo/references/seo-fundamentals.md"
-export HS_FUNDAMENTALS_KO="skills/hyper-seo/references/seo-fundamentals.ko.md"
 export HS_ARTIFACT_SPEC_EN="skills/hyper-seo/references/artifact-spec.md"
-export HS_ARTIFACT_SPEC_KO="skills/hyper-seo/references/artifact-spec.ko.md"
 export HS_SKILL_EN="skills/hyper-seo/SKILL.md"
 
 # Marker appended to checklist items whose fixed number is a heuristic.

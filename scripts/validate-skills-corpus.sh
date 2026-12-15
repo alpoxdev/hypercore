@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validates a repository-local skills corpus: frontmatter, bilingual siblings,
+# Validates a repository-local skills corpus: frontmatter,
 # code fences, and direct support links. Uses bash and jq only.
 set -euo pipefail
 shopt -s dotglob nullglob
@@ -100,11 +100,6 @@ display_path() { # absolute path
 issue_read_failed() { # file code message path detail
   jq -cn --arg code "$2" --arg message "$3" --arg path "$4" --arg detail "$5" \
     '{code:$code,message:$message,path:$path,detail:$detail}' >> "$1"
-}
-
-issue_path_only() { # file code message path
-  jq -cn --arg code "$2" --arg message "$3" --arg path "$4" \
-    '{code:$code,message:$message,path:$path}' >> "$1"
 }
 
 issue_skill_path() { # file code message skill path
@@ -283,16 +278,6 @@ walk_markdown_files() { # dirAbs
   WALK_FILES=(${sorted[@]+"${sorted[@]}"})
 }
 
-walk_contains() { # skillDir relPath
-  local root=$1 want=$2 file
-  for file in ${WALK_FILES[@]+"${WALK_FILES[@]}"}; do
-    if [ "${file#"$root"/}" = "$want" ]; then
-      return 0
-    fi
-  done
-  return 1
-}
-
 # --- per-skill validation ---------------------------------------------------
 
 SKILL_CHECKS=''
@@ -356,41 +341,7 @@ validate_skill_file() { # skillDir skillPath skillName
   SKILL_CHECKS=$(jq -cn --argjson skillFile "$skill_file" --argjson frontmatter "$frontmatter" \
     --argjson name "$name_ok" --argjson description "$description_ok" \
     --argjson supportLinks "$support_links" \
-    '{skillFile:$skillFile,frontmatter:$frontmatter,name:$name,description:$description,supportLinks:$supportLinks,bilingualPairs:false,codeFences:false}')
-}
-
-validate_bilingual_pairs() { # skillDir
-  local skill_dir=$1 rel_path source korean file
-  local -a missing=()
-  local -a orphan=()
-  for file in ${WALK_FILES[@]+"${WALK_FILES[@]}"}; do
-    rel_path=${file#"$skill_dir"/}
-    case $rel_path in
-      *.ko.md)
-        source="${rel_path%.ko.md}.md"
-        if ! walk_contains "$skill_dir" "$source"; then
-          orphan[${#orphan[@]}]=$rel_path
-        fi
-        ;;
-      *)
-        korean="${rel_path%.md}.ko.md"
-        if ! walk_contains "$skill_dir" "$korean"; then
-          missing[${#missing[@]}]=$korean
-        fi
-        ;;
-    esac
-  done
-  for rel_path in ${missing[@]+"${missing[@]}"}; do
-    issue_path_only "$skill_fails" BILINGUAL_PAIR_MISSING "Missing Korean markdown sibling: $rel_path" "$rel_path"
-  done
-  for rel_path in ${orphan[@]+"${orphan[@]}"}; do
-    issue_path_only "$skill_fails" BILINGUAL_PAIR_ORPHAN \
-      "Korean markdown sibling has no English source: $rel_path" "$rel_path"
-  done
-  if [ "${#missing[@]}" -eq 0 ] && [ "${#orphan[@]}" -eq 0 ]; then
-    return 0
-  fi
-  return 1
+    '{skillFile:$skillFile,frontmatter:$frontmatter,name:$name,description:$description,supportLinks:$supportLinks,codeFences:false}')
 }
 
 validate_code_fences() { # skillDir
@@ -412,7 +363,7 @@ validate_skill() { # rootAbs skillName
   local root=$1 skill_name=$2
   local skill_dir="$root/$2"
   local skill_path="$skill_dir/SKILL.md"
-  local pairs_ok=true fences_ok=true ok=true fail_count warn_count
+  local fences_ok=true ok=true fail_count warn_count
 
   : > "$skill_fails"
   : > "$skill_warns"
@@ -429,14 +380,11 @@ validate_skill() { # rootAbs skillName
   if [ -e "$skill_dir" ]; then
     walk_markdown_files "$skill_dir"
   fi
-  if ! validate_bilingual_pairs "$skill_dir"; then
-    pairs_ok=false
-  fi
   if ! validate_code_fences "$skill_dir"; then
     fences_ok=false
   fi
-  SKILL_CHECKS=$(printf '%s\n' "$SKILL_CHECKS" | jq -c --argjson pairs "$pairs_ok" --argjson fences "$fences_ok" \
-    '.bilingualPairs = $pairs | .codeFences = $fences')
+  SKILL_CHECKS=$(printf '%s\n' "$SKILL_CHECKS" | jq -c --argjson fences "$fences_ok" \
+    '.codeFences = $fences')
 
   fail_count=$(wc -l < "$skill_fails" | tr -d ' ')
   warn_count=$(wc -l < "$skill_warns" | tr -d ' ')

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # hyper-seo doc contracts — bash port of scripts/tests/hyper-seo-doc-contracts.test.mjs.
 #
-# Assertions about the structure of the hyper-seo rule documents: bilingual
+# Assertions about the structure of the hyper-seo rule documents: canonical
 # checklist items, headings, tables, heuristic markers, source ledgers and
 # conditional target markers. Negative controls copy one file into a temp root,
 # so no repository file is ever written to.
@@ -17,23 +17,17 @@ ROOT=${HYPERCORE_ROOT:-$(CDPATH='' cd -- "$(dirname "$0")/../.." && pwd)}
 NO_DATE="—"
 UNCONFIRMED="unconfirmed"
 BOUNDARY_SECTION_EN="Crawl, Render & Index Interpretation Boundaries"
-BOUNDARY_SECTION_KO="크롤·렌더·색인 해석 경계"
 BOUNDARY_IDS="source HTML,robots.txt,canonical,internal links,filtered URLs,sitemap"
 PIPELINE_STAGE_IDS="crawl,render,index,appearance"
 SPAM_POLICY_IDS="scaled content abuse,expired domain abuse,site reputation policy,doorway abuse,thin affiliation,scraped content,generative AI use"
 AI_CONTROLS_SECTION_EN="Search Console AI Inclusion Controls (\`official\`)"
-AI_CONTROLS_SECTION_KO="Search Console 생성 AI 포함 제어(\`official\`)"
 AI_REPORT_SECTION_EN="Generative AI Performance Report (\`official\`)"
-AI_REPORT_SECTION_KO="생성 AI 성과 보고서(\`official\`)"
 BOT_EVIDENCE_SECTION_EN="Bot Purpose vs Observed Access (\`official\` + \`field\`)"
-BOT_EVIDENCE_SECTION_KO="봇 목적과 관측 접근의 구분(\`official\` + \`field\`)"
 VERIFIED_ON_2026_09_21_1="https://support.google.com/webmasters/answer/16908024"
 VERIFIED_ON_2026_09_21_2="https://support.google.com/webmasters/answer/16984139"
 NAVER_SECTION_EN="Platform Policy Checklist > Naver (Search Advisor)"
-NAVER_SECTION_KO="플랫폼 정책 체크리스트 > Naver(서치어드바이저)"
 NAVER_CONDITIONAL_IDS="Yeti,robots.txt,RSS,og:image,nosourceinfo,soft 404,Google-only directives"
 BING_SECTION_EN="Platform Policy Checklist > Bing (IndexNow & Webmaster Tools)"
-BING_SECTION_KO="플랫폼 정책 체크리스트 > Bing(IndexNow·웹마스터 도구)"
 BING_CONDITIONAL_IDS="IndexNow,key file,urlList,429,crawl quota,backfill submissions,changefreq,Bing Webmaster Tools"
 FINDINGS_HEADER='| # | Finding | Location | Evidence Grade | Confidence | Method | Source Tier | Recommendation |'
 
@@ -236,10 +230,8 @@ accessed_dates() {
 
 # ---- validation.md -------------------------------------------------------
 
-case_validation_checklist_parity() {
-  local mismatches
-  mismatches=$(hs_compare_checklist_files "$(doc "$HS_VALIDATION_EN")" "$(doc "$HS_VALIDATION_KO")")
-  assert_empty "$mismatches" "validation checklists"
+case_validation_gate_count() {
+  assert_eq "67" "$(hs_items "$(doc "$HS_VALIDATION_EN")" | wc -l | tr -d ' ')" "validation gate count"
 }
 
 case_complex_audit_artifacts() {
@@ -256,18 +248,17 @@ case_simple_audit_artifacts() {
   assert_contains "$ids" "sources.md" "simple audit"
 }
 
-case_workflow_heading_parity() {
-  local en_count ko_count
-  en_count=$(hs_headings "$(doc "$HS_WORKFLOW_EN")" | wc -l | tr -d ' ')
-  ko_count=$(hs_headings "$(doc "$HS_WORKFLOW_KO")" | wc -l | tr -d ' ')
-  assert_eq "$en_count" "$ko_count" "workflow heading count"
-  assert_empty "$(hs_compare_headings "$(doc "$HS_WORKFLOW_EN")" "$(doc "$HS_WORKFLOW_KO")")" "workflow headings"
+case_workflow_phase_order() {
+  local p ids
+  p=$(doc "$HS_WORKFLOW_EN")
+  ids=$(sed -nE 's/^## ([0-9]+)\. .*/\1/p' "$p" | join_commas)
+  assert_eq "1,2,3,4,5,6,7,8,9,10" "$ids" "workflow phase order"
 }
 
 case_dropped_checklist_item_detected() {
   local work target goal mismatches
   work=$(new_workdir)
-  target=$(copy_doc "$work" "$HS_VALIDATION_KO")
+  target=$(copy_doc "$work" "$HS_VALIDATION_EN")
   goal=$(line_of_checkbox_with_id "$target" "dashboard.html")
   assert_nonempty "$goal" "dashboard.html item present"
   delete_line "$target" "$goal"
@@ -277,21 +268,14 @@ case_dropped_checklist_item_detected() {
 
 # ---- seo-checklist.md ----------------------------------------------------
 
-case_checklist_checkbox_parity() {
-  local en_count ko_count
-  en_count=$(hs_items "$(doc "$HS_CHECKLIST_EN")" | wc -l | tr -d ' ')
-  ko_count=$(hs_items "$(doc "$HS_CHECKLIST_KO")" | wc -l | tr -d ' ')
-  assert_eq "$en_count" "$ko_count" "checklist item count"
-  assert_empty "$(hs_compare_checklist_files "$(doc "$HS_CHECKLIST_EN")" "$(doc "$HS_CHECKLIST_KO")")" "checklist items"
+case_checklist_item_count() {
+  assert_eq "131" "$(hs_items "$(doc "$HS_CHECKLIST_EN")" | wc -l | tr -d ' ')" "canonical audit item count"
 }
 
 case_heuristic_thresholds() {
-  local en_indices ko_indices marked ids checked
+  local en_indices marked ids checked
   en_indices=$(hs_heuristic_indices "$(doc "$HS_CHECKLIST_EN")" | join_commas)
-  ko_indices=$(hs_heuristic_indices "$(doc "$HS_CHECKLIST_KO")" | join_commas)
-  assert_empty "$(hs_compare_heuristic "$(doc "$HS_CHECKLIST_EN")" "$(doc "$HS_CHECKLIST_KO")")" "heuristic markers"
   assert_eq "59,61,64,73,78,81,83,84,94" "$en_indices" "en heuristic indices"
-  assert_eq "$en_indices" "$ko_indices" "ko heuristic indices"
 
   marked=$(hs_items "$(doc "$HS_CHECKLIST_EN")" | awk -F "$HS_US" -v marker="$HS_HEURISTIC_MARKER" 'index($6, marker) > 0')
   assert_eq "9" "$(printf '%s\n' "$marked" | wc -l | tr -d ' ')" "marked item count"
@@ -304,16 +288,14 @@ case_heuristic_thresholds() {
 case_boundary_section() {
   local en_ids ko_ids
   en_ids=$(section_ids "$(doc "$HS_CHECKLIST_EN")" "$BOUNDARY_SECTION_EN" | join_commas)
-  ko_ids=$(section_ids "$(doc "$HS_CHECKLIST_KO")" "$BOUNDARY_SECTION_KO" | join_commas)
   assert_eq "$BOUNDARY_IDS" "$en_ids" "en boundary ids"
-  assert_eq "$BOUNDARY_IDS" "$ko_ids" "ko boundary ids"
   assert_eq "6" "$(printf '%s\n' "$en_ids" | tr ',' '\n' | wc -l | tr -d ' ')" "boundary id count"
 }
 
 case_heuristic_marker_removed_detected() {
   local work target goal mismatches count
   work=$(new_workdir)
-  target=$(copy_doc "$work" "$HS_CHECKLIST_KO")
+  target=$(copy_doc "$work" "$HS_CHECKLIST_EN")
   goal=$(awk '
     /^[ \t]*[-*][ \t]*\[[ xX]\][ \t]+/ && index($0, "(heuristic)") > 0 { print NR; exit }
   ' "$target")
@@ -328,14 +310,15 @@ case_heuristic_marker_removed_detected() {
 # ---- report templates ----------------------------------------------------
 
 case_report_template_columns() {
-  local mismatches
-  mismatches=$(hs_compare_report_templates "$(doc "$HS_REPORT_TEMPLATE_EN")" "$(doc "$HS_REPORT_TEMPLATE_KO")")
-  assert_empty "$mismatches" "report templates"
+  local p findings
+  p=$(doc "$HS_REPORT_TEMPLATE_EN")
+  findings=$(grep -Fxc "$FINDINGS_HEADER" "$p")
+  assert_eq "21" "$findings" "findings table count and canonical columns"
+  assert_empty "$(hs_compare_report_templates "$p" "$p")" "unknown column check"
 }
 
 case_report_template_single_spelling() {
   assert_empty "$(hs_report_conflicts "$(doc "$HS_REPORT_TEMPLATE_EN")")" "en template conflicts"
-  assert_empty "$(hs_report_conflicts "$(doc "$HS_REPORT_TEMPLATE_KO")")" "ko template conflicts"
 }
 
 case_report_template_header_drift_detected() {
@@ -347,12 +330,12 @@ case_report_template_header_drift_detected() {
 
   unknown_label=${original/$FINDINGS_HEADER/'| # | Finding | Location | Evidence | Confidence | Method | Source Tier | Recommendation |'}
   printf '%s\n' "$unknown_label" >"$target"
-  assert_contains "$(hs_compare_report_templates "$target" "$(doc "$HS_REPORT_TEMPLATE_KO")")" \
+  assert_contains "$(hs_compare_report_templates "$target" "$(doc "$HS_REPORT_TEMPLATE_EN")")" \
     "unknown en header cells" "unknown header cell detected"
 
   other_column=${original/$FINDINGS_HEADER/'| # | Finding | Location | Evidence Grade | Confidence | Notes | Source Tier | Recommendation |'}
   printf '%s\n' "$other_column" >"$target"
-  assert_contains "$(hs_compare_report_templates "$target" "$(doc "$HS_REPORT_TEMPLATE_KO")")" \
+  assert_contains "$(hs_compare_report_templates "$target" "$(doc "$HS_REPORT_TEMPLATE_EN")")" \
     "columns en=" "shifted column detected"
 
   snake_case=${original/$FINDINGS_HEADER/'| # | Finding | Location | evidence_grade | Confidence | measurement_method | source_tier | Recommendation |'}
@@ -366,12 +349,16 @@ source_tier: Source Tier | source_tier' \
 # ---- seo-fundamentals.md -------------------------------------------------
 
 case_fundamentals_structure() {
-  assert_empty "$(hs_compare_doc_structure "$(doc "$HS_FUNDAMENTALS_EN")" "$(doc "$HS_FUNDAMENTALS_KO")")" "fundamentals structure"
+  local p
+  p=$(doc "$HS_FUNDAMENTALS_EN")
+  assert_nonempty "$(hs_heading_position "$p" "Source Ledger")" "source ledger section"
+  assert_nonempty "$(hs_heading_position "$p" "Structured Data Support Status")" "structured data section"
+  assert_nonempty "$(hs_heading_position "$p" "Crawl, Render, Index & Appearance Pipeline")" "pipeline section"
 }
 
 case_pipeline_stages() {
   local path table
-  for path in "$HS_FUNDAMENTALS_EN" "$HS_FUNDAMENTALS_KO"; do
+  for path in "$HS_FUNDAMENTALS_EN"; do
     table=$(table_with_header_cell "$(doc "$path")" "Stage")
     assert_nonempty "$table" "$path: stage table"
     assert_eq "$PIPELINE_STAGE_IDS" "$(first_column_ids "$table" | join_commas)" "$path: stage ids"
@@ -381,7 +368,7 @@ case_pipeline_stages() {
 
 case_spam_policies() {
   local path table
-  for path in "$HS_FUNDAMENTALS_EN" "$HS_FUNDAMENTALS_KO"; do
+  for path in "$HS_FUNDAMENTALS_EN"; do
     table=$(table_with_header_cell "$(doc "$path")" "Policy")
     assert_nonempty "$table" "$path: policy table"
     assert_eq "$SPAM_POLICY_IDS" "$(first_column_ids "$table" | join_commas)" "$path: policy ids"
@@ -390,7 +377,7 @@ case_spam_policies() {
 
 case_structured_data_status() {
   local path table row
-  for path in "$HS_FUNDAMENTALS_EN" "$HS_FUNDAMENTALS_KO"; do
+  for path in "$HS_FUNDAMENTALS_EN"; do
     assert_empty "$(status_table_problems "$(doc "$path")")" "$path: status contract"
     table=$(table_with_header_cell "$(doc "$path")" "Status")
     assert_nonempty "$table" "$path: status table"
@@ -422,7 +409,7 @@ case_structured_data_status() {
 
 case_ledger_dates() {
   local path markdown table dated total
-  for path in "$HS_FUNDAMENTALS_EN" "$HS_FUNDAMENTALS_KO"; do
+  for path in "$HS_FUNDAMENTALS_EN"; do
     markdown=$(doc "$path")
     assert_empty "$(ledger_problems "$markdown")" "$path: ledger contract"
     table=$(table_with_header_cell "$markdown" "Accessed")
@@ -451,37 +438,28 @@ case_ledger_missing_accessed_detected() {
 
 # ---- aeo-geo-guide.md ----------------------------------------------------
 
-case_aeo_heading_parity() {
-  assert_empty "$(hs_compare_headings "$(doc "$HS_AEO_GEO_EN")" "$(doc "$HS_AEO_GEO_KO")")" "aeo/geo headings"
+case_aeo_heading_count() {
+  assert_eq "25" "$(hs_headings "$(doc "$HS_AEO_GEO_EN")" | wc -l | tr -d ' ')" "AEO/GEO heading count"
 }
 
 case_aeo_ai_sections() {
-  local en ko pair en_title ko_title en_pos ko_pos
+  local en title pos previous=0
   en=$(doc "$HS_AEO_GEO_EN")
-  ko=$(doc "$HS_AEO_GEO_KO")
-  for pair in "$AI_CONTROLS_SECTION_EN|$AI_CONTROLS_SECTION_KO" \
-    "$AI_REPORT_SECTION_EN|$AI_REPORT_SECTION_KO" \
-    "$BOT_EVIDENCE_SECTION_EN|$BOT_EVIDENCE_SECTION_KO"; do
-    en_title=${pair%%|*}
-    ko_title=${pair#*|}
-    en_pos=$(hs_heading_position "$en" "$en_title")
-    ko_pos=$(hs_heading_position "$ko" "$ko_title")
-    assert_nonempty "$en_pos" "en section: $en_title"
-    assert_eq "$en_pos" "$ko_pos" "section position: $en_title"
+  for title in "$AI_CONTROLS_SECTION_EN" "$AI_REPORT_SECTION_EN" "$BOT_EVIDENCE_SECTION_EN"; do
+    pos=$(hs_heading_position "$en" "$title")
+    assert_nonempty "$pos" "section: $title"
+    pos=${pos%%"$HS_US"*}
+    [ "$pos" -gt "$previous" ] || fail "unexpected order for $title"
+    previous=$pos
   done
 }
 
 case_aeo_ledger_alignment() {
-  local en ko en_header ko_header
+  local en header
   en=$(doc "$HS_AEO_GEO_EN")
-  ko=$(doc "$HS_AEO_GEO_KO")
-  en_header=$(hs_source_ledger "$en" | awk 'NR == 1')
-  ko_header=$(hs_source_ledger "$ko" | awk 'NR == 1')
-  assert_nonempty "$en_header" "en ledger"
-  assert_nonempty "$ko_header" "ko ledger"
-  assert_eq "$en_header" "$ko_header" "ledger header"
-  assert_eq "$(hs_ledger_column "$en" "Source")" "$(hs_ledger_column "$ko" "Source")" "ledger sources"
-  assert_eq "$(hs_ledger_column "$en" "Accessed")" "$(hs_ledger_column "$ko" "Accessed")" "ledger access dates"
+  header=$(hs_source_ledger "$en" | awk 'NR == 1')
+  assert_eq "$(printf 'Source\tAccessed\tSupports\tCaveat')" "$header" "ledger column contract"
+  assert_nonempty "$(hs_ledger_column "$en" "Source")" "ledger sources"
 }
 
 case_aeo_verification_rows() {
@@ -499,18 +477,16 @@ case_aeo_verification_rows() {
 }
 
 case_aeo_last_verified() {
-  local en ko newest
+  local en  newest
   en=$(doc "$HS_AEO_GEO_EN")
-  ko=$(doc "$HS_AEO_GEO_KO")
   newest=$(accessed_dates "$en" | LC_ALL=C sort | tail -n 1)
   assert_eq "$newest" "$(hs_last_verified "$en")" "en last verified"
-  assert_eq "$newest" "$(hs_last_verified "$ko")" "ko last verified"
 }
 
 case_aeo_ledger_date_dropped_detected() {
   local work target goal en_ko_dates total iso
   work=$(new_workdir)
-  target=$(copy_doc "$work" "$HS_AEO_GEO_KO")
+  target=$(copy_doc "$work" "$HS_AEO_GEO_EN")
   goal=$(line_with "$target" "$VERIFIED_ON_2026_09_21_2")
   assert_nonempty "$goal" "verification row present"
   replace_in_line "$target" "$goal" "| 2026-09-21 |" "| |"
@@ -524,28 +500,23 @@ case_aeo_ledger_date_dropped_detected() {
 case_aeo_section_dropped_detected() {
   local work target goal mismatches
   work=$(new_workdir)
-  target=$(copy_doc "$work" "$HS_AEO_GEO_KO")
-  goal=$(awk -v title="## $AI_REPORT_SECTION_KO" '$0 == title { print NR; exit }' "$target")
+  target=$(copy_doc "$work" "$HS_AEO_GEO_EN")
+  goal=$(awk -v title="## $AI_REPORT_SECTION_EN" '$0 == title { print NR; exit }' "$target")
   assert_nonempty "$goal" "report section present"
   delete_line "$target" "$goal"
   mismatches=$(hs_compare_headings "$(doc "$HS_AEO_GEO_EN")" "$target")
   assert_contains "$mismatches" "heading count" "dropped section detected"
-  assert_empty "$(hs_heading_position "$target" "$AI_REPORT_SECTION_KO")" "section no longer found"
+  assert_empty "$(hs_heading_position "$target" "$AI_REPORT_SECTION_EN")" "section no longer found"
 }
 
 # ---- conditional platform items -----------------------------------------
 
 case_naver_conditional_items() {
-  local en ko naver_en naver_ko
+  local en  naver_en naver_ko
   en=$(doc "$HS_CHECKLIST_EN")
-  ko=$(doc "$HS_CHECKLIST_KO")
-  assert_empty "$(hs_compare_conditional "$en" "$ko")" "conditional items"
   naver_en=$(hs_conditional_items_for_target "$en" "naver" | join_commas)
-  naver_ko=$(hs_conditional_items_for_target "$ko" "naver" | join_commas)
   assert_eq "$NAVER_CONDITIONAL_IDS" "$naver_en" "en naver ids"
-  assert_eq "$NAVER_CONDITIONAL_IDS" "$naver_ko" "ko naver ids"
   assert_eq "$NAVER_CONDITIONAL_IDS" "$(section_ids "$en" "$NAVER_SECTION_EN" | join_commas)" "en naver section ids"
-  assert_eq "$NAVER_CONDITIONAL_IDS" "$(section_ids "$ko" "$NAVER_SECTION_KO" | join_commas)" "ko naver section ids"
 
   local offending
   offending=$(hs_conditional_items "$en" | awk -F "$HS_US" -v want="$NAVER_SECTION_EN" '
@@ -555,21 +526,12 @@ case_naver_conditional_items() {
     }
   ')
   assert_empty "$offending" "naver items live in the Naver block"
-  offending=$(hs_conditional_items "$ko" | awk -F "$HS_US" -v want="$NAVER_SECTION_KO" '
-    $4 == "naver" {
-      n = length(want)
-      if (substr($5, length($5) - n + 1) != want) print "outside:" $3
-    }
-  ')
-  assert_empty "$offending" "ko naver items live in the Naver block"
 }
 
 case_ranking_claim_absent() {
-  local en ko work target goal
+  local en  work target goal
   en=$(doc "$HS_CHECKLIST_EN")
-  ko=$(doc "$HS_CHECKLIST_KO")
   assert_empty "$(hs_ranking_ids "$en")" "en ranking claims"
-  assert_empty "$(hs_ranking_ids "$ko")" "ko ranking claims"
 
   work=$(new_workdir)
   target=$(copy_doc "$work" "$HS_CHECKLIST_EN")
@@ -580,13 +542,11 @@ case_ranking_claim_absent() {
 }
 
 case_target_marker_change_detected() {
-  local en ko work target goal retargeted dropped total
+  local en  work target goal retargeted dropped total
   en=$(doc "$HS_CHECKLIST_EN")
-  ko=$(doc "$HS_CHECKLIST_KO")
-  assert_empty "$(hs_compare_conditional "$en" "$ko")" "repository pair"
 
   work=$(new_workdir)
-  target=$(copy_doc "$work" "$HS_CHECKLIST_KO")
+  target=$(copy_doc "$work" "$HS_CHECKLIST_EN")
   goal=$(line_with "$target" "(target: naver)")
   assert_nonempty "$goal" "naver marker present"
 
@@ -607,34 +567,25 @@ case_target_marker_change_detected() {
   assert_eq "$total" "$(($(hs_conditional_items "$target" | wc -l | tr -d ' ') + 1))" "one conditional item dropped"
   assert_contains "$dropped" "conditional item 0: id en=Yeti ko=robots.txt" "id mismatch line"
 
-  assert_empty "$(hs_compare_conditional "$en" "$ko")" "repository pair unchanged"
 }
 
 case_bing_conditional_items() {
-  local en ko bing_en bing_ko
+  local en  bing_en bing_ko
   en=$(doc "$HS_CHECKLIST_EN")
-  ko=$(doc "$HS_CHECKLIST_KO")
-  assert_empty "$(hs_compare_conditional "$en" "$ko")" "conditional items"
   bing_en=$(hs_conditional_items_for_target "$en" "bing" | join_commas)
-  bing_ko=$(hs_conditional_items_for_target "$ko" "bing" | join_commas)
   assert_eq "$BING_CONDITIONAL_IDS" "$bing_en" "en bing ids"
-  assert_eq "$BING_CONDITIONAL_IDS" "$bing_ko" "ko bing ids"
   assert_eq "$BING_CONDITIONAL_IDS" "$(section_ids "$en" "$BING_SECTION_EN" | join_commas)" "en bing section ids"
-  assert_eq "$BING_CONDITIONAL_IDS" "$(section_ids "$ko" "$BING_SECTION_KO" | join_commas)" "ko bing section ids"
   assert_empty "$(hs_ranking_ids "$en")" "en ranking claims"
-  assert_empty "$(hs_ranking_ids "$ko")" "ko ranking claims"
 }
 
 case_bing_target_marker_removed_detected() {
-  local en ko work target goal total bing_start dropped
+  local en  work target goal total bing_start dropped
   en=$(doc "$HS_CHECKLIST_EN")
-  ko=$(doc "$HS_CHECKLIST_KO")
-  assert_empty "$(hs_compare_conditional "$en" "$ko")" "repository pair"
   total=$(hs_conditional_items "$en" | wc -l | tr -d ' ')
   bing_start=$((total - 8))
 
   work=$(new_workdir)
-  target=$(copy_doc "$work" "$HS_CHECKLIST_KO")
+  target=$(copy_doc "$work" "$HS_CHECKLIST_EN")
   goal=$(line_with "$target" "(target: bing)")
   assert_nonempty "$goal" "bing marker present"
   replace_in_line "$target" "$goal" " (target: bing)" ""
@@ -644,37 +595,36 @@ case_bing_target_marker_removed_detected() {
   assert_contains "$dropped" "conditional item count: en=$total ko=$((total - 1))" "conditional count line"
   assert_contains "$dropped" "conditional item $bing_start: id en=IndexNow ko=key file" "bing id shift line"
   assert_eq "7" "$(hs_conditional_items_for_target "$target" "bing" | wc -l | tr -d ' ')" "remaining bing items"
-  assert_empty "$(hs_compare_conditional "$en" "$ko")" "repository pair unchanged"
 }
 
-run_case "validation checklists keep the same item structure in English and Korean" case_validation_checklist_parity
+run_case "validation checklist keeps the canonical gate count" case_validation_gate_count
 run_case "complex audit checklist covers the mode artifacts" case_complex_audit_artifacts
 run_case "simple audit checklist covers its minimum artifacts" case_simple_audit_artifacts
-run_case "workflow phases keep the same heading structure in English and Korean" case_workflow_heading_parity
-run_case "parser detects a checklist item dropped from one language variant" case_dropped_checklist_item_detected
-run_case "seo checklist keeps the same checkbox structure in English and Korean" case_checklist_checkbox_parity
-run_case "seo checklist marks the nine fixed thresholds as heuristic in both languages" case_heuristic_thresholds
+run_case "workflow phases stay in numbered order" case_workflow_phase_order
+run_case "parser detects a checklist item dropped from a mutated canonical copy" case_dropped_checklist_item_detected
+run_case "SEO checklist keeps the canonical item count" case_checklist_item_count
+run_case "SEO checklist marks the nine fixed thresholds as heuristic" case_heuristic_thresholds
 run_case "seo checklist records the six crawl, render, and index interpretation boundaries" case_boundary_section
-run_case "parser detects a heuristic marker removed from one language variant" case_heuristic_marker_removed_detected
-run_case "report templates keep the same table columns in English and Korean" case_report_template_columns
+run_case "parser detects a heuristic marker removed from a mutated canonical copy" case_heuristic_marker_removed_detected
+run_case "report template keeps findings columns in order" case_report_template_columns
 run_case "report templates spell each column one way" case_report_template_single_spelling
-run_case "parser detects report template header drift in one language variant" case_report_template_header_drift_detected
-run_case "seo fundamentals keeps the same section and table structure in English and Korean" case_fundamentals_structure
-run_case "seo fundamentals names the four pipeline stages in both languages" case_pipeline_stages
-run_case "seo fundamentals names the spam and abuse policies in both languages" case_spam_policies
+run_case "parser detects header drift in a mutated report template" case_report_template_header_drift_detected
+run_case "SEO fundamentals keeps structural sections" case_fundamentals_structure
+run_case "SEO fundamentals names the four pipeline stages" case_pipeline_stages
+run_case "SEO fundamentals names the spam and abuse policies" case_spam_policies
 run_case "seo fundamentals records structured-data support status and leaves ClaimReview unverified" case_structured_data_status
 run_case "seo fundamentals dates every source row and separates policy notice from effective dates" case_ledger_dates
 run_case "parser detects a source ledger row that lost its accessed date" case_ledger_missing_accessed_detected
-run_case "aeo/geo guide keeps the same heading structure in English and Korean" case_aeo_heading_parity
-run_case "aeo/geo guide carries the AI inclusion, reporting, and bot-evidence sections in both languages" case_aeo_ai_sections
-run_case "aeo/geo guide source ledger stays aligned in English and Korean" case_aeo_ledger_alignment
+run_case "AEO/GEO guide keeps the canonical heading count" case_aeo_heading_count
+run_case "AEO/GEO guide carries the AI inclusion, reporting, and bot-evidence sections in order" case_aeo_ai_sections
+run_case "AEO/GEO guide source ledger stays aligned with the canonical column contract" case_aeo_ledger_alignment
 run_case "aeo/geo guide source ledger records the 2026-09-21 verification rows" case_aeo_verification_rows
 run_case "aeo/geo guide last-verified date matches its newest ledger access date" case_aeo_last_verified
 run_case "parser detects an aeo/geo source ledger row that lost its access date" case_aeo_ledger_date_dropped_detected
-run_case "parser detects an aeo/geo section missing from one language variant" case_aeo_section_dropped_detected
-run_case "seo checklist declares the same conditional Naver items in English and Korean" case_naver_conditional_items
+run_case "parser detects a missing section in a mutated AEO/GEO guide" case_aeo_section_dropped_detected
+run_case "SEO checklist declares canonical conditional Naver items" case_naver_conditional_items
 run_case "seo checklist conditional ids carry no third-party ranking-algorithm claim" case_ranking_claim_absent
-run_case "parser detects a conditional target marker changed or removed in one language variant" case_target_marker_change_detected
-run_case "seo checklist declares the same conditional Bing and IndexNow items in English and Korean" case_bing_conditional_items
-run_case "parser detects a Bing target marker removed from one language variant" case_bing_target_marker_removed_detected
+run_case "parser detects changed or removed conditional markers in a mutated checklist" case_target_marker_change_detected
+run_case "SEO checklist declares canonical conditional Bing and IndexNow items" case_bing_conditional_items
+run_case "parser detects a removed Bing marker in a mutated checklist" case_bing_target_marker_removed_detected
 test_summary

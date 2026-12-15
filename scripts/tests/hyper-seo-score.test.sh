@@ -366,24 +366,28 @@ case_category_examples() {
   done
 }
 
-case_korean_spec_mirrors() {
-  local work en_tuples ko_tuples keys
+case_localized_prose_preserves_machine_fields() {
+  local work spec before after
   work=$(new_workdir)
-  cp "$(doc "$HS_ARTIFACT_SPEC_EN")" "$work/en.md"
-  cp "$(doc "$HS_ARTIFACT_SPEC_KO")" "$work/ko.md"
-  json_example "$work/en.md" "$RESULTS_SECTION" >"$work/en.json"
-  json_example "$work/ko.md" "$RESULTS_SECTION" >"$work/ko.json"
-  assert_eq "$(jq -r '.overall_grade' "$work/en.json")" "$(jq -r '.overall_grade' "$work/ko.json")" "overall grade"
-  en_tuples=$(jq -c '[.categories[] | [.name, .status, .score]]' "$work/en.json")
-  ko_tuples=$(jq -c '[.categories[] | [.name, .status, .score]]' "$work/ko.json")
-  assert_eq "$en_tuples" "$ko_tuples" "category tuples"
-  keys=",$(jq -r '[.categories[] | keys] | add | join(",")' "$work/ko.json"),"
-  for key in status evidence confidence; do
-    assert_contains "$keys" ",$key," "ko category field $key"
-  done
-  json_example "$work/en.md" "$FLOW_SECTION" | jq -r '[.phases[].name] | join(",")' >"$work/en.phases"
-  json_example "$work/ko.md" "$FLOW_SECTION" | jq -r '[.phases[].name] | join(",")' >"$work/ko.phases"
-  assert_eq "$(cat "$work/en.phases")" "$(cat "$work/ko.phases")" "phase names"
+  spec=$(doc "$HS_ARTIFACT_SPEC_EN")
+  cp "$spec" "$work/report.md"
+
+  # Localize two human-facing strings in a temp copy of the canonical example.
+  # Category identifiers, verdicts and evidence fields must not be translated.
+  edit_json_example "$work/report.md" "$RESULTS_SECTION" '.scope="전체 사이트 감사" | .categories[0].evidence="크롤링 및 헤더 확인"'
+  json_example "$spec" "$RESULTS_SECTION" >"$work/before.json"
+  json_example "$work/report.md" "$RESULTS_SECTION" >"$work/after.json"
+  assert_ne "$(jq -r '.scope' "$work/before.json")" "$(jq -r '.scope' "$work/after.json")" "scope was localized"
+  assert_ne "$(jq -r '.categories[0].evidence' "$work/before.json")" "$(jq -r '.categories[0].evidence' "$work/after.json")" "evidence prose was localized"
+  before=$(jq -Sc '. | del(.scope, .categories[0].evidence)' "$work/before.json")
+  after=$(jq -Sc '. | del(.scope, .categories[0].evidence)' "$work/after.json")
+  assert_eq "$before" "$after" "all other fields stay exact"
+  assert_eq "$(json_example "$spec" "$FLOW_SECTION" | jq -Sc .)" "$(json_example "$work/report.md" "$FLOW_SECTION" | jq -Sc .)" "flow contract unchanged"
+
+  # Negative control: simulating translation of a machine enum must be detected.
+  edit_json_example "$work/report.md" "$RESULTS_SECTION" '.categories[0].status="측정됨"'
+  after=$(json_example "$work/report.md" "$RESULTS_SECTION" | jq -Sc '. | del(.scope, .categories[0].evidence)')
+  assert_ne "$before" "$after" "machine enum drift detected"
 }
 
 case_flow_contract() {
@@ -469,7 +473,7 @@ case_rejects_lower_best_run() {
 run_case "the documented example grades with the SKILL.md weights" case_documented_example_grades
 run_case "grade thresholds stay unchanged" case_grade_thresholds_unchanged
 run_case "category examples record status, evidence, and confidence" case_category_examples
-run_case "the Korean spec mirrors the English score and flow example" case_korean_spec_mirrors
+run_case "Korean display prose leaves canonical score and flow fields untouched" case_localized_prose_preserves_machine_fields
 run_case "the flow.json contract matches the SKILL.md phase list" case_flow_contract
 run_case "the documented optimization history satisfies the history contract" case_documented_history
 run_case "rejects a documented grade that the weights do not produce" case_rejects_wrong_grade

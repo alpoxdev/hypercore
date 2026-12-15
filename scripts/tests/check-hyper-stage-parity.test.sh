@@ -25,7 +25,7 @@ WORK=
 RC=0
 
 # write_stage_tables <skills-root> — a fixture package with four stages whose
-# six tables, eval fixture, and skill folders all agree.
+# three tables, eval fixture, and skill folders all agree.
 write_stage_tables() {
   local root=$1 pkg=$1/hyper id
   mkdir -p "$pkg/rules" "$pkg/assets/evals"
@@ -47,18 +47,6 @@ write_stage_tables() {
 
 `hyper-debate` replaces `hyper-plan` for a request that asks for the debate, and never runs alongside it.
 EOF
-  cat >"$pkg/SKILL.ko.md" <<'EOF'
-# Hyper
-
-| Stage skill | What the stage produces |
-|---|---|
-| `hyper-plan` | 계획 |
-| `hyper-debate` | 대립형 계획 |
-| `hyper-execute` | 실행 |
-| `hyper-review` | 판정 |
-
-`hyper-debate`는 `hyper-plan`을 대신하고 둘을 한 체인에 넣지 않습니다.
-EOF
   cat >"$pkg/rules/workflow-routing.md" <<'EOF'
 # Routing
 
@@ -75,22 +63,6 @@ EOF
 
 `hyper-debate` replaces `hyper-plan`; never chain both.
 EOF
-  cat >"$pkg/rules/workflow-routing.ko.md" <<'EOF'
-# 라우팅
-
-## 2. 단계 신호
-
-| Stage | Add it when | Evidence to quote |
-|---|---|---|
-| `hyper-plan` | 계획이 필요함 | 요청 |
-| `hyper-debate` | 사용자가 선택함 | 선택 표현 |
-| `hyper-execute` | 계획이 있음 | 계획 경로 |
-| `hyper-review` | diff가 있음 | diff |
-
-- 서로 다른 핵심 단계를 최대 네 개까지 실행하며 다음처럼 셉니다.
-
-`hyper-debate`는 `hyper-plan`을 대신합니다. 둘을 한 체인에 넣지 않습니다.
-EOF
   cat >"$pkg/rules/stage-handoff.md" <<'EOF'
 # Stage Handoff
 
@@ -102,18 +74,6 @@ EOF
 | `hyper-debate` | The opt-in words | `.hyper/debate/<slug>/` | The plan path |
 | `hyper-execute` | The plan slug | `.hyper/execute/<slug>/state.json` | The completion block |
 | `hyper-review` | The diff | `.hyper/review/<slug>.md` | The `Result:` line |
-EOF
-  cat >"$pkg/rules/stage-handoff.ko.md" <<'EOF'
-# 단계 인계
-
-## 1. 단계 계약
-
-| Stage | Request passed to the stage | Artifact that must exist before the next stage | Passed forward |
-|---|---|---|---|
-| `hyper-plan` | 요청 | `.hyper/plans/<slug>.md` | 계획 경로 |
-| `hyper-debate` | 선택 표현 | `.hyper/debate/<slug>/` | 계획 경로 |
-| `hyper-execute` | 계획 슬러그 | `.hyper/execute/<slug>/state.json` | 완료 블록 |
-| `hyper-review` | diff | `.hyper/review/<slug>.md` | `Result:` 줄 |
 EOF
   cat >"$pkg/assets/evals/hyper-cases.jsonl" <<'EOF'
 {"id":"plan-en","expect":"trigger","expected_route":"hyper-plan -> hyper-execute"}
@@ -187,7 +147,6 @@ case_stage_extra_in_map() {
   extra=$WORK/skills/hyper-extra
   mkdir -p "$extra"
   printf '# hyper-extra\n' >"$extra/SKILL.md"
-  printf '# hyper-extra\n' >"$extra/SKILL.ko.md"
   # shellcheck disable=SC2016  # literal backticks: fixture Markdown
   sed -i.bak 's/^| `hyper-execute` | A run |$/| `hyper-execute` | A run |\n| `hyper-extra` | Nothing |/' "$PKG/SKILL.md"
   RC=$(run_check)
@@ -195,10 +154,10 @@ case_stage_extra_in_map() {
   expect_codes "STAGE_SET_MISMATCH"
 }
 
-case_korean_mirror_drops_a_stage() {
+case_routing_table_drops_a_stage() {
   make_fixture
   # shellcheck disable=SC2016  # literal backticks: fixture Markdown
-  sed -i.bak '/`hyper-execute`/d' "$PKG/rules/stage-handoff.ko.md"
+  sed -i.bak '/`hyper-execute`/d' "$PKG/rules/workflow-routing.md"
   RC=$(run_check)
   assert_eq "1" "$RC" "exit"
   expect_codes "STAGE_SET_MISMATCH"
@@ -319,7 +278,7 @@ case_hardcoded_stage_total() {
 
 case_missing_package_file() {
   make_fixture
-  rm -f "$PKG/rules/workflow-routing.ko.md"
+  rm -f "$PKG/rules/workflow-routing.md"
   RC=$(run_check)
   assert_eq "1" "$RC" "exit"
   assert_contains "$(cat "$WORK/out.txt")" "MISSING_FILE" "missing file"
@@ -331,8 +290,8 @@ case_list_prints_checked_paths() {
   bash "$CHECKER" --skills "$WORK/skills" --list >"$out" 2>&1 ||
     fail "list exit"
   count=$(wc -l <"$out" | tr -d ' ')
-  assert_eq "7" "$count" "listed paths"
-  assert_file_contains "$out" "$PKG/rules/stage-handoff.ko.md" "ko handoff path"
+  assert_eq "4" "$count" "listed paths"
+  assert_file_contains "$out" "$PKG/rules/stage-handoff.md" "handoff path"
   assert_file_contains "$out" "$PKG/assets/evals/hyper-cases.jsonl" "eval path"
 }
 
@@ -349,7 +308,7 @@ run_case "shipped package passes" case_shipped_package_passes
 run_case "fixture passes" case_fixture_passes
 run_case "stage missing from one table" case_stage_missing_from_one_table
 run_case "stage extra in the map" case_stage_extra_in_map
-run_case "korean mirror drops a stage" case_korean_mirror_drops_a_stage
+run_case "canonical routing table drops a stage" case_routing_table_drops_a_stage
 run_case "stage skill folder absent" case_stage_skill_folder_absent
 run_case "handoff row has three cells" case_handoff_row_has_three_cells
 run_case "handoff row has an empty cell" case_handoff_row_has_an_empty_cell
