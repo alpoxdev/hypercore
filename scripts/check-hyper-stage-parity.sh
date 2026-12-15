@@ -6,13 +6,13 @@
 #   SKILL.md                              (§ stage map)
 #   rules/workflow-routing.md             (§2 "Add it when")
 #   rules/stage-handoff.md                (§1 stage contracts)
-# plus the Korean mirror of each. A stage added to one table and forgotten in
+# A stage added to one table and forgotten in
 # another is invisible to the corpus validator, which checks each file on its
 # own. The eval fixture then routes to a stage the tables never define, and the
 # orchestrator's own order line stays silently wrong.
 #
 # What this checks:
-#   (a) the stage-id set is identical across all six tables
+#   (a) the stage-id set is identical across all three tables
 #   (b) every stage id resolves to skills/<id>/SKILL.md
 #   (c) every stage-handoff §1 row has four non-empty cells
 #   (d) every hyper-* token in an eval `expected_route` is a known stage
@@ -20,8 +20,8 @@
 #   (f) no eval route names both `hyper-plan` and `hyper-debate`
 #   (g) the routing rules carry the stage-counting rule, and both the stage map
 #       and the routing rules carry the plan/debate exclusivity sentence, in the
-#       language of each file
-#   (h) no file spells out a stage total ("twenty-seven", "스물일곱")
+#       canonical files
+#   (h) no file spells out a stage total ("twenty-seven")
 #
 # The package name is fixed: the three tables, the six-result vocabulary, and
 # the eval fixture layout belong to `hyper` alone, so a flag would only pretend
@@ -32,7 +32,7 @@
 #
 #   --skills <dir>   root that holds the skill folders (default: ../skills)
 #   --json           one JSON object of findings on stdout
-#   --list           print the seven checked paths, then exit 0
+#   --list           print the four checked paths, then exit 0
 #
 # Exit 0 when PARITY-FAILURES=0, 1 when any check failed, 2 on argument errors.
 #
@@ -91,19 +91,16 @@ done
 
 PKG=$SKILLS_ROOT/$SKILL_NAME
 EN_SKILL=$PKG/SKILL.md
-KO_SKILL=$PKG/SKILL.ko.md
 EN_ROUTING=$PKG/rules/workflow-routing.md
-KO_ROUTING=$PKG/rules/workflow-routing.ko.md
 EN_HANDOFF=$PKG/rules/stage-handoff.md
-KO_HANDOFF=$PKG/rules/stage-handoff.ko.md
 EVALS=$PKG/assets/evals/$SKILL_NAME-cases.jsonl
 
 if [ "$LIST" -eq 1 ]; then
-  printf '%s\n' "$EN_SKILL" "$KO_SKILL" "$EN_ROUTING" "$KO_ROUTING" "$EN_HANDOFF" "$KO_HANDOFF" "$EVALS"
+  printf '%s\n' "$EN_SKILL" "$EN_ROUTING" "$EN_HANDOFF" "$EVALS"
   exit 0
 fi
 
-for f in "$EN_SKILL" "$KO_SKILL" "$EN_ROUTING" "$KO_ROUTING" "$EN_HANDOFF" "$KO_HANDOFF" "$EVALS"; do
+for f in "$EN_SKILL" "$EN_ROUTING" "$EN_HANDOFF" "$EVALS"; do
   [ -f "$f" ] || ERRORS+=("MISSING_FILE $f")
 done
 
@@ -163,33 +160,20 @@ extract_set() { # <out-file> <file> <header-line> <label>
 }
 
 extract_set "$WORKDIR/map.en" "$EN_SKILL" "$EN_MAP_HEADER" 'SKILL.md'
-extract_set "$WORKDIR/map.ko" "$KO_SKILL" "$EN_MAP_HEADER" 'SKILL.ko.md'
 extract_set "$WORKDIR/route.en" "$EN_ROUTING" "$EN_ROUTE_HEADER" 'rules/workflow-routing.md'
-extract_set "$WORKDIR/route.ko" "$KO_ROUTING" "$EN_ROUTE_HEADER" 'rules/workflow-routing.ko.md'
 extract_set "$WORKDIR/handoff.en" "$EN_HANDOFF" "$EN_HANDOFF_HEADER" 'rules/stage-handoff.md'
-extract_set "$WORKDIR/handoff.ko" "$KO_HANDOFF" "$EN_HANDOFF_HEADER" 'rules/stage-handoff.ko.md'
 
-# The reference set is the union of the six tables: a stage named in any table
+# The reference set is the union of the three tables: a stage named in any table
 # is a stage the package claims, so a table that omits it is the broken one. Each
 # file reports only what it lacks, and the whole drift lands in one finding so a
-# single forgotten row does not read as five unrelated defects.
+# single forgotten row does not read as unrelated defects.
 CANON=$WORKDIR/union
-sort -u "$WORKDIR"/map.en "$WORKDIR"/map.ko "$WORKDIR"/route.en "$WORKDIR"/route.ko \
-  "$WORKDIR"/handoff.en "$WORKDIR"/handoff.ko >"$CANON"
+sort -u "$WORKDIR"/map.en "$WORKDIR"/route.en "$WORKDIR"/handoff.en >"$CANON"
 SET_DRIFT=''
-for entry in map.en:SKILL.md map.ko:SKILL.ko.md \
-  route.en:rules/workflow-routing.md route.ko:rules/workflow-routing.ko.md \
-  handoff.en:rules/stage-handoff.md handoff.ko:rules/stage-handoff.ko.md; do
+for entry in map.en:SKILL.md route.en:rules/workflow-routing.md handoff.en:rules/stage-handoff.md; do
   key=${entry%%:*}
   label=${entry#*:}
-  case $label in
-    SKILL.md) file=$EN_SKILL ;;
-    SKILL.ko.md) file=$KO_SKILL ;;
-    rules/workflow-routing.md) file=$EN_ROUTING ;;
-    rules/workflow-routing.ko.md) file=$KO_ROUTING ;;
-    rules/stage-handoff.md) file=$EN_HANDOFF ;;
-    *) file=$KO_HANDOFF ;;
-  esac
+  file=$PKG/$label
   [ -f "$file" ] || continue
   missing=$(comm -23 "$CANON" "$WORKDIR/$key" | tr '\n' ' ')
   missing=${missing% }
@@ -197,11 +181,10 @@ for entry in map.en:SKILL.md map.ko:SKILL.ko.md \
 done
 [ -z "$SET_DRIFT" ] || finding "STAGE_SET_MISMATCH" "${SET_DRIFT#; }"
 
-# (b) every stage id resolves to a skill folder with both language files.
+# (b) every stage id resolves to a skill folder with its canonical SKILL.md.
 while IFS= read -r id; do
   [ -n "$id" ] || continue
   [ -f "$SKILLS_ROOT/$id/SKILL.md" ] || finding "STAGE_SKILL_MISSING" "skills/$id/SKILL.md"
-  [ -f "$SKILLS_ROOT/$id/SKILL.ko.md" ] || finding "STAGE_SKILL_MISSING" "skills/$id/SKILL.ko.md"
 done <"$CANON"
 
 # (c) every stage-handoff §1 row has four cells, each non-empty.
@@ -225,9 +208,6 @@ check_four_cells() { # <file> <header-line> <label>
 }
 if [ -f "$EN_HANDOFF" ]; then
   check_four_cells "$EN_HANDOFF" "$EN_HANDOFF_HEADER" 'rules/stage-handoff.md'
-fi
-if [ -f "$KO_HANDOFF" ]; then
-  check_four_cells "$KO_HANDOFF" "$EN_HANDOFF_HEADER" 'rules/stage-handoff.ko.md'
 fi
 
 # (d)-(f) eval fixture: per line, one object with scalar expect/expected_route.
@@ -278,7 +258,7 @@ if [ -f "$EVALS" ]; then
   done <"$linerec"
 fi
 
-# (g) exclusivity and counting sentences, per language.
+# (g) exclusivity and counting sentences in the canonical files.
 check_sentence() { # <file> <needle> <label> <code>
   local file=$1 needle=$2 label=$3 code=$4
   [ -f "$file" ] || return 0
@@ -287,11 +267,8 @@ check_sentence() { # <file> <needle> <label> <code>
 
 for pair in \
   "$EN_ROUTING|At most four distinct core stages run|rules/workflow-routing.md|STAGE_COUNT_RULE" \
-  "$KO_ROUTING|서로 다른 핵심 단계를 최대 네 개까지 실행|rules/workflow-routing.ko.md|STAGE_COUNT_RULE" \
   "$EN_ROUTING|chain both|rules/workflow-routing.md|PLAN_DEBATE_RULE" \
-  "$KO_ROUTING|둘을 한 체인에 넣지 않습니다|rules/workflow-routing.ko.md|PLAN_DEBATE_RULE" \
-  "$EN_SKILL|never runs alongside it|SKILL.md|PLAN_DEBATE_RULE" \
-  "$KO_SKILL|한 체인에 넣지 않습니다|SKILL.ko.md|PLAN_DEBATE_RULE"; do
+  "$EN_SKILL|never runs alongside it|SKILL.md|PLAN_DEBATE_RULE"; do
   file=${pair%%|*}
   rest=${pair#*|}
   needle=${rest%%|*}
@@ -303,7 +280,7 @@ done
 
 # (h) no hardcoded stage total: the count must not be spelled out, because the
 # stage set changes and the sentence cannot keep up.
-for f in "$EN_SKILL" "$KO_SKILL" "$EN_ROUTING" "$KO_ROUTING"; do
+for f in "$EN_SKILL" "$EN_ROUTING"; do
   [ -f "$f" ] || continue
   grep -n 'twenty-seven\|스물일곱' "$f" >"$WORKDIR/hits" || true
   if [ -s "$WORKDIR/hits" ]; then

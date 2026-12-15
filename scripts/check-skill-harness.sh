@@ -5,31 +5,17 @@
 # Usage:
 #   bash scripts/check-skill-harness.sh [--root <skills-dir>] [--skill <name> ...]
 #
-# Enforces five invariants on every selected skill (<skills-dir>/<name>):
-#   (a) Required sections & weak-model harness blocks in BOTH SKILL.md & SKILL.ko.md:
-#       - All 15 canonical XML sections in identical sequence
-#       - Top 4-line summary before <output_language>
-#         (EN: Purpose / Do not use when / Input / Output;
-#          KO: 목적 / 쓰지 않을 때 / 입력 / 산출물)
-#       - Trigger-first description with both positive and negative boundaries
-#       - Shared guardrail reference (`instructions/harness-engineering/references/skill-common-rules*.md`)
-#       - Numbered <workflow> steps where every step specifies Done when (끝 조건)
-#         and Why not skip (건너뛰면 안 되는 이유)
-#       - Explicit disk-state / Resume (재개) rule inside <workflow>
-#       - Per-step binary Yes/No checklist (3–7 items) with rollback step target
-#         (On violation / 위반 시 되돌아갈 단계)
-#       - At least 3 Bad -> Good (나쁜 예 -> 좋은 예) mistake pairs in <forbidden>
-#       - At least 4 `- [ ]` checkboxes in <validation>
-#   (b) Forbidden environment-specific tool/host names outside allowlisted
-#       runtime-mapping and provider-adapter reference files.
-#   (c) Local markdown links `[label](relpath)`, concrete `../<skill>/SKILL.md`
-#       sibling references, and concrete `instructions/.../*.md` references resolve.
-#   (d) Per-skill size ceiling (grounded in SK-P-2 progressive disclosure and
-#       check-sources.sh MAX_LINES=300 to prevent weak-model mid-prompt drop-off):
-#       - SKILL.md <= 300 lines and <= 5,500 est. tokens (chars / 4 <= 5500, i.e. <= 22,000 chars)
-#       - SKILL.ko.md <= 300 lines and <= 5,500 est. tokens (chars / 3.2 <= 5500, i.e. <= 17,600 chars)
-#   (e) Exact EN vs KO parity on <workflow> step numbers, Yes/No checklist item
-#       count, and <validation> checkbox count.
+# Enforces four invariants on every selected skill (<skills-dir>/<name>):
+#   (a) Required sections and weak-model harness blocks in canonical SKILL.md:
+#       - All 15 structural sections and the four-line top summary
+#       - Trigger-first description with positive and negative boundaries
+#       - Shared skill-common-rules.md reference
+#       - Numbered workflow with Done when, Why not skip, and a disk-state Resume rule
+#       - A binary checklist (3–7 items) with a rollback target for each item
+#       - At least 3 Bad -> Good examples and 4 validation checkboxes
+#   (b) No environment-specific references outside runtime/provider allowlists.
+#   (c) Local Markdown, sibling skill, and instructions paths resolve.
+#   (d) Canonical SKILL.md has at most 300 lines and 22,000 characters (~5,500 tokens).
 #
 # Exit codes: 0 ok, 1 validation failure, 2 usage/configuration error.
 set -uo pipefail
@@ -102,7 +88,6 @@ selected = sys.argv[3:]
 MAX_LINES = 300
 MAX_TOKENS = 5500
 MAX_EN_CHARS = 22000   # 5,500 est. tokens at ~4.0 chars/token
-MAX_KO_CHARS = 17600   # 5,500 est. tokens at ~3.2 chars/token
 MAX_DESC_CHARS = 850
 
 REQUIRED_SECTIONS = [
@@ -250,7 +235,7 @@ def is_delim_row(cells):
     return all(bool(re.match(r"^:?-{2,}:?$", c)) for c in cells if c != "") and len(cells) > 0
 
 
-def check_top_summary(lines, fm_end, is_ko, label):
+def check_top_summary(lines, fm_end, label):
     errs = []
     out_lang_idx = None
     for i in range(fm_end + 1, len(lines)):
@@ -260,20 +245,12 @@ def check_top_summary(lines, fm_end, is_ko, label):
     if out_lang_idx is None:
         return [f"{label}: missing <output_language> tag (cannot locate top summary)"]
     header_slice = "\n".join(lines[fm_end + 1 : out_lang_idx])
-    if is_ko:
-        expected = [
-            ("목적", r"^-[ \t]+\*\*목적\*\*:[ \t]+\S+"),
-            ("쓰지 않을 때", r"^-[ \t]+\*\*쓰지 않을 때\*\*:[ \t]+\S+"),
-            ("입력", r"^-[ \t]+\*\*입력\*\*:[ \t]+\S+"),
-            ("산출물", r"^-[ \t]+\*\*산출물\*\*:[ \t]+\S+"),
-        ]
-    else:
-        expected = [
-            ("Purpose", r"^-[ \t]+\*\*Purpose\*\*:[ \t]+\S+"),
-            ("Do not use when", r"^-[ \t]+\*\*Do not use when\*\*:[ \t]+\S+"),
-            ("Input", r"^-[ \t]+\*\*Input\*\*:[ \t]+\S+"),
-            ("Output", r"^-[ \t]+\*\*Output\*\*:[ \t]+\S+"),
-        ]
+    expected = [
+        ("Purpose", r"^-[ \t]+\*\*Purpose\*\*:[ \t]+\S+"),
+        ("Do not use when", r"^-[ \t]+\*\*Do not use when\*\*:[ \t]+\S+"),
+        ("Input", r"^-[ \t]+\*\*Input\*\*:[ \t]+\S+"),
+        ("Output", r"^-[ \t]+\*\*Output\*\*:[ \t]+\S+"),
+    ]
     positions = []
     for key_label, pat in expected:
         m = re.search(pat, header_slice, re.MULTILINE)
@@ -286,7 +263,7 @@ def check_top_summary(lines, fm_end, is_ko, label):
     return errs
 
 
-def analyze_workflow(wf_lines, is_ko, label):
+def analyze_workflow(wf_lines, label):
     errs = []
     tables = parse_table_blocks(wf_lines)
     step_numbers = []
@@ -300,11 +277,7 @@ def analyze_workflow(wf_lines, is_ko, label):
             continue
         hdr_join = " | ".join(h.lower() for h in hdr)
         # Check if this is the step table with Done when + Why not skip
-        is_step_tbl = (
-            ("done when" in hdr_join and "why not skip" in hdr_join)
-            if not is_ko
-            else ("끝 조건" in hdr_join and "건너뛰면 안 되는 이유" in hdr_join)
-        )
+        is_step_tbl = "done when" in hdr_join and "why not skip" in hdr_join
         if is_step_tbl and not found_step_table:
             found_step_table = True
             if len(hdr) < 4:
@@ -327,11 +300,7 @@ def analyze_workflow(wf_lines, is_ko, label):
             continue
 
         # Check if this is the Yes/No checklist table with violation rollback target
-        is_yesno_tbl = (
-            ("yes/no" in hdr_join and ("on violation" in hdr_join or "return to" in hdr_join))
-            if not is_ko
-            else ("예/아니오" in hdr_join and ("위반 시" in hdr_join or "되돌아갈" in hdr_join))
-        )
+        is_yesno_tbl = "yes/no" in hdr_join and ("on violation" in hdr_join or "return to" in hdr_join)
         if is_yesno_tbl and not found_yesno_table:
             found_yesno_table = True
             if len(hdr) < 3:
@@ -347,17 +316,14 @@ def analyze_workflow(wf_lines, is_ko, label):
                     errs.append(f"{label}: malformed Yes/No checklist row: {r}")
                     continue
                 q_cell, rb_cell = cells[1], cells[2]
-                if not is_ko and "yes/no" not in q_cell.lower():
+                if "yes/no" not in q_cell.lower():
                     errs.append(f"{label}: checklist question must be binary '(Yes/No)': {q_cell}")
-                if is_ko and "예/아니오" not in q_cell:
-                    errs.append(f"{label}: checklist question must be binary '(예/아니오)': {q_cell}")
                 if not re.search(r"[0-9]", rb_cell):
                     errs.append(f"{label}: checklist rollback target must name a step number, got '{rb_cell}'")
 
     if not found_step_table:
         errs.append(
-            f"{label}: <workflow> must include a numbered step table with "
-            + ("'Done when' and 'Why not skip'" if not is_ko else "'끝 조건' and '건너뛰면 안 되는 이유'")
+            f"{label}: <workflow> must include a numbered step table with 'Done when' and 'Why not skip'"
         )
     elif len(step_numbers) < 3:
         errs.append(f"{label}: <workflow> must define at least 3 numbered steps, got {len(step_numbers)}")
@@ -368,121 +334,62 @@ def analyze_workflow(wf_lines, is_ko, label):
 
     if not found_yesno_table:
         errs.append(
-            f"{label}: <workflow> must include a 3-7 item binary checklist table with "
-            + ("'Yes/No' and 'On violation'" if not is_ko else "'예/아니오' and '위반 시 되돌아갈 단계'")
+            f"{label}: <workflow> must include a 3-7 item binary checklist table with 'Yes/No' and 'On violation'"
         )
 
     wf_text = "\n".join(wf_lines)
-    if not is_ko:
-        if not re.search(r"\bresume\b", wf_text, re.IGNORECASE):
-            errs.append(f"{label}: <workflow> must specify a Resume procedure reading disk state first")
-    else:
-        if "재개" not in wf_text:
-            errs.append(f"{label}: <workflow> must specify a 재개 절차 reading disk state first")
+    if not re.search(r"\bresume\b", wf_text, re.IGNORECASE):
+        errs.append(f"{label}: <workflow> must specify a Resume procedure reading disk state first")
 
-    return errs, step_numbers, yesno_count
+    return errs
 
 
 def check_skill(skill_name):
     errs = []
     skill_dir = os.path.join(skills_root, skill_name)
     en_path = os.path.join(skill_dir, "SKILL.md")
-    ko_path = os.path.join(skill_dir, "SKILL.ko.md")
     if not os.path.isfile(en_path):
         return [f"{skill_name}: missing SKILL.md"]
-    if not os.path.isfile(ko_path):
-        return [f"{skill_name}: missing SKILL.ko.md"]
 
     en_text = open(en_path, encoding="utf-8").read()
-    ko_text = open(ko_path, encoding="utf-8").read()
     en_lines = en_text.splitlines()
-    ko_lines = ko_text.splitlines()
+    label = f"{skill_name}/SKILL.md"
 
-    # (d) Size ceiling
+    # Size ceiling
     if len(en_lines) > MAX_LINES:
-        errs.append(f"{skill_name}/SKILL.md: {len(en_lines)} lines exceeds {MAX_LINES}-line ceiling (split overflow to references/)")
-    if len(ko_lines) > MAX_LINES:
-        errs.append(f"{skill_name}/SKILL.ko.md: {len(ko_lines)} lines exceeds {MAX_LINES}-line ceiling (split overflow to references/)")
+        errs.append(f"{label}: {len(en_lines)} lines exceeds {MAX_LINES}-line ceiling (split overflow to references/)")
     if len(en_text) > MAX_EN_CHARS:
         est = len(en_text) // 4
-        errs.append(f"{skill_name}/SKILL.md: ~{est} est. tokens ({len(en_text)} chars) exceeds {MAX_TOKENS}-token ceiling ({MAX_EN_CHARS} chars)")
-    if len(ko_text) > MAX_KO_CHARS:
-        est = int(len(ko_text) / 3.2)
-        errs.append(f"{skill_name}/SKILL.ko.md: ~{est} est. tokens ({len(ko_text)} chars) exceeds {MAX_TOKENS}-token ceiling ({MAX_KO_CHARS} chars)")
+        errs.append(f"{label}: ~{est} est. tokens ({len(en_text)} chars) exceeds {MAX_TOKENS}-token ceiling ({MAX_EN_CHARS} chars)")
 
-    # Frontmatter description boundaries
     en_fm, en_fm_end = parse_frontmatter(en_lines)
-    ko_fm, ko_fm_end = parse_frontmatter(ko_lines)
     en_desc = en_fm.get("description", "")
-    ko_desc = ko_fm.get("description", "")
     if len(en_desc) > MAX_DESC_CHARS:
-        errs.append(f"{skill_name}/SKILL.md: description ({len(en_desc)} chars) exceeds {MAX_DESC_CHARS}-char budget")
+        errs.append(f"{label}: description ({len(en_desc)} chars) exceeds {MAX_DESC_CHARS}-char budget")
     if "Use this skill when" not in en_desc:
-        errs.append(f"{skill_name}/SKILL.md: description must include 'Use this skill when'")
+        errs.append(f"{label}: description must include 'Use this skill when'")
     if not re.search(r"\b(Do not use|Not for)\b", en_desc):
-        errs.append(f"{skill_name}/SKILL.md: description must state negative boundary ('Do not use...' or 'Not for...')")
-    if len(ko_desc) > MAX_DESC_CHARS:
-        errs.append(f"{skill_name}/SKILL.ko.md: description ({len(ko_desc)} chars) exceeds {MAX_DESC_CHARS}-char budget")
-    if not re.search(r"(사용|쓴다|씁니다)", ko_desc):
-        errs.append(f"{skill_name}/SKILL.ko.md: description must state positive trigger in Korean")
-    if not re.search(r"(쓰지 않|사용하지 않|아니다|아닙니다|제외)", ko_desc):
-        errs.append(f"{skill_name}/SKILL.ko.md: description must state negative exclusion in Korean")
+        errs.append(f"{label}: description must state negative boundary ('Do not use...' or 'Not for...')")
 
-    # Required sections & tag parity
     en_tags = [TAG_LINE_RE.match(l).group(1).lower() for _, l in strip_fences_with_lines(en_lines) if TAG_LINE_RE.match(l)]
-    ko_tags = [TAG_LINE_RE.match(l).group(1).lower() for _, l in strip_fences_with_lines(ko_lines) if TAG_LINE_RE.match(l)]
     for sec in REQUIRED_SECTIONS:
         if f"<{sec}>" not in en_tags or f"</{sec}>" not in en_tags:
-            errs.append(f"{skill_name}/SKILL.md: missing required section <{sec}>")
-        if f"<{sec}>" not in ko_tags or f"</{sec}>" not in ko_tags:
-            errs.append(f"{skill_name}/SKILL.ko.md: missing required section <{sec}>")
-    if en_tags != ko_tags:
-        errs.append(f"{skill_name}: SKILL.md and SKILL.ko.md XML tag sequences differ")
+            errs.append(f"{label}: missing required section <{sec}>")
 
-    # Top 4-line summary
-    errs.extend(check_top_summary(en_lines, en_fm_end, False, f"{skill_name}/SKILL.md"))
-    errs.extend(check_top_summary(ko_lines, ko_fm_end, True, f"{skill_name}/SKILL.ko.md"))
-
-    # Shared common rules reference
+    errs.extend(check_top_summary(en_lines, en_fm_end, label))
     if "instructions/harness-engineering/references/skill-common-rules.md" not in en_text:
-        errs.append(f"{skill_name}/SKILL.md: must reference `instructions/harness-engineering/references/skill-common-rules.md`")
-    if (
-        "instructions/harness-engineering/references/skill-common-rules.ko.md" not in ko_text
-        and "instructions/harness-engineering/references/skill-common-rules.md" not in ko_text
-    ):
-        errs.append(f"{skill_name}/SKILL.ko.md: must reference `instructions/harness-engineering/references/skill-common-rules.ko.md`")
+        errs.append(f"{label}: must reference `instructions/harness-engineering/references/skill-common-rules.md`")
 
-    # Workflow analysis + EN/KO step & checklist parity
-    en_wf_errs, en_steps, en_yn = analyze_workflow(extract_section(en_lines, "workflow"), False, f"{skill_name}/SKILL.md")
-    ko_wf_errs, ko_steps, ko_yn = analyze_workflow(extract_section(ko_lines, "workflow"), True, f"{skill_name}/SKILL.ko.md")
-    errs.extend(en_wf_errs)
-    errs.extend(ko_wf_errs)
-    if en_steps and ko_steps and en_steps != ko_steps:
-        errs.append(f"{skill_name}: <workflow> step-number mismatch between SKILL.md ({en_steps}) and SKILL.ko.md ({ko_steps})")
-    if en_yn and ko_yn and en_yn != ko_yn:
-        errs.append(f"{skill_name}: <workflow> Yes/No checklist count mismatch between SKILL.md ({en_yn}) and SKILL.ko.md ({ko_yn})")
+    errs.extend(analyze_workflow(extract_section(en_lines, "workflow"), label))
 
-    # <forbidden> Bad -> Good examples
     en_forb = "\n".join(extract_section(en_lines, "forbidden"))
-    ko_forb = "\n".join(extract_section(ko_lines, "forbidden"))
     en_bg = len(re.findall(r"Bad[ \t]*`?:?[ \t]*.*->[ \t]*`?Good", en_forb, re.IGNORECASE))
-    ko_bg = len(re.findall(r"나쁜 예[ \t]*`?:?[ \t]*.*->[ \t]*`?좋은 예", ko_forb))
     if en_bg < 3:
-        errs.append(f"{skill_name}/SKILL.md: <forbidden> must include at least 3 'Bad: ... -> Good: ...' pairs (found {en_bg})")
-    if ko_bg < 3:
-        errs.append(f"{skill_name}/SKILL.ko.md: <forbidden> must include at least 3 '나쁜 예: ... -> 좋은 예: ...' pairs (found {ko_bg})")
+        errs.append(f"{label}: <forbidden> must include at least 3 'Bad: ... -> Good: ...' pairs (found {en_bg})")
 
-    # <validation> checkboxes + parity
     en_val_boxes = [l for _, l in strip_fences_with_lines(extract_section(en_lines, "validation")) if re.match(r"^[ \t]*-[ \t]+\[[ xX]\]", l)]
-    ko_val_boxes = [l for _, l in strip_fences_with_lines(extract_section(ko_lines, "validation")) if re.match(r"^[ \t]*-[ \t]+\[[ xX]\]", l)]
     if len(en_val_boxes) < 4:
-        errs.append(f"{skill_name}/SKILL.md: <validation> must have at least 4 '- [ ]' checkboxes (found {len(en_val_boxes)})")
-    if len(ko_val_boxes) < 4:
-        errs.append(f"{skill_name}/SKILL.ko.md: <validation> must have at least 4 '- [ ]' checkboxes (found {len(ko_val_boxes)})")
-    if len(en_val_boxes) != len(ko_val_boxes):
-        errs.append(
-            f"{skill_name}: <validation> checkbox count mismatch between SKILL.md ({len(en_val_boxes)}) and SKILL.ko.md ({len(ko_val_boxes)})"
-        )
+        errs.append(f"{label}: <validation> must have at least 4 '- [ ]' checkboxes (found {len(en_val_boxes)})")
 
     # Walk all markdown files in skill_dir for (b) tool leaks and (c) link & sibling path validity
     instr_root = os.path.join(os.path.dirname(skills_root), "instructions")
@@ -565,5 +472,5 @@ if errors:
     print(f"skill harness: failed ({len(errors)} error(s) across {len(targets)} skill(s))", file=sys.stderr)
     sys.exit(1)
 
-print(f"skill harness: ok ({len(targets)} skill(s) passed all harness, portability, link, budget, and parity gates)")
+print(f"skill harness: ok ({len(targets)} skill(s) passed all harness, portability, link, and budget gates)")
 PY

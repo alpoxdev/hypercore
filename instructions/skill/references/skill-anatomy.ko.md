@@ -9,7 +9,6 @@ Skill anatomy는 skill에 어떤 파일이 반드시 있어야 하는지보다, 
 | 요소 | 요구 | 책임 |
 |---|---|---|
 | `SKILL.md` | 필수 | Metadata, trigger, 핵심 실행 계약, workflow, validation |
-| `SKILL.ko.md` | 권장 | 사용자에게 보이는 한국어 mirror |
 | `rules/` | 조건부 | 반복 정책, 판단 규칙, checklist |
 | `references/` | 조건부 | 공식 문서 요약, 상세 지식, edge case, 긴 예시 |
 | `scripts/` | 조건부 | deterministic helper, validator, formatter, data transform |
@@ -185,7 +184,7 @@ Asset은 추론을 대신하지 않습니다. 사용 조건과 채우는 규칙�
 - [ ] 지원 파일을 상대 경로로 직접 참조합니다.
 - [ ] 스크립트와 asset이 존재하는 이유가 분명합니다.
 - [ ] 런타임 전용 필드마다 런타임을 밝혔고, 그 필드가 없어도 읽힙니다.
-- [ ] 한국어 mirror가 필요한 파일의 구조가 동기화됐습니다.
+- [ ] 스킬 Markdown은 리소스마다 정본 하나만 두고 번역 미러를 만들지 않았습니다.
 
 ## Sources
 

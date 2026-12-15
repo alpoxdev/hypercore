@@ -2,7 +2,7 @@
 
 This folder is the LLM working-instruction layer for this project. Its purpose is to make agents such as Codex, Claude Code, Grok Build (formerly Cursor), and GitHub Copilot share the same project intent and verification standards so they work consistently.
 
-> Korean version: [`README.ko.md`](README.ko.md). Every document in this base is paired — `X.md` is English and `X.ko.md` is Korean, matching the convention already used under `skills/`. Keep both sides in sync when you change either.
+> Korean version: [`README.ko.md`](README.ko.md). Documents in this base are paired: `X.md` is English and `X.ko.md` is Korean. Keep both sides in sync. This does not apply to `skills/`, which uses canonical Markdown only.
 
 ## Areas
 

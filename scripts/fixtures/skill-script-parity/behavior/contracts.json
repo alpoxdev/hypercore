@@ -3865,7 +3865,7 @@
           },
           "expected": {
             "stdout": {
-              "equals": "{\n  \"ok\": true,\n  \"stacks\": [\n    \"demo\"\n  ],\n  \"checkedMarkdownFiles\": 10,\n  \"checkedEvalFiles\": 1,\n  \"checkedJsonTemplates\": 1,\n  \"checks\": [\n    \"stack-files\",\n    \"routing-table\",\n    \"detection-table\",\n    \"size-caps\",\n    \"korean-siblings\",\n    \"code-fences\",\n    \"local-paths\",\n    \"eval-fixtures\",\n    \"json-templates\"\n  ]\n}\n"
+              "equals": "{\n  \"ok\": true,\n  \"stacks\": [\n    \"demo\"\n  ],\n  \"checkedMarkdownFiles\": 10,\n  \"checkedEvalFiles\": 1,\n  \"checkedJsonTemplates\": 1,\n  \"checks\": [\n    \"stack-files\",\n    \"routing-table\",\n    \"detection-table\",\n    \"size-caps\",\n    \"code-fences\",\n    \"local-paths\",\n    \"eval-fixtures\",\n    \"json-templates\"\n  ]\n}\n"
             },
             "stderr": {
               "equals": ""
@@ -4190,7 +4190,7 @@
               "equals": ""
             },
             "stderr": {
-              "equals": "hyper-architecture validation failed:\n- rules/demo/topic.md missing Korean sibling rules/demo/topic.ko.md\n- stacks/demo/core.md has unbalanced code fences\n"
+              "equals": "hyper-architecture validation failed:\n- stacks/demo/core.md has unbalanced code fences\n"
             },
             "exit": 1,
             "files": [
@@ -5666,7 +5666,7 @@
               "equals": ""
             },
             "stderr": {
-              "equals": "hyper-skill validation failed\nSECTION_MISSING: Required SKILL.md section is missing: output_language\nBILINGUAL_TAG_DRIFT: SKILL.md and SKILL.ko.md structural tags differ\n"
+              "equals": "hyper-skill validation failed\nSECTION_MISSING: Required SKILL.md section is missing: output_language\n"
             },
             "exit": 1,
             "files": [

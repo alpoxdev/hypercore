@@ -176,7 +176,7 @@ WebSearch({ query: `Korea SaaS market trends as of ${runtime.currentDate}` })
 .hyper/research/[NN].slug/claims.md          # 선택: 긴 작업의 중간 발견
 ```
 
-이 배치는 `skills/hyper-research/references/journal-format.ko.md`가 정의한다. journal이 이미 있으면 그 파일을 따른다.
+이 배치는 `skills/hyper-research/references/journal-format.md`가 정의한다. journal이 이미 있으면 그 파일을 따른다.
 
 소스 레저 최소 필드:
 
