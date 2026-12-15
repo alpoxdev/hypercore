@@ -26,7 +26,8 @@ materialize_source() {
   frontmatter=$'---\nname: example\ndescription: Deterministic lifecycle fixture.\n---\n\n# Example\n'
   mkdir -p "$root/skills/example"
   printf '%s' "$frontmatter" >"$root/skills/example/SKILL.md"
-  printf '%s' "$frontmatter" >"$root/skills/example/SKILL.ko.md"
+  mkdir -p "$root/instructions"
+  printf '# 외부 지침\n' >"$root/instructions/example.ko.md"
   cp "$README_FIXTURE" "$root/README.md"
 }
 
@@ -61,8 +62,9 @@ apply_defect() {
     frontmatter)
       printf '# Missing frontmatter\n' >"$root/skills/example/SKILL.md"
       ;;
-    bilingual)
-      rm -f "$root/skills/example/SKILL.ko.md"
+    mirror)
+      mkdir -p "$root/skills/example/references"
+      printf '# Obsolete mirror\n' >"$root/skills/example/references/example.ko.md"
       ;;
     adapter)
       mkdir -p "$root/.agents/plugins"
@@ -80,7 +82,7 @@ apply_defect() {
 defect_message() {
   case $1 in
     frontmatter) printf '%s' 'skills/example/SKILL.md must start with YAML frontmatter' ;;
-    bilingual) printf '%s' 'skills/example/SKILL.ko.md must be a file' ;;
+    mirror) printf '%s' 'skills/example/references/example.ko.md must not remain' ;;
     adapter) printf '%s' '.agents/plugins must not remain' ;;
     readme) printf '%s' 'README.md must document npx skills add' ;;
   esac
@@ -121,7 +123,7 @@ case_accepts_deterministic_source() {
 
 case_classifies_failures() {
   local name root out rc
-  for name in frontmatter bilingual adapter readme; do
+  for name in frontmatter mirror adapter readme; do
     root=$(new_workdir)
     must materialize_source "$root"
     must apply_defect "$name" "$root"
@@ -274,6 +276,6 @@ case_live_lifecycle() {
 
 describe "vercel skills lifecycle"
 run_case "accepts a deterministic source without reading isolated agent homes" case_accepts_deterministic_source
-run_case "classifies frontmatter, bilingual, adapter, and README contract failures" case_classifies_failures
+run_case "classifies frontmatter, mirror, adapter, and README contract failures" case_classifies_failures
 run_case "runs the public remote lifecycle in isolated project and global scopes" case_live_lifecycle
 test_summary

@@ -13,7 +13,7 @@
 
 ## 프로젝트 구조
 
-- `skills/`: 배포되는 skill의 단일 원본입니다. 각 `SKILL.md`가 영어 정본 계약이고 `SKILL.ko.md`가 한국어 번역입니다. skill에 포함되는 script는 bash(bash 3.2+, POSIX 도구, JSON은 `jq`)이며 `bash <script>`로 실행합니다.
+- `skills/`: 배포되는 skill의 단일 원본입니다. 각 `SKILL.md`가 영어 정본 계약입니다. `skills/` 아래에 Markdown 번역 미러를 만들거나 유지하지 않습니다. skill에 포함되는 script는 bash(bash 3.2+, POSIX 도구, JSON은 `jq`)이며 `bash <script>`로 실행합니다.
 - `instructions/`: context, harness, MCP, sourcing, validation, skill authoring의 공유 지침입니다. Markdown은 영어/한국어 쌍으로 관리합니다.
 - `scripts/`: Bun 기반 skill validator, source check, test, fixture입니다.
 - `assets/`: 프로젝트 문서가 사용하는 저장소 수준의 정적 asset입니다.
@@ -39,7 +39,7 @@
 ## 변경 계약
 
 - 변경은 현재 요청 범위로 제한합니다. 관련 없는 사용자 작업을 정리하거나 다시 작성하지 않습니다.
-- `skills/**` 또는 `instructions/**` 아래의 Markdown을 새로 만들거나 실질적으로 바꾸면 영어 정본과 `*.ko.md` 번역을 함께 갱신합니다.
+- `skills/**`의 Markdown은 정본만 수정합니다. `instructions/**`의 영어 문서와 한국어 번역은 같은 내용으로 유지합니다.
 - skill의 trigger, workflow, output, validation이 바뀌면 관련 eval fixture와 regression case를 조사하고 갱신합니다.
 - skill을 추가하거나 이름 또는 catalog 노출을 바꾸면 `README.md`의 skill 수, 빠른 사용 예시, catalog를 확인합니다.
 - 생성 파일, vendor code, lockfile, manifest는 현재 요청이 직접 요구할 때만 변경합니다.

@@ -2,7 +2,7 @@
 
 이 폴더는 이 프로젝트의 LLM 작업 베이스 문서층이다. 목적은 Codex, Claude Code, Grok Build(구 Cursor), GitHub Copilot 같은 에이전트가 같은 프로젝트 의도와 검증 기준을 이해하고 일관되게 작업하도록 만드는 것이다.
 
-> 영어판: [`README.md`](README.md). 이 베이스의 모든 문서는 쌍으로 관리한다 — `X.md`가 영어, `X.ko.md`가 한국어이며 `skills/`에서 이미 쓰는 관례와 동일하다. 한쪽을 고치면 반대쪽도 함께 맞춘다.
+> 영어판: [`README.md`](README.md). 이 베이스의 문서는 쌍으로 관리한다. `X.md`가 영어, `X.ko.md`가 한국어다. 한쪽을 고치면 반대쪽도 함께 맞춘다. 정본 Markdown만 유지하는 `skills/`에는 적용하지 않는다.
 
 ## 역할
 

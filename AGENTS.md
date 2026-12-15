@@ -15,7 +15,7 @@ Korean mirror: [`AGENTS.ko.md`](AGENTS.ko.md).
 
 ## Project Map
 
-- `skills/`: single source of truth for distributed skills. Each `SKILL.md` is the canonical English contract and `SKILL.ko.md` is its Korean translation. Bundled skill scripts are bash (bash 3.2+, POSIX tools, `jq` for JSON) and run as `bash <script>`.
+- `skills/`: single source of truth for distributed skills. Each `SKILL.md` is the canonical English contract. Do not create or maintain Markdown translation mirrors under `skills/`. Bundled skill scripts are bash (bash 3.2+, POSIX tools, `jq` for JSON) and run as `bash <script>`.
 - `instructions/`: shared context, harness, MCP, sourcing, validation, and skill-authoring guidance. Markdown is maintained as English/Korean pairs.
 - `scripts/`: Bun-based skill validators, source checks, tests, and fixtures.
 - `assets/`: repository-level static assets used by project documentation.
@@ -41,7 +41,7 @@ Keep essential scope, authority, safety, and completion rules in this file. Link
 ## Change Contract
 
 - Keep changes limited to the current request. Do not clean up or rewrite unrelated user work.
-- When creating or materially changing Markdown under `skills/**` or `instructions/**`, update the canonical English file and its `*.ko.md` translation together.
+- For `skills/**`, edit the canonical Markdown only. For `instructions/**`, keep the English document and its Korean translation aligned.
 - When a skill's trigger, workflow, output, or validation changes, inspect and update the related eval fixture and regression cases.
 - When adding a skill or changing its name or catalog exposure, verify the skill count, quick-use examples, and catalog in `README.md`.
 - Generated files, vendor code, lockfiles, and manifests change only when the current request directly requires them.

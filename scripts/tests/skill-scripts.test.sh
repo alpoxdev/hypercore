@@ -1245,6 +1245,34 @@ EOF
 case_hyper_seo_renderer_second_write() { renderer_atomic_case hyper-seo second-write; }
 case_hyper_seo_renderer_second_rename() { renderer_atomic_case hyper-seo second-rename; }
 
+case_canonical_skill_validation() {
+  local tmp package
+  tmp=$(workdir)
+  package=$tmp/skills/canonical-only
+  mkdir -p "$package/references"
+  cat >"$package/SKILL.md" <<'EOF'
+---
+name: canonical-only
+description: Use this skill when verifying canonical-only documentation.
+---
+
+- [Guide](references/guide.md)
+EOF
+  printf '# Guide\n' >"$package/references/guide.md"
+  bash "$SCRIPTS/validate-skill.sh" "$package" --json >"$tmp/single.json"
+  bash "$SCRIPTS/validate-skills-corpus.sh" --root "$tmp/skills" --json >"$tmp/corpus.json"
+  jq -e '.ok and .checks.metadata and .checks.supportLinks and .checks.codeFences' "$tmp/single.json" >/dev/null
+  jq -e '.ok and .summary.passed == 1 and .skills[0].checks.codeFences' "$tmp/corpus.json" >/dev/null
+
+  printf '\n- [Broken](references/missing.md)\n' >>"$package/SKILL.md"
+  printf '\n```text\nunclosed\n' >>"$package/references/guide.md"
+  assert_eq 1 "$(run_in "$tmp" "$tmp/single.json" "$tmp/single.err" bash "$SCRIPTS/validate-skill.sh" "$package" --json)" "single validator rejects broken canonical files"
+  assert_eq 1 "$(run_in "$tmp" "$tmp/corpus.json" "$tmp/corpus.err" bash "$SCRIPTS/validate-skills-corpus.sh" --root "$tmp/skills" --json)" "corpus validator rejects broken canonical files"
+  jq -e '[.failures[].code] | sort == ["CODE_FENCE_UNBALANCED","SUPPORT_LINK_MISSING"]' "$tmp/single.json" >/dev/null
+  jq -e '[.skills[0].failures[].code] | sort == ["CODE_FENCE_UNBALANCED","SUPPORT_LINK_MISSING"]' "$tmp/corpus.json" >/dev/null
+}
+
+run_case "validators accept canonical-only skill docs and still reject broken links and fences" case_canonical_skill_validation
 run_case "manifest centrally inventories 48 scripts including twenty-three authored baseline-absent MJS paths and twelve authored bash scripts" case_manifest_inventory
 run_case "behavior contracts execute all 144 isolated semantic fixtures with exact observables" case_behavior_contracts
 run_case "validator accepts the approved inventory" case_validator_accepts_inventory

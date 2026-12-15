@@ -126,7 +126,7 @@ The adapter contains only what is false or absent for other runtimes. It never r
 | 4 | Run the commands you wrote; verify paths exist | Verified commands |
 | 5 | Apply the admission test destructively, line by line | Reduced file |
 | 6 | Check portability against every target runtime | Portability pass |
-| 7 | Reconcile bilingual mirrors where the project keeps them | Aligned pair |
+| 7 | Respect existing project language conventions; do not create translation mirrors by default | Existing mirrors stay aligned if in scope |
 | 8 | Report changed files, evidence, checks run, and remaining risk | Handoff |
 
 ---
