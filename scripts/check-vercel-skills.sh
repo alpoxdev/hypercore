@@ -4,8 +4,8 @@
 # Usage:
 #   scripts/check-vercel-skills.sh [--root <dir>] [--live]
 #
-# Checks every skill directory for YAML frontmatter (name, description) and a
-# non-empty Korean translation, rejects the removed plugin adapter paths, and
+# Checks YAML frontmatter (name, description) in every skill, rejects
+# skill-local Korean mirrors and removed plugin adapter paths, and
 # requires the README to document the public `npx skills` lifecycle, the
 # Codex canonical destination, and the upstream-unverified update/remove
 # guarantees. --live additionally runs `npx skills add ... --list` and
@@ -130,24 +130,23 @@ validate_frontmatter() {
 validate_skills() {
   local skills=$ROOT/skills
   local count=0
-  local directory name english korean
+  local directory name english mirror
 
   if [ ! -d "$skills" ]; then
     die "skills must be a directory"
   fi
+
+  mirror=$(find "$skills" -name '*.ko.md' ! -type d -print | LC_ALL=C sort | sed -n '1p') ||
+    die "cannot scan skill Markdown for obsolete mirrors"
+  [ -z "$mirror" ] || die "${mirror#"$ROOT/"} must not remain; skill Markdown has one canonical file"
 
   while IFS= read -r directory; do
     [ -n "$directory" ] || continue
     count=$((count + 1))
     name=$(basename -- "$directory")
     english=$directory/SKILL.md
-    korean=$directory/SKILL.ko.md
     require_file "$english"
     validate_frontmatter "$english" "skills/$name/SKILL.md"
-    require_file "$korean"
-    if [ -z "$(tr -d '[:space:]' <"$korean")" ]; then
-      die "skills/$name/SKILL.ko.md must not be empty"
-    fi
   done < <(find "$skills" -mindepth 1 -maxdepth 1 -type d | sort)
 
   if [ "$count" -eq 0 ]; then

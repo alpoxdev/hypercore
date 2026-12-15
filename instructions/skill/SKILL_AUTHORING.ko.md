@@ -2,7 +2,7 @@
 
 > 영어판: [`SKILL_AUTHORING.md`](SKILL_AUTHORING.md)
 >
-> 고정 스냅샷: `skills/hyper-skill/references/local/instructions-skill-authoring.ko.md`는 `instructions/skill/**`의 고정 요약(사본이 아님)을 담아 그 skill이 자립할 수 있게 합니다. 둘이 다르면 이 기준 문서가 우선합니다. 이 기준 문서가 바뀌면 그 요약을 의도적으로 갱신합니다. 자동으로 동기화되지 않습니다.
+> 고정 스냅샷: `skills/hyper-skill/references/local/instructions-skill-authoring.md`는 `instructions/skill/**`의 고정 요약(사본이 아님)을 담아 그 skill이 자립할 수 있게 합니다. 둘이 다르면 이 기준 문서가 우선합니다. 이 기준 문서가 바뀌면 그 요약을 의도적으로 갱신합니다. 자동으로 동기화되지 않습니다.
 
 이 문서는 `skills/*`를 새로 만들거나 개선할 때 읽는 기본 문서입니다. 목적은 AI에게 반복 가능한 역할과 절차를 맡길 수 있도록, skill을 단순 프롬프트가 아니라 **트리거 가능한 실행 패키지**이자 **검증 가능한 작은 프로그램**으로 설계하게 하는 것입니다.
 
@@ -66,7 +66,6 @@ Skill은 다음을 동시에 만족해야 합니다.
 ```text
 skill-name/
 ├── SKILL.md                 # Required: metadata + core execution contract
-├── SKILL.ko.md              # Recommended: Korean mirror
 ├── rules/                   # Recurring policy, workflow, verification criteria
 ├── references/              # Detailed knowledge and official doc summaries, loaded on demand
 ├── scripts/                 # Execution helpers needing repeatability and determinism
@@ -139,7 +138,7 @@ Positive / Negative / Boundary examples
 | 4 | Loop 필요 여부 결정 | loop 유형, feedback 출처, guard, stop condition 또는 loop를 두지 않는 이유 |
 | 5 | 리소스 분할 | rules/references/scripts/assets마다 존재 이유와 로드 조건 |
 | 6 | 검증 설계 | trigger smoke set, workflow trace, source/safety case, 로컬 링크, 스크립트 검사 |
-| 7 | 이중 언어 정합 | 필요하면 `*.ko.md`와 구조 정렬 |
+| 7 | 스킬 정본 유지 | 리소스마다 Markdown 정본 하나를 두며 한국어 사용자 산출물은 파일 언어와 별개 |
 | 8 | 인계 | 변경 파일, 검증 결과, 남은 위험 기록 |
 
 ## Prompt / loop / eval 설계

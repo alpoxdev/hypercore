@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# EN/KO contract parity for the instruction and skill contract trees.
+# EN/KO contract parity for instructions and canonical contract checks for skills.
 #
 # What this checks, and why only this:
 #   (a) the set of normative `SK-<letter>-<n>` ids is identical in both languages
@@ -10,8 +10,10 @@
 # What it deliberately does NOT check: section heading TEXT (Korean headings vs English
 # headings differ by design), and numerals inside prose (numerals are localized).
 #
-# Three pair sets, each with its OWN root: the instructions set (hardcoded pairs), the discovered
-# hyper-skill set, and the explicit hyper-documentation single pair. `--root` addresses the
+# Three contract sets, each with its OWN root: the instruction pairs, the discovered
+# canonical hyper-skill documents, and hyper-documentation's canonical SKILL.md.
+# Checks (c) and (d) apply to every reported path. Cross-language checks (a)
+# and (b) apply only to the instruction pairs. `--root` addresses the
 # instruction set; `--root-skills` keeps its historical meaning as the hyper-skill root and
 # additionally overrides the selected skill set when exactly one skill set is selected.
 #
@@ -23,7 +25,7 @@
 #                       the selected set's own root when exactly one skill set is selected
 #   --set <name>        restrict to one set: instructions-skill | hyper-skill | hyper-documentation
 #                       (default: all)
-#   --list              print one line per pair as set<TAB>root<TAB>en<TAB>ko, then exit 0
+#   --list              print set<TAB>root<TAB>canonical<TAB>mirror (empty for skills), then exit 0
 #
 # Exit 0 when PARITY-FAILURES=0, non-zero otherwise. Argument errors exit 2.
 
@@ -230,7 +232,7 @@ for name in instructions-skill $SKILL_SET_NAMES; do
   validate_root "$name" "$root"
 done
 
-PAIRS_FILE="$WORKDIR/discovered.pairs"
+PAIRS_FILE="$WORKDIR/discovered.canonical"
 ORPHANS_FILE="$WORKDIR/discovered.orphans"
 SEEN_DIRS="$WORKDIR/seen-dirs"
 
@@ -288,24 +290,8 @@ walk_dir() {
       continue
     fi
     case "$name" in
-      *.md) ;;
-      *) continue ;;
-    esac
-    case "$name" in
-      *.ko.md)
-        en_rel="${entry_rel%.ko.md}.md"
-        if [ ! -f "$DISCOVERY_ROOT/$en_rel" ]; then
-          add_orphan "$entry_rel" "no EN sibling"
-        fi
-        ;;
-      *)
-        ko_rel="${entry_rel%.md}.ko.md"
-        if [ -f "$DISCOVERY_ROOT/$ko_rel" ]; then
-          printf '%s\t%s\n' "$entry_rel" "$ko_rel" >>"$PAIRS_FILE"
-        else
-          add_orphan "$entry_rel" "no KO mirror"
-        fi
-        ;;
+      *.ko.md) continue ;;
+      *.md) printf '%s\n' "$entry_rel" >>"$PAIRS_FILE" ;;
     esac
   done < <(find "$dir" -mindepth 1 -maxdepth 1 -print0 2>/dev/null)
 }
@@ -341,13 +327,13 @@ references/prompt-loop-eval.md|references/prompt-loop-eval.ko.md
 references/validation.md|references/validation.ko.md
 INSTRUCTION_PAIRS
 
-while IFS="$(printf '\t')" read -r en ko; do
-  add_pair "hyper-skill" "$sroot_hyper_skill" "$en" "$ko"
+while IFS= read -r en; do
+  add_pair "hyper-skill" "$sroot_hyper_skill" "$en" ""
 done <"$PAIRS_FILE"
 
-add_pair "hyper-documentation" "$sroot_hyper_documentation" "SKILL.md" "SKILL.ko.md"
+add_pair "hyper-documentation" "$sroot_hyper_documentation" "SKILL.md" ""
 
-# Every configured set must yield at least one pair; a wrong root makes a whole set vanish silently.
+# Every configured set must yield at least one entry; a wrong root cannot silently hide a set.
 if [ "$has_set" -eq 1 ]; then
   set_names="$requested_set"
 else
@@ -355,7 +341,7 @@ else
 fi
 for name in $set_names; do
   if ! awk -F'\t' -v s="$name" '$1 == s { found = 1; exit } END { exit found ? 0 : 1 }' "$ALL_PAIRS"; then
-    printf 'ARGUMENT-ERROR: the %s set has no pairs; its root looks wrong (%s)\n' \
+    printf 'ARGUMENT-ERROR: the %s set has no contract entries; its root looks wrong (%s)\n' \
       "$name" "$(root_for_set "$name")" >&2
     exit 2
   fi
@@ -369,7 +355,7 @@ else
 fi
 
 if [ "$(wc -l <"$SELECTED" | tr -d ' ')" -eq 0 ]; then
-  printf 'ARGUMENT-ERROR: the selection matched no pairs (set=%s)\n' "${requested_set:-all}" >&2
+  printf 'ARGUMENT-ERROR: the selection matched no contract entries (set=%s)\n' "${requested_set:-all}" >&2
   exit 2
 fi
 
@@ -379,7 +365,7 @@ fail() {
   printf 'FAIL %s\n' "$1"
 }
 
-# A file whose sibling is missing is a parity failure, not something to skip.
+# Traversal failures remain hard errors rather than silently skipping canonical sources.
 while IFS="$(printf '\t')" read -r orphan_path orphan_reason; do
   fail "hyper-skill:$orphan_path: $orphan_reason"
 done <"$ORPHANS_FILE"
@@ -389,6 +375,7 @@ BROKEN="$WORKDIR/broken.pairs"
 : >"$BROKEN"
 while IFS="$(printf '\t')" read -r pair_set pair_root pair_en pair_ko; do
   for rel in "$pair_en" "$pair_ko"; do
+    [ -n "$rel" ] || continue
     if [ ! -f "$pair_root/$rel" ]; then
       fail "$pair_set:$pair_en: $rel is missing or not a regular file"
       printf '%s:%s\n' "$pair_set" "$pair_en" >>"$BROKEN"
@@ -525,51 +512,55 @@ while IFS="$(printf '\t')" read -r pair_set pair_root pair_en pair_ko; do
     fail "$label: missing"
     continue
   fi
-  if [ ! -e "$ko_path" ]; then
-    fail "$label: $pair_ko missing"
-    continue
-  fi
-
-  en_ids="$WORKDIR/en.ids"
-  ko_ids="$WORKDIR/ko.ids"
-  extract_ids "$en_path" >"$en_ids"
-  extract_ids "$ko_path" >"$ko_ids"
-
-  if [ -s "$ko_ids" ]; then
-    missing_in_ko=$(grep -vxF -f "$ko_ids" "$en_ids")
-  else
-    missing_in_ko=$(cat "$en_ids")
-  fi
-  while IFS= read -r id; do
-    if [ -n "$id" ]; then
-      fail "$label: $pair_ko missing id $id"
+  if [ -n "$pair_ko" ]; then
+    if [ ! -e "$ko_path" ]; then
+      fail "$label: $pair_ko missing"
+      continue
     fi
-  done <<EOF
+
+    en_ids="$WORKDIR/en.ids"
+    ko_ids="$WORKDIR/ko.ids"
+    extract_ids "$en_path" >"$en_ids"
+    extract_ids "$ko_path" >"$ko_ids"
+
+    if [ -s "$ko_ids" ]; then
+      missing_in_ko=$(grep -vxF -f "$ko_ids" "$en_ids")
+    else
+      missing_in_ko=$(cat "$en_ids")
+    fi
+    while IFS= read -r id; do
+      if [ -n "$id" ]; then
+        fail "$label: $pair_ko missing id $id"
+      fi
+    done <<EOF
 $missing_in_ko
 EOF
 
-  if [ -s "$en_ids" ]; then
-    missing_in_en=$(grep -vxF -f "$en_ids" "$ko_ids")
-  else
-    missing_in_en=$(cat "$ko_ids")
-  fi
-  while IFS= read -r id; do
-    if [ -n "$id" ]; then
-      fail "$label: $pair_en missing id $id"
+    if [ -s "$en_ids" ]; then
+      missing_in_en=$(grep -vxF -f "$en_ids" "$ko_ids")
+    else
+      missing_in_en=$(cat "$ko_ids")
     fi
-  done <<EOF
+    while IFS= read -r id; do
+      if [ -n "$id" ]; then
+        fail "$label: $pair_en missing id $id"
+      fi
+    done <<EOF
 $missing_in_en
 EOF
 
-  en_sections=$(count_sections "$en_path")
-  ko_sections=$(count_sections "$ko_path")
-  if [ "$en_sections" != "$ko_sections" ]; then
-    fail "$label: $pair_en has $en_sections sections, $pair_ko has $ko_sections"
+    en_sections=$(count_sections "$en_path")
+    ko_sections=$(count_sections "$ko_path")
+    if [ "$en_sections" != "$ko_sections" ]; then
+      fail "$label: $pair_en has $en_sections sections, $pair_ko has $ko_sections"
+    fi
+
   fi
 
   for side in "$pair_en:$en_path" "$pair_ko:$ko_path"; do
     side_name="${side%%:*}"
     side_path="${side#*:}"
+    [ -n "$side_name" ] || continue
     src_err=$(sources_error "$side_path")
     if [ -n "$src_err" ]; then
       fail "$label: $side_name: $src_err"

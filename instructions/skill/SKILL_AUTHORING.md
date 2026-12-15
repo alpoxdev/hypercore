@@ -66,7 +66,6 @@ The principles above that carry a normative id, in machine-readable form:
 ```text
 skill-name/
 ├── SKILL.md                 # Required: metadata + core execution contract
-├── SKILL.ko.md              # Recommended: Korean mirror
 ├── rules/                   # Recurring policy, workflow, verification criteria
 ├── references/              # Detailed knowledge and official doc summaries, loaded on demand
 ├── scripts/                 # Execution helpers needing repeatability and determinism
@@ -139,7 +138,7 @@ Positive / Negative / Boundary examples
 | 4 | Decide whether a loop is needed | Loop type, feedback source, guard, stop condition — or the reason for no loop |
 | 5 | Split resources | rules/references/scripts/assets each have a justification and a load condition |
 | 6 | Design verification | Trigger smoke set, workflow trace, source/safety cases, local links, script checks |
-| 7 | Reconcile bilingual mirrors | Align structure with `*.ko.md` where needed |
+| 7 | Keep the skill canonical | One Markdown source per resource; Korean user-facing output is independent of file language |
 | 8 | Handoff | Record changed files, verification results, and remaining risk |
 
 ## Prompt / loop / eval design

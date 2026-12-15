@@ -9,7 +9,6 @@ Skill anatomy defines what responsibility each file carries, more than which fil
 | Element | Requirement | Responsibility |
 |---|---|---|
 | `SKILL.md` | Required | Metadata, trigger, core execution contract, workflow, validation |
-| `SKILL.ko.md` | Recommended | Korean user-facing mirror |
 | `rules/` | Conditional | Recurring policy, decision rules, checklists |
 | `references/` | Conditional | Official doc summaries, detailed knowledge, edge cases, long examples |
 | `scripts/` | Conditional | Deterministic helpers, validators, formatters, data transforms |
@@ -185,7 +184,7 @@ Assets do not substitute for reasoning. Put their usage conditions and fill rule
 - [ ] Support files are referenced directly by relative path.
 - [ ] Scripts and assets have a clear reason to exist.
 - [ ] Every runtime-only field is labelled, and the skill still reads correctly without it.
-- [ ] Files needing a Korean mirror are structurally synchronized.
+- [ ] Skill Markdown has one canonical copy per resource, without translation mirrors.
 
 ## Sources
 
