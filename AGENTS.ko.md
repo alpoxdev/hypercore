@@ -17,7 +17,7 @@
 - `instructions/`: context, harness, MCP, sourcing, validation, skill authoring의 공유 지침입니다. Markdown은 영어/한국어 쌍으로 관리합니다.
 - `scripts/`: Bun 기반 skill validator, source check, test, fixture입니다.
 - `assets/`: 프로젝트 문서가 사용하는 저장소 수준의 정적 asset입니다.
-- `README.md`: 설치, skill catalog, 프로젝트 구조, 개발 workflow 문서입니다.
+- `README.md`: 설치, skill catalog, 프로젝트 구조, 개발 workflow를 담은 영어 문서입니다. `README.ko.md`는 그 한국어 번역입니다.
 
 배포 경계는 루트 `skills/` 트리, Vercel `npx skills` remote-source 규약, 그리고 같은 트리를 가리키는 plugin manifest 세 종류입니다. 루트 `.codex-plugin/plugin.json`(`assets/icon.svg`, `SECURITY.md`, `.codexignore` 포함)은 awesome-codex-plugins 목록이 `skills/`를 가져가도록 두는 파일입니다. 루트 `.claude-plugin/plugin.json`과 `.claude-plugin/marketplace.json`은 이 저장소를 plugin 하나(`hypercore`, source `./`)를 담은 Claude Code marketplace(`alpoxdev`)로 만들고, plugin은 기본 위치의 `skills/`를 읽습니다. 루트 `.cursor-plugin/plugin.json`은 이 저장소를 Cursor plugin으로 만들고, 이 plugin도 기본 위치의 `skills/`를 읽습니다. 저장소에 plugin이 하나뿐이므로 `.cursor-plugin/marketplace.json`은 두지 않습니다. 세 plugin manifest의 `name`, `version`, 표시 필드는 같게 유지하고, marketplace 항목에는 `version`을 쓰지 않으며, Codex의 `skills` 경로는 `./skills/`로 유지합니다. `bash scripts/check-plugin-manifests.sh`가 이를 검사합니다. 다른 mirror adapter는 추가하지 않습니다. 오래된 설명 문서보다 `skills/`, `instructions/`, `scripts/`, 실행 가능한 설정을 우선합니다.
 
@@ -41,7 +41,7 @@
 - 변경은 현재 요청 범위로 제한합니다. 관련 없는 사용자 작업을 정리하거나 다시 작성하지 않습니다.
 - `skills/**`의 Markdown은 정본만 수정합니다. `instructions/**`의 영어 문서와 한국어 번역은 같은 내용으로 유지합니다.
 - skill의 trigger, workflow, output, validation이 바뀌면 관련 eval fixture와 regression case를 조사하고 갱신합니다.
-- skill을 추가하거나 이름 또는 catalog 노출을 바꾸면 `README.md`의 skill 수, 빠른 사용 예시, catalog를 확인합니다.
+- skill을 추가하거나 이름 또는 catalog 노출을 바꾸면 `README.md`와 `README.ko.md` 양쪽의 skill 수, 빠른 사용 예시, catalog를 확인합니다. README를 고칠 때는 두 파일을 함께 바꿉니다.
 - 생성 파일, vendor code, lockfile, manifest는 현재 요청이 직접 요구할 때만 변경합니다.
 - `npx skills add`의 기본 설치 범위는 project-local입니다. `-g` 또는 `--global`이 있을 때만 global로 취급하며, global 설치 상태를 저장소 근거로 사용하지 않습니다.
 - 설치·갱신·삭제 동작은 remote-source와 project/global lock provenance로 검증합니다. Codex의 정본 project/global 위치는 `.agents/skills`이며 `$CODEX_HOME/skills`를 primary 설치 경로로 가정하지 않습니다.
