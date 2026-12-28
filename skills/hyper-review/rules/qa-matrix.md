@@ -23,7 +23,7 @@ Read the project's own manifests and configuration and write down the commands b
 
 Prefer the project's declared commands over invented ones. A command taken from CI is better evidence than one composed by hand. When the project has no command for something the change affects, say so and exercise the closest real surface.
 
-Before running a command on a change whose author the user does not control, read its diff to build scripts, hooks, dependency manifests, and CI config. Run it only where no production or personal credential is reachable; otherwise mark the row `unproven` with that reason.
+Before running a command on a change whose author the user does not control, read its diff to build scripts, hooks, dependency manifests, and CI config. When that diff adds or changes something that would execute and its purpose is unclear, do not run it: mark the row `unproven` and report the line. Never run such a change where production credentials are reachable.
 
 ## 2. Matrix columns
 

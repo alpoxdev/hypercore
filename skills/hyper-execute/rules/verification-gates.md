@@ -16,7 +16,7 @@ Every row passes all five inside its wave worktree before any checkbox flips.
 
 A gate that cannot run is `not-run`, never a pass. Record it with the reason and block the row.
 
-A command that fails and then passes with no change is flaky, not green: keep both outputs and hold the row at `needs-fix` until the cause is fixed.
+A command that fails and then passes with no change is flaky, not green: keep both outputs and hold the row at `needs-fix` until the cause is fixed. The exception is a first failure whose own output names an environment fault outside the change (network, registry, a missing service): record that fault with both outputs, and the later clean run counts.
 
 ## 2. Real-Surface QA Shapes
 
