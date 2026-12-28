@@ -14,7 +14,7 @@ Decide the job from the requested output, then confirm it with repository files.
 
 A request that is a one-place edit with no plan (a typo, one string, one config value), a commit-only request, a PRD or wireframe package, a diagram or visual map of a structure, or a question is out of scope: do not route it. A PRD package goes to `hyper-prd` and a diagram to `hyper-diagram`; both are separate skills that this package never uses as stages.
 
-A requested output that carries no stage signal in §2 and is none of those exclusions is routed by skill, not by a new stage: find the independent skill whose catalog description fits that output, confirm its deliverable and exclusions in that skill's `SKILL.md`, and point the user to it directly with that skill's own start condition. That skill stays outside this chain. It is not added to the stage map, the stage order, the recipes, or the four-stage cap, and this package does not run it here.
+A requested output that carries no stage signal in §2 and is none of those exclusions is routed by skill, not by a new stage: find the independent skill whose catalog description fits that output (when the runtime's catalog lists names only, read the frontmatter `description` of each plausible candidate's `SKILL.md` first), confirm its deliverable and exclusions in that skill's `SKILL.md`, and point the user to it directly with that skill's own start condition. That skill stays outside this chain. It is not added to the stage map, the stage order, the recipes, or the four-stage cap, and this package does not run it here.
 
 ## 2. Stage Signals
 
