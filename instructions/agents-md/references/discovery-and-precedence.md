@@ -4,7 +4,7 @@
 
 **Purpose**: record how each runtime actually finds and combines instruction files, so nested files are written to be correct under every implementation rather than under the one you happen to use.
 
-All facts below are vendor statements about their own products, verified 2026-12-10. Re-verify quarterly — this is the fastest-moving material in this base.
+All facts below are vendor statements about their own products, verified 2026-12-28. Re-verify quarterly — this is the fastest-moving material in this base.
 
 ## 1. The "closest file wins" trap
 
@@ -27,7 +27,7 @@ A nested instruction file must be correct under **both** semantics, because you 
 
 ## 2. Claude Code
 
-Source: <https://code.claude.com/docs/en/memory> (page last modified 2026-12-08, checked 2026-12-10)
+Source: <https://code.claude.com/docs/en/memory> (page last modified 2026-12-28, checked 2026-12-28)
 
 ### AGENTS.md is a first-class instruction file
 
@@ -161,8 +161,8 @@ Copilot also offers glob-scoped instruction files via `applyTo:` frontmatter in 
 
 **Grok Build (formerly Cursor)** — acquired by SpaceX on 2026-08-14 and rebranded to Grok Build under SpaceXSI in late November 2026 — splits discovery across two surfaces with opposite `.cursor/rules/` behavior:
 
-- **Agents Window** (<https://docs.grok.com/build/agents-window/rules>, modified 2026-11-25, checked 2026-12-10) lists `AGENTS.md` as one of four rule types — "Agent instructions in markdown format. Simple alternative to `.cursor/rules`" — in the project root and subdirectories, where "Instructions from nested `AGENTS.md` files are combined with parent directories, with more specific instructions taking precedence" (Team → Project → User precedence). `.cursor/rules/*.mdc` remains the richer mechanism, and plain `.md` files there are ignored without frontmatter (`description`, `globs`, `alwaysApply`). Its size heuristic is unchanged: "Keep rules under 500 lines."
-- **Terminal UI** (<https://docs.grok.com/build/features/project-rules>, modified 2026-11-23, checked 2026-12-10) loads `~/.grok/` then walks from repo root down to cwd (deeper wins), reading `AGENTS.md`, `Agents.md`, `AGENT.md`, `CLAUDE.md`, `Claude.md`, `CLAUDE.local.md`, and plain `*.md` in `.grok/rules/`, `.cursor/rules/`, and `.claude/rules/` (stripping frontmatter, with no size cap) — and "does not load .mdc files at all". `AGENTS.md` is therefore the shared format that loads on both Grok Build surfaces.
+- **Agents Window** (<https://docs.grok.com/build/agents-window/rules>, modified 2026-12-18, checked 2026-12-28) lists `AGENTS.md` as one of four rule types — "Agent instructions in markdown format. Simple alternative to `.cursor/rules`" — in the project root and subdirectories, where "Instructions from nested `AGENTS.md` files are combined with parent directories, with more specific instructions taking precedence" (Team → Project → User precedence). `.cursor/rules/*.mdc` remains the richer mechanism, and plain `.md` files there are ignored without frontmatter (`description`, `globs`, `alwaysApply`). Its size heuristic is unchanged: "Keep rules under 500 lines."
+- **Terminal UI** (<https://docs.grok.com/build/features/project-rules>, modified 2026-12-18, checked 2026-12-28) loads `~/.grok/` then walks from repo root down to cwd (deeper wins), reading `AGENTS.md`, `Agents.md`, `AGENT.md`, `CLAUDE.md`, `Claude.md`, `CLAUDE.local.md`, and plain `*.md` in `.grok/rules/`, `.cursor/rules/`, and `.claude/rules/` (stripping frontmatter, with no size cap). It also reads `.mdc` rules sitting directly in `.cursor/rules/`: an `alwaysApply: true` rule in full, one with `globs` or a `description` as a pointer to the file, and manual rules only when invoked (subfolders are not searched). `AGENTS.md` is therefore the shared format that loads on both Grok Build surfaces.
 
 **Gemini CLI** (<https://geminicli.com/docs/cli/gemini-md/>, body updated 2026-06-18, checked 2026-12-10) keeps `GEMINI.md` as the default name and `context.fileName` as the setting that lets a project point at `AGENTS.md` instead — support is opt-in, not automatic. Loading is layered rather than nearest-wins: the CLI "loads various context files from several locations, concatenates the contents of all found files, and sends them to the model with every prompt" — global `~/.gemini/GEMINI.md`, then workspace directories and their parents, then just-in-time files scanned when a tool touches a directory. `@file.md` imports work with relative and absolute paths.
 

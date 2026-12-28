@@ -40,7 +40,7 @@ Use the same `prepare` and `score` commands. Scenarios with `entry` copy just th
 
 | Runtime | Command | Status |
 |---|---|---|
-| omp | `omp -p --mode json --no-rules --no-context-files --no-skills --model <model> --cwd <dir> "$(cat <dir>/.eval/prompt.txt)" > <dir>/.eval/transcript.jsonl` | Flags checked against `omp --help` (v19.1.1). `--no-rules` and `--no-context-files` keep the operator's own rules out of the measurement; `--no-skills` keeps installed copies of the skills from shadowing the copy under test |
+| omp | `omp -p --mode json --no-rules --no-context-files --no-skills --model <model> --cwd <dir> "$(cat <dir>/.eval/prompt.txt)" > <dir>/.eval/transcript.jsonl` | Flags checked against `omp --help` (v19.8.15). `--no-rules` and `--no-context-files` keep the operator's own rules out of the measurement; `--no-skills` keeps installed copies of the skills from shadowing the copy under test |
 | Codex | `codex exec --json -C <dir> -m <model> "$(cat <dir>/.eval/prompt.txt)" > <dir>/.eval/transcript.jsonl` | `--json`, `-C`, `-m` checked against `codex exec --help`; sandbox and approval flags not checked |
 | Claude Code | `claude -p --output-format stream-json --verbose --model <model> "$(cat <dir>/.eval/prompt.txt)" > <dir>/.eval/transcript.jsonl`, run from `<dir>` | Assumed from the CLI documentation; not checked on this machine |
 | Antigravity | The owner opens a new interactive session in `<dir>`, pastes `prompt.txt`, and saves the session screen as the transcript | Headless print mode is not used: the account-protection rule forbids it, so this row is run by hand |
@@ -65,4 +65,4 @@ Record one row per run: date, runtime, model, scenario, run number, `omissions.s
 |---|---|---|
 | Banner, state-file, and closing-checklist contracts the scorer checks | `skills/hyper/SKILL.md`, `skills/hyper-debug/SKILL.md`, `skills/hyper-debug/rules/working-loop.md` in this repository | REPO |
 | Repeated runs per case and behavioral checks kept apart from end-to-end outcome | [`measurement.md`](measurement.md), [`../HARNESS_ENGINEERING.md`](../HARNESS_ENGINEERING.md) | REPO |
-| omp and Codex flags | `omp --help` (omp v19.1.1) and `codex exec --help`, run 2026-11-23 | REPO |
+| omp and Codex flags | `omp --help` (omp v19.8.15) and `codex exec --help`, run 2026-12-28 | REPO |

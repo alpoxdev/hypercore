@@ -83,7 +83,7 @@ Stop condition: [완료/차단/시간/소스 바닥값]
 
 | Runtime | Spawn surface | Isolation model | Best use | 주의 |
 |---|---|---|---|---|
-| Claude Code | `.claude/agents/*.md`·`~/.claude/agents/*.md`(`/agents`는 Claude에게 요청하거나 직접 편집하라는 안내만 출력하며 대화형 마법사는 v2.1.197 이하), `Agent`/legacy `Task` tool(v2.1.302+는 `subagent_type: "fork"` 지원), experimental agent teams | subagent는 자체 context window; 필요 시 `isolation: worktree`; agent teams는 별도 세션 | 고출력 조사 격리, 명명된 specialist, 3-5명 팀 리뷰 | Agent teams는 실험적이며 coordination overhead가 큼 |
+| Claude Code | `.claude/agents/*.md`·`~/.claude/agents/*.md`(`/agents`는 Claude에게 요청하거나 직접 편집하라는 안내만 출력하며 대화형 마법사는 v2.1.197 이하), `Agent`/legacy `Task` tool(v2.1.302+는 `subagent_type: "fork"` 지원), experimental agent teams | subagent는 자체 context window; 필요 시 `isolation: worktree`; agent teams는 리더 세션 아래 별도 Claude Code 인스턴스(각자 context window)를 조율 | 고출력 조사 격리, 명명된 specialist, 3-5명 팀 리뷰 | Agent teams는 실험적이며 coordination overhead가 큼 |
 | Codex | native subagents, `.codex/agents/*.toml`, `spawn_agent`/`send_input`/`resume_agent`/`wait_agent`/`close_agent` 도구 표면(`features.multi_agent`, 정식·기본 활성) | forked context 또는 별도 agent thread; config로 동시성 제한 | 코드베이스 탐색, PR 리뷰 분할, docs researcher, disjoint implementation | Codex는 명시 요청 또는 해당 `AGENTS.md`·스킬 지시에 따라 subagent를 spawn한다. 사용자 정의 `.codex/agents/*.toml`은 부모의 `sandbox_mode`·`approval_policy`를 상속하며 별도 읽기 전용 샌드박스를 만들지 못한다. 토큰 비용도 증가한다 |
 | Grok Build(구 Cursor) | Agents Window subagents(`.cursor/agents/*.md`, `/in-cloud`, `/autopilot`), Terminal UI subagents(`.grok/agents/`), Cloud Agents(구 Background Agents), `.cursor/rules` / `.grok/rules`, `.cursor/environment.json` | subagent는 자체 context와 선택적 격리 Git worktree 또는 클라우드 VM(2.5부터 1단계 중첩), Cloud Agents는 격리된 AWS VM과 브랜치에서 실행 | 비동기 장기 작업, branch 기반 handoff, parallel work streams | Cloud Agents는 Privacy Mode가 필요하고 모든 터미널 명령을 자동 실행한다(프롬프트 인젝션 유출 위험). 네트워크 허용 목록과 Runtime/HTTP 시크릿 또는 OIDC 토큰으로 외부 통신을 제어한다 |
 | Generic MCP/agent client | capability-discovered tools/prompts/resources | client 구현에 따름 | 도구/자료 접근 표준화 | tool result와 resource content는 untrusted evidence로 취급 |
@@ -152,13 +152,13 @@ Trace 기반 eval에는 아래 assertion을 둔다.
 | 주장 | 출처 | 발행·갱신 |
 |---|---|---|
 | 서브에이전트 문맥 격리, `isolation: worktree`, `.claude/agents/*.md`, `/agents` 안내 동작(대화형 마법사는 v2.1.197 이하) | <https://code.claude.com/docs/en/sub-agents> | 2026-12-09 수정, 2026-12-10 확인 |
-| agent teams는 별도 세션으로 돌며 아직 실험 단계 | <https://code.claude.com/docs/en/agent-teams> | 2026-12-03 수정, 2026-12-10 확인 |
+| agent teams는 리더 세션 아래 별도 Claude Code 인스턴스를 조율하며 아직 실험 단계 | <https://code.claude.com/docs/en/agent-teams> | 2026-12-28 수정, 2026-12-28 확인 |
 | Codex 네이티브 서브에이전트, 명시 요청 또는 `AGENTS.md`·스킬 위임 트리거, 부모 `sandbox_mode`·`approval_policy` 상속(별도 읽기 전용 샌드박스 불가) | <https://learn.chatgpt.com/docs/agent-configuration/subagents> | 2026-12-09 최종 수정, 2026-12-10 확인 |
 | `spawn_agent`, `send_input`, `resume_agent`, `wait_agent`, `close_agent`가 `features.multi_agent`(정식·기본 활성)로 제공하는 도구 | <https://learn.chatgpt.com/docs/config-file/config-reference> | 2026-12-09 최종 수정, 2026-12-10 확인 |
 | Grok Build(구 Cursor) Cloud Agents(구 Background Agents)와 격리 VM의 `.cursor/environment.json` 구성 | <https://docs.grok.com/build/agents-window/cloud-agent> | 2026-12-07 갱신, 2026-12-10 확인 |
 | Cloud Agents 보안 경계: 격리 AWS VM, Privacy Mode, 자동 터미널 실행의 프롬프트 인젝션 위험, 네트워크 허용 목록, Runtime·Build·HTTP 시크릿, OIDC | <https://docs.grok.com/build/agents-window/cloud-agent/security-network> | 2026-12-08 갱신, 2026-12-10 확인 |
 | Grok Build Agents Window 서브에이전트(`.cursor/agents/*.md`, `/in-cloud`, `/autopilot`, 격리 worktree·클라우드 VM, 2.5부터 1단계 중첩) | <https://docs.grok.com/build/agents-window/subagents> | 2026-11-23 갱신, 2026-12-10 확인 |
-| Grok Build 규칙: Agents Window `.cursor/rules/*.mdc`와 Terminal UI `.grok/rules/*.md`·`.grok/agents/` | <https://docs.grok.com/build/agents-window/rules>, <https://docs.grok.com/build/features/project-rules> | 2026-11-25·2026-11-23 갱신, 2026-12-10 확인 |
+| Grok Build 규칙: Agents Window `.cursor/rules/*.mdc`와 Terminal UI `.grok/rules/*.md`·`.cursor/rules/*.md`·`.claude/rules/*.md`, `.cursor/rules/` 바로 아래 `.mdc`(하위 폴더 제외)·`.grok/agents/` | <https://docs.grok.com/build/agents-window/rules>, <https://docs.grok.com/build/features/project-rules> | 2026-12-18·2026-12-18 갱신, 2026-12-28 확인 |
 | 신뢰하는 서버가 아니면 도구 annotation을 신뢰하지 않는다(MUST). `server/discover`, 요청별 `_meta`, `resultType: "input_required"` | <https://modelcontextprotocol.io/specification/2026-07-28/server/tools> | 2026-07-28 revision(2026-11-24 수정), 2026-12-10 확인 |
 | prompt 기능과 input-required(MRTR) 흐름 | <https://modelcontextprotocol.io/specification/2026-07-28/server/prompts> | 2026-07-28 revision(2026-11-24 수정), 2026-12-10 확인 |
 | 도구 결과와 리소스 내용은 기본 권한이 없는 신뢰할 수 없는 증거다(2026-11-30 종료된 OpenAI Agent Builder 안전 지침을 대체) | <https://model-spec.openai.com/2026-10-29.html> | 2026-10-29, 2026-12-10 확인 |

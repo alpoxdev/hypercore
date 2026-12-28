@@ -100,7 +100,7 @@ The listing is the scarce resource: metadata for every installed skill is charge
 | Runtime | Listing budget | What happens on overflow |
 |---|---|---|
 | Agent Skills spec | Not specified — the client decides | Undefined |
-| Codex | 2% of the model context, or 8,000 characters when unknown; `skills.max_context_tokens` raises it to at most 10,000 tokens | Descriptions are shortened first; some skills may be omitted from the list with a warning |
+| Codex | 2% of the model context, or 8,000 characters when unknown; `skills.max_context_tokens` raises it to at most 10,000 tokens. Since Codex CLI 0.176.0, descriptions are omitted from the initial list by default (restore with `omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml`) | When descriptions are included, they are shortened first; some skills may be omitted from the list with a warning |
 | Claude Code | 1% of the model context window; each entry's `description` + `when_to_use` capped at 1,536 characters | Descriptions are dropped starting with the least-invoked skills; after auto-compaction, re-attached skills keep at most 5,000 tokens per skill within a 25,000-token combined budget |
 | Anthropic API | At most 20 skills per request (Skills API GA; no beta header required) | Requests are rejected; consolidate skills or route between sets |
 

@@ -39,7 +39,7 @@ The tools page says there **SHOULD** always be a human able to deny a tool invoc
 | Host | Default |
 |---|---|
 | OpenAI Responses API | "By default, OpenAI will request your approval before any data is shared with a connector or remote MCP server"; `require_approval` can be relaxed per tool |
-| Grok Build (formerly Cursor) | Asks before using MCP tools; per-tool and enterprise allowlists let named tools run automatically, alongside per-server network sandbox modes (updated 2026-11-28, checked 2026-12-10) |
+| Grok Build (formerly Cursor) | Asks before using MCP tools; per-tool and enterprise allowlists let named tools run automatically, alongside per-server network sandbox modes (updated 2026-12-09, checked 2026-12-10) |
 | Codex | Per-server `default_tools_approval_mode` (`auto`, `prompt`, `writes`, `approve`) with per-tool overrides; `writes` prompts for tools not marked read-only |
 | Claude Code | Server-level approval of project servers plus the session's permission mode |
 
@@ -103,7 +103,7 @@ Runtime-neutral wording belongs in shared documents; keep anything beyond this t
 | VS Code MCP guide and "A plausible answer without a tool call doesn't verify the connection." | <https://code.visualstudio.com/docs/agent-customization/mcp-servers> | checked 2026-12-10 |
 | VS Code native `.mcp.json` and `$COPILOT_HOME/mcp-config.json` vs Local-harness `.vscode/mcp.json` | <https://code.visualstudio.com/docs/agents/reference/mcp-configuration> | checked 2026-12-10 |
 | VS Code Local harness deprecation (removal February 2027), Workspace Trust, sandbox | <https://code.visualstudio.com/docs/agents/run/manage-mcp-servers> | checked 2026-12-10 |
-| Grok Build (formerly Cursor) configuration, allowlists, and network sandbox modes | <https://docs.grok.com/build/agents-window/mcp> | updated 2026-11-28, checked 2026-12-10 |
+| Grok Build (formerly Cursor) configuration, allowlists, and network sandbox modes | <https://docs.grok.com/build/agents-window/mcp> | updated 2026-12-09, checked 2026-12-10 |
 | Responses API MCP tool, `tunnel_id`, Legacy connectors, and default approval | <https://developers.openai.com/api/docs/guides/tools-connectors-mcp> | checked 2026-12-10 |
 | Namespaces under ten functions | <https://developers.openai.com/api/docs/guides/tools-tool-search> | checked 2026-12-10 |
 | Direct tool calling as the default authorization boundary | <https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling> | checked 2026-12-10 |

@@ -197,7 +197,7 @@ Conditions for shipping:
 | 3 | Deprecations, Migrate from OpenAI Evals, and Promptfoo + Codex Eval Guide | OpenAI | <https://developers.openai.com/api/docs/deprecations>, <https://developers.openai.com/api/docs/guides/evals>, <https://developers.openai.com/api/docs/guides/promptfoo-codex> | 2026-06-03 notice; shut down 2026-11-30 | checked 2026-12-10 | S |
 | 4 | Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations | Evan Miller, arXiv:2411.00640 | <https://arxiv.org/abs/2411.00640> | 2024-11-01 | checked 2026-12-10 | S |
 | 5 | τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, pass^k definition | Yao et al., arXiv:2406.12045 | <https://arxiv.org/abs/2406.12045> | 2024-06-17 | checked 2026-12-10 | S |
-| 6 | τ²-bench: Evaluating Conversational Agents in a Dual-Control Environment | Barres et al., arXiv:2506.07982 | <https://arxiv.org/abs/2506.07982> | 2025-06-09 | checked 2026-12-10 | S |
+| 6 | τ²-bench: Evaluating Conversational Agents in a Dual-Control Environment | Barres et al., arXiv:2506.07982 | <https://arxiv.org/abs/2506.07982> | 2025-06-09; v2 2026-12-23 | checked 2026-12-28 | S |
 | 7 | Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena | Zheng et al., arXiv:2306.05685 | <https://arxiv.org/abs/2306.05685> | 2023-06-09 | checked 2026-12-10 | S |
 | 8 | Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge | Shi et al., arXiv:2406.07791 | <https://arxiv.org/abs/2406.07791> | 2024-06-12 | checked 2026-12-10 | S |
 | 9 | JudgeBench: A Benchmark for Evaluating LLM-based Judges | Tan et al., arXiv:2410.12784 | <https://arxiv.org/abs/2410.12784> | 2024-10-16 | checked 2026-12-10 | S |

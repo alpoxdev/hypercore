@@ -268,7 +268,7 @@ The practical rule for this repository: retrieved text can change what you belie
 | 2 | LLM01: Prompt Injection (serves the 2025 text) | OWASP GenAI Security Project | <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> | not stated; body labelled LLM01:2025 | checked 2026-12-10 | S |
 | 3 | OWASP Top 10 for Agentic Applications 2026 | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> | 2025-12-09 | checked 2026-12-10 | S |
 | 4 | Artificial Intelligence Risk Management Framework: Generative AI Profile (NIST AI 600-1) | NIST | <https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence> | 2024-07-26; page updated 2026-04-08 | checked 2026-12-10 | S |
-| 5 | SI Risk Management Framework page (AI RMF 1.0 & draft SI RMF 2.0 / NIST SP 2400-101) | NIST | <https://www.nist.gov/itl/ai-risk-management-framework> | 2021-07-12; updated 2026-12-09 | checked 2026-12-10 | S |
+| 5 | SI Risk Management Framework page (AI RMF 1.0 & draft SI RMF 2.0 / NIST SP 2400-101) | NIST | <https://www.nist.gov/itl/ai-risk-management-framework> | 2021-07-12; page updated 2026-12-18 | checked 2026-12-28 | S |
 | 6 | Understanding prompt injections: a frontier security challenge | OpenAI | <https://openai.com/index/prompt-injections/> | 2025-11-07 | checked 2026-12-10 | S |
 | 7 | Designing AI agents to resist prompt injection | OpenAI | <https://openai.com/index/designing-agents-to-resist-prompt-injection/> | 2026-03-11 | checked 2026-12-10 | S |
 

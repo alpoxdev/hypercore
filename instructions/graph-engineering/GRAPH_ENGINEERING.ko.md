@@ -184,12 +184,12 @@ Google Cloud의 환불 예시가 이 모양이다. 결정적 정책 함수, 의�
 | 공유 상태를 포함한 정의, 루프 대 그래프 비교표, 네 가지 한계, 토폴로지, 실행 그래프와 지식 그래프, 실패 모드, 관측 | <https://www.puppygraph.com/learn/graph-engineering> | 2026-08-24 |
 | prompt·context·harness·loop engineering 다음 자리의 패러다임으로서의 Graph Engineering, System Intelligence | <https://arxiv.org/abs/2608.21156> | v1 2026-08-21, v2 2026-08-26 |
 | executor, 엣지, 그래프 기반·함수형 API, 슈퍼스텝 체크포인트, 체크포인트에 저장되는 요청 | <https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/> | 2026-10-22, 갱신 2026-10-28 |
-| 체크포인트 신뢰 경계, 슈퍼스텝 종료 시 체크포인트, Python `1.13.0+` 진입 체크포인트와 제한된 unpickler, human-in-the-loop 요청·응답 | <https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints> | 2026-11-01 (갱신 2026-12-02) |
+| 체크포인트 신뢰 경계, 슈퍼스텝 종료 시 체크포인트, Python `1.13.0+` 진입 체크포인트와 제한된 unpickler, human-in-the-loop 요청·응답 | <https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints> | 2026-11-01 (갱신 2026-12-18) |
 | 노드, 엣지, 상태 키별 reducer, `Command(goto)`, map-reduce용 `Send`, 노드당 라우팅 방식 하나 | <https://docs.langchain.com/oss/python/langgraph/graph-api> | 갱신 2026-12-07 |
-| 동적 interrupt, `Command(resume=...)`로 재개, 재개 시 노드가 처음부터 다시 실행됨, 병렬 interrupt | <https://docs.langchain.com/oss/python/langgraph/interrupts> | 갱신 2026-12-03 |
+| 동적 interrupt, `Command(resume=...)`로 재개, 재개 시 노드가 처음부터 다시 실행됨, 병렬 interrupt | <https://docs.langchain.com/oss/python/langgraph/interrupts> | 갱신 2026-12-14 |
 | agents as tools와 handoff, LLM 오케스트레이션과 코드 오케스트레이션 | <https://openai.github.io/openai-agents-python/multi_agent/> | 날짜 표기 없음 |
 | 워크플로와 에이전트의 구분, 다섯 가지 워크플로 패턴, 단순성 원칙, sectioning과 voting | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, 갱신 2026-10-09 |
-| 90.2% 개선, 약 4배·약 15배 토큰, subagent 50개, 적합성 기준, 노력 배분 | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, 갱신 2026-10-09 |
+| 90.2% 개선, 약 4배·약 15배 토큰, subagent 50개, 적합성 기준, 노력 배분 | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, 갱신 2026-12-22 |
 | `JoinNode` 의미론, 자동으로 한정되지 않는 사이클, route 값, 동적 워크플로 | <https://adk.dev/graphs/routes/> | 갱신 2026-12-09 |
 | 노드 종류, edges 배열, `DEFAULT_ROUTE`, 그래프·동적 분류 | <https://adk.dev/graphs/> | 갱신 2026-12-09 |
-| 계획을 코드로 옮기는 동적 워크플로, 확인하지 못한 주장을 미검증으로 두는 검증자 | <https://code.claude.com/docs/en/workflows> | 갱신 2026-12-03 |
+| 계획을 코드로 옮기는 동적 워크플로, 확인하지 못한 주장을 미검증으로 두는 검증자 | <https://code.claude.com/docs/en/workflows> | 갱신 2026-12-28 |

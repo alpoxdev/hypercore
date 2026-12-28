@@ -132,7 +132,7 @@ These statements usually mean a graph is being built for the wrong reason.
 |---|---|---|
 | Moving deep research off predefined graphs to an agentic core loop; agent harness as the alternative; 65M monthly downloads | <https://www.langchain.com/blog/3-years-of-graph-engineering-with-langgraph> | 2026-07-22 |
 | The four ceilings; over-engineering as the most common failure; coordination cost | <https://www.puppygraph.com/learn/graph-engineering> | 2026-08-24 |
-| 90.2% gain, ~4x and ~15x token multipliers, fit criteria, effort scaling, 50 subagents | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, updated 2026-10-09 |
+| 90.2% gain, ~4x and ~15x token multipliers, fit criteria, effort scaling, 50 subagents | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, updated 2026-12-22 |
 | "Find the simplest solution possible", complexity only when it improves outcomes, workflow vs agent | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, updated 2026-10-09 |
 | "Can you draw the possible workflow before the input arrives?"; static vs dynamic orchestration | <https://cloud.google.com/blog/topics/developers-practitioners/graph-workflows-in-adk-everything-you-need-to-know> | 2026-09-30 |
-| Dynamic workflows put the plan in a script and keep intermediate results out of the model's context | <https://code.claude.com/docs/en/workflows> | updated 2026-12-03 |
+| Dynamic workflows put the plan in a script and keep intermediate results out of the model's context | <https://code.claude.com/docs/en/workflows> | updated 2026-12-28 |

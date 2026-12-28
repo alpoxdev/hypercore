@@ -67,7 +67,9 @@ Current Anthropic guidance names repetition across surfaces as an anti-pattern i
 
 > "CLAUDE.md files can import additional files using `@path/to/import` syntax."
 
-> "Both relative and absolute paths are allowed. Relative paths resolve relative to the file containing the import, not the working directory."
+> "Relative paths resolve relative to the file containing the import, not the working directory."
+
+> The page also shows a home-directory import (`@~/.claude/my-project-instructions.md`) and warns that an import resolving outside the working directory asks for approval.
 
 > "Imported files can recursively import other files, with a maximum depth of four hops."
 

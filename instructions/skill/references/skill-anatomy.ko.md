@@ -63,7 +63,7 @@ Agent Skills specification 기준입니다(<https://agentskills.io/specification
 
 단계별 예산은 [`progressive-disclosure.ko.md`](progressive-disclosure.ko.md) §1, `SKILL.md` 줄 수 한도와 저장소 gate는 §5, 런타임별 목록 예산은 §7에 있습니다. 이 절은 frontmatter와 파일 배치에 필요한 부분만 다시 적습니다.
 
-- **Codex**는 초기 목록을 모델 컨텍스트의 2%, 컨텍스트 크기를 모를 때는 8,000자로 제한하고, `skills.max_context_tokens`로 최대 10,000토큰까지 올릴 수 있습니다. skill이 많으면 설명을 먼저 줄이고, **일부 skill을 초기 목록에서 통째로 생략하며 경고를 띄울 수 있습니다**(<https://learn.chatgpt.com/docs/build-skills>, 확인 2026-12-10). 핵심 트리거를 앞에 둡니다.
+- **Codex**는 초기 목록을 모델 컨텍스트의 2%, 컨텍스트 크기를 모를 때는 8,000자로 제한하고, `skills.max_context_tokens`로 최대 10,000토큰까지 올릴 수 있습니다. Codex CLI 0.176.0부터 기본 초기 목록에는 이름과 위치만 실리고 설명은 `~/.codex/config.toml`의 `[features]` 아래 `omit_skill_descriptions = false`가 아니면 생략됩니다. 설명을 포함하고 skill이 많으면 설명을 먼저 줄이고, **일부 skill을 초기 목록에서 통째로 생략하며 경고를 띄울 수 있습니다**(<https://learn.chatgpt.com/docs/build-skills>, 확인 2026-12-28). 핵심 트리거를 앞에 둡니다.
 - **Claude Code**는 목록을 모델 컨텍스트의 1%로 잡고, 항목마다 `description`과 `when_to_use`를 합친 길이를 1,536자로 제한하며, 목록이 넘치면 호출 빈도가 낮은 skill부터 설명을 버립니다. `skillListingBudgetFraction`, `SLASH_COMMAND_TOOL_CHAR_BUDGET`, `skillListingMaxDescChars`가 이 예산을 바꿉니다(<https://code.claude.com/docs/en/skills>, 확인 2026-12-10).
 
 두 런타임 모두 설명이 잘린 사실을 오류로 알리지 않습니다. 그래서 목록에는 있지만 키워드를 잃은 skill은 아예 매칭되지 않은 skill과 구별되지 않습니다.

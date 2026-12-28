@@ -10,7 +10,7 @@
 
 | 기능 | Claude Code | Codex | LangChain |
 |---|---|---|---|
-| 조건이 성립할 때까지 반복 | `/goal`. 세션 범위, 모델 평가 | `/goal`(Goal mode). 목적이 완료 기준을 겸한다. 별도 평가자 모델과 턴 카운터는 없음(아래 참조) | `create_agent`와 미들웨어 |
+| 조건이 성립할 때까지 반복 | `/goal`. 세션 범위, 모델 평가 | `/goal`·`/persistent`(지원 모델에서는 둘 다 Persistent mode를 켜고, 아니면 `/goal`이 Goal mode를 시작). 목적이 완료 기준을 겸한다. 별도 평가자 모델과 턴 카운터는 없음(아래 참조) | `create_agent`와 미들웨어 |
 | 간격으로 반복 | `/loop`(로컬), 클라우드 예약 작업 | 시간 일정이 있는 예약 작업(Scheduled tasks, 구 Automations) | 배포 cron |
 | 외부 이벤트로 시작 | 예약 작업의 API·GitHub 트리거 | 예약 작업(Scheduled tasks, 구 Automations)의 Gmail·Slack·GitHub 이벤트 | 배포 웹훅, 채널 |
 | 독립 검사 | 프롬프트 유형 정지 훅, `/goal` 평가자 | 문서화된 평가자 기능 없음 | `RubricMiddleware`, `after_agent` 훅, 결정적 채점자 |
@@ -29,7 +29,7 @@
 | `/goal <조건>` | 턴이 끝날 때마다 조건과 대화 기록을 작은 고속 모델에 보내고, 아직 아님·충족·불가능 판정과 이유를 받는다 | 세션당 목표 하나. 조건 4,000자까지. 평가자는 도구가 없음. 도구 사용 없는 턴이 여러 번 이어지면 진전 없음으로 정지 |
 | `/loop <간격> <프롬프트>` | 현재 세션 안에서 프롬프트를 간격마다 다시 실행한다 | 번들 스킬. 최소 간격 1분. 세션이 실행 중이고 유휴일 때만 발동. 세션당 작업 50개. 반복 작업은 30일 뒤 만료(v2.1.330 이전에는 7일). `--resume`·`--continue`와 백그라운드 전환 시 유지. 선택적 `.claude/loop.md` 기본 프롬프트(25,000바이트 상한). 놓친 실행을 따라잡지 않음 |
 | 클라우드 예약 작업(`/schedule`, 구 루틴) | 프롬프트, 저장소, 커넥터를 묶은 설정을 Anthropic 관리 클라우드 또는 조직 셀프 호스팅 환경에서 실행한다 | Claude Code에서는 Enterprise 포함 **연구 프리뷰**("동작, 한도, API 표면이 바뀔 수 있다". Enterprise 통합 Chat/Cowork 예약 작업은 정식 출시). Pro·Max·Ultra·Team·Enterprise 제공. 트리거는 일정·API·GitHub. 계정당 시간당 예약 실행 100회, 작업당 run-now·API·1회성 합계 시간당 30회, 계정당 시간당 API 발동 100회, 초과 허용 없음 |
-| 동적 워크플로 | Claude가 작성한 JavaScript 스크립트가 서브에이전트를 오케스트레이션하고, 루프와 분기와 중간 결과를 스크립트가 보유한다 | 페이지에 프리뷰 표기 없음. 유료 플랜과 API, 클라우드 공급자에서 사용 가능. 실행당 에이전트 1,000개, 기본 동시 16개(`CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`로 1∼256 설정, v2.1.269 이상), parallel·pipeline 호출당 항목 4,096개. `Large workflow` 권고 경고(에이전트 25개 초과 또는 150만 토큰 초과)와 `workflowSizeGuideline`. 재개 시 완료된 에이전트는 캐시에서 재생 |
+| 동적 워크플로 | Claude가 작성한 JavaScript 스크립트가 서브에이전트를 오케스트레이션하고, 루프와 분기와 중간 결과를 스크립트가 보유한다 | 페이지에 프리뷰 표기 없음. 유료 플랜과 API, 클라우드 공급자에서 사용 가능. 실행당 에이전트 1,000개, 기본 동시 16개(CPU 수가 적으면 그보다 적게, `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`로 1∼256 설정, v2.1.269 이상), parallel·pipeline 호출당 항목 4,096개. `Large workflow` 권고 경고(에이전트 25개 초과 또는 150만 토큰 초과)와 `workflowSizeGuideline`. 재개 시 완료된 에이전트는 캐시에서 재생 |
 | 권한 모드 | 분류기 기반 `auto`를 포함한 여섯 가지 모드(v2.1.283 이상 대화형 터미널·VS Code 세션의 기본 시작 모드) | `auto`는 "권한 프롬프트를 줄이지만 안전을 보장하지는 않는다". `claude -p`와 Agent SDK는 여전히 `default`/Manual 모드로 시작 |
 | 정지 훅(프롬프트 유형) | 턴이 끝날 때 도는 모델 평가 검사. `/goal`은 그 위의 세션 범위 래퍼다 | 기본 타임아웃 30초. 별도 지정이 없으면 백그라운드 모델에서 실행 |
 | 워크트리 | 세션마다 별도 작업 디렉터리와 브랜치. 저장소 이력은 공유한다 | 파일 편집을 격리한다. `.git` 디렉터리나 외부 부수 효과는 격리하지 않는다 |
@@ -43,9 +43,9 @@
 | `/goal <목적>` | 활성 대화에 유지되는 목적을 붙인다. `/goal edit`, `/goal pause`, `/goal resume`, `/goal clear` | 목적은 비어 있으면 안 되고 4,000자까지. "목표 텍스트가 첫 프롬프트이자 완료 기준이 된다". 더 넓은 접근 권한을 주지 않는다 |
 | 예약 작업(Scheduled tasks, 구 Automations, URL `/docs/automations`) | 예약 또는 이벤트 트리거 작업. 결과는 Scheduled 인박스에 쌓인다 | 이벤트 트리거는 웹과 모바일에서 쓸 수 있고 "데스크톱 앱, Codex CLI, IDE 확장에서는 쓸 수 없다". 한 작업이 여러 이벤트 트리거를 쓸 수 있지만 "이벤트 트리거와 시간 기반 일정을 결합할 수는 없다". 사용자 지정 주기는 RFC 5545 반복 규칙 |
 | 샌드박스 정책 | `read-only`, `workspace-write`, `danger-full-access` | 명령 실행 중 파일 시스템과 네트워크 접근을 규율한다 |
-| 승인 정책과 Auto-review | `on-request`, `never`, 또는 세분화 형태. 여기에 `approvals_reviewer = "auto_review"`(UI: **Approve for me**) 추가 | `untrusted`는 지원되지 않는 것으로 문서화돼 있고 클라이언트 시작을 막을 수 있다. Auto-review는 대상 승인 요청을 검토 에이전트로 보내며 "결정적 보안 보장이 아니다". 연속 3회 또는 50회 중 10회 거부 시 턴을 중단한다 |
+| 승인 정책과 Auto-review | `on-request`, `never`, 또는 세분화 형태. 여기에 `approvals_reviewer = "auto_review"`(UI: **Approve for me**) 추가 | `untrusted`는 지원되지 않는 것으로 문서화돼 있고 클라이언트 시작을 막을 수 있다. Auto-review는 대상 승인 요청을 검토 에이전트로 보낸다(데스크톱 앱의 Codex 기본값, 적격 검토는 Codex 사용 한도에서 제외). 대부분 모델은 연속 3회 또는 최근 50회 중 10회 거부 시, 사이버보안 지정 모델은 첫 거부 시 턴을 중단한다 |
 
-이식에서 중요한 차이는 이것이다. 이 개정판 문서 기준으로 Codex의 `/goal`은 Goal mode를 시작한다. 목적 텍스트가 첫 프롬프트이자 완료 기준이 되고, 목적을 이루거나 결정이 필요할 때까지 작업이 이어진다. 다만 문서에는 별도 평가자 모델, 판정 상태, 턴 카운터, 토큰 표시가 없다. 그래서 Claude Code의 `/goal` 의미론에 맞춰 쓴 루프는 일부만 옮겨진다. 목적은 그대로 옮겨지지만, 턴마다의 독립 평가와 정지 회계는 직접 붙여야 한다. 예를 들어 프롬프트에 완료 기준을 적은 자동화로 붙일 수 있다.
+이식에서 중요한 차이는 이것이다. 지원 모델에서는 Codex의 `/persistent`와 `/goal`이 모두 Persistent mode를 켜고, Persistent mode를 쓸 수 없을 때만 Goal mode가 대체 경로로 남는다. 목적 텍스트는 여전히 첫 프롬프트이자 완료 기준이며, 문서에는 여전히 별도 평가자 모델, 판정 상태, 턴 카운터, 토큰 표시가 없다. 그래서 Claude Code의 `/goal` 의미론에 맞춰 쓴 루프는 일부만 옮겨진다. 목적은 그대로 옮겨지지만, 턴마다의 독립 평가와 정지 회계는 직접 붙여야 한다. 예를 들어 프롬프트에 완료 기준을 적은 자동화로 붙일 수 있다.
 
 ## LangChain
 
@@ -104,10 +104,10 @@
 | 워크트리 격리 범위 | <https://code.claude.com/docs/en/worktrees> | 2026-12-07 갱신, 확인 2026-12-10 |
 | 사용량·비용 보고 | <https://code.claude.com/docs/en/costs> | 2026-12-01 갱신, 확인 2026-12-10 |
 | Codex `/goal` 목적, 수정·일시정지·재개·해제, 4,000자 상한 | <https://learn.chatgpt.com/docs/developer-commands> | 확인 2026-12-10 |
-| Goal mode: 목적 텍스트가 첫 프롬프트이자 완료 기준이 된다. 목표를 시작해도 샌드박스와 승인 정책은 그대로다 | <https://learn.chatgpt.com/docs/long-running-work> | 확인 2026-12-10 |
+| Persistent mode·Goal mode: 지원 모델에서는 `/persistent`와 `/goal`이 모두 Persistent mode를 켠다. 목적 텍스트가 첫 프롬프트이자 완료 기준이 되고, 목표를 시작해도 샌드박스와 승인 정책은 그대로다 | <https://learn.chatgpt.com/docs/long-running-work> | 확인 2026-12-28 |
 | Codex 예약 작업(Scheduled tasks, 구 Automations): 트리거, 인박스, 클라이언트 제공 범위, 반복 규칙 | <https://learn.chatgpt.com/docs/automations> | 확인 2026-12-10 |
 | 샌드박스·승인 정책. `untrusted` 미지원, `approvals_reviewer = "auto_review"` | <https://learn.chatgpt.com/docs/agent-approvals-security> | 확인 2026-12-10 |
-| Codex Auto-review(`approvals_reviewer = "auto_review"`, UI **Approve for me**): 검토 에이전트, "결정적 보안 보장이 아님", 연속 3회·50회 중 10회 거부 시 중단 | <https://learn.chatgpt.com/docs/sandboxing/auto-review> | 확인 2026-12-10 |
+| Codex Auto-review(`approvals_reviewer = "auto_review"`, UI **Approve for me**): 검토 에이전트, 데스크톱 앱의 Codex 기본값, 적격 검토는 사용 한도에서 제외, 대부분 모델은 연속 3회·50회 중 10회 거부 시 중단(사이버보안 지정 모델은 첫 거부 시) | <https://learn.chatgpt.com/docs/sandboxing/auto-review> | 확인 2026-12-28 |
 | 크레딧 과금 | <https://learn.chatgpt.com/docs/pricing> | 확인 2026-12-10 |
 | 겹친 루프 프리미티브: `create_agent`, 기준표 미들웨어, 배포 트리거, 언덕 오르기 엔진. 검증 비용 | <https://www.langchain.com/blog/the-art-of-loop-engineering> | 2026-06-16, 2026-10-28 개정, 확인 2026-12-10 |
 | 두 제품에 걸친 다섯 프리미티브와 스레드별 워크트리(**실무자 서술**) | <https://addyosmani.com/blog/loop-engineering/> | 2026-06-07, 확인 2026-12-10 |

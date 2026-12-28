@@ -157,7 +157,7 @@ A description is not delivered verbatim. Each runtime budgets the listing and th
 |---|---|---|
 | Agent Skills spec | `description` 1-1024 characters | Not defined; the field is validated, not trimmed |
 | Claude Code | `description` + `when_to_use` capped at 1,536 characters per entry; listing scaled to 1% of the context window | Descriptions are dropped starting with the least-invoked skills; every name survives |
-| Codex | Listing at 2% of context or 8,000 characters; `skills.max_context_tokens` up to 10,000 tokens | Descriptions are shortened first, and some skills may be omitted from the list with a warning |
+| Codex | Listing at 2% of context or 8,000 characters; `skills.max_context_tokens` up to 10,000 tokens. By default from Codex CLI 0.176.0 the list omits descriptions (names and locations only; restore with `omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml`) | When descriptions are included, they are shortened first, and some skills may be omitted from the list with a warning |
 
 The consequence for design is the same in every runtime: the first sentence has to carry the trigger on its own, and a skill that is technically installed may still be invisible.
 

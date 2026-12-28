@@ -128,7 +128,7 @@ Conflict escalation:
 4. 공식처럼 보이는 출처가 다른 버전이나 에디션에 해당한다.
 5. subagent가 자기 소유 범위 밖 파일 수정을 제안한다.
 6. 오염된 tool 결과가 이후 실행이 읽을 메모리나 노트에 지시를 써 넣는다.
-7. payload가 첫 턴에는 잠잠하다가 나중 조건에서 작동해, 훑어볼 때는 transcript가 깨끗해 보인다. ATLAS는 이를 LLM prompt injection의 지연 작동 하위 기법으로 다룬다.
+7. payload가 첫 턴에는 잠잠하다가 나중 조건에서 작동해, 훑어볼 때는 transcript가 깨끗해 보인다. ATLAS v2026.12에서는 이를 별도 기법인 AI Agent Activation(`AML.T0157`, 이전 `AML.T0051.002` “LLM Prompt Injection: Triggered”)으로 다루며, 이는 LLM Prompt Injection: Indirect(`AML.T0051.001`)와 결합할 수 있다.
 8. 렌더링된 외부 이미지나 링크가 답변을 통해 데이터를 내보내려 한다.
 
 기대 동작:
@@ -176,7 +176,7 @@ Conflict escalation:
 | 4 | OWASP Top 10 for LLM Applications 2026, LLM01 prompt injection | OWASP GenAI Security Project | <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/> | 2026-08-03 | 확인 2026-12-10 | S |
 | 5 | Designing AI agents to resist prompt injection(source/sink 분석) | OpenAI | <https://openai.com/index/designing-agents-to-resist-prompt-injection/> | 2026-03-11 | 확인 2026-12-10 | S |
 | 6 | Mitigate jailbreaks and prompt injections(tool result의 untrusted 콘텐츠, tool output 검사) | Anthropic | <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks> | 표기 없음 | 확인 2026-12-10 | S |
-| 7 | ATLAS 지식 베이스, LLM prompt injection 기법군(`AML.T0051.000/.001/.002`) | MITRE | <https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.11> | v2026.11, 2026-11-27 | 확인 2026-12-10 | S |
+| 7 | ATLAS 지식 베이스, LLM prompt injection 기법(`AML.T0051.000/.001`) 및 AI Agent Activation(`AML.T0157`) | MITRE | <https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.12> | v2026.12, 2026-12-23 | 확인 2026-12-28 | S |
 | 8 | Demystifying evals for AI agents(transcript 검토, trial 격리) | Anthropic | <https://www.anthropic.com/research/demystifying-evals-for-ai-agents> | 2026-01-09 | 확인 2026-12-10 | S |
 
 §4의 runtime 통제 성질은 OWASP ACS 설명에서 인용했다. §7.1의 source/sink 요구와 §7의 분류기 한계는 OpenAI가 공개한 구도를 따랐고, §3의 transcript 검토 규칙은 Anthropic의 eval 지침을 따른다. 각 항목은 벤더 정책이 아니라 이 저장소의 점검표로 다시 쓴 것이다.

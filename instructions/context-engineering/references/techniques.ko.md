@@ -48,9 +48,9 @@
 - 숨겨진 chain-of-thought 원문을 요구하지 말고, 결정 근거·근거 링크·테스트 결과를 요구한다.
 - reasoning 모델에는 무조건적인 “think step by step”보다 명확한 목표, 제약, 성공 기준, 반복/검증 조건을 준다. 모델별 reasoning/effort 파라미터가 있으면 runtime profile에 분리한다.
 
-최근 벤더 지침은 여기로 수렴한다. OpenAI는 reasoning 모델에 “think step by step”을 지시하면 “성능이 좋아지지 않고 때로는 나빠질 수 있다”고 적는다. 현재 세대 지침(`Using GPT-6.2`)은 대신 지속성을 요구한다. “행동 쪽으로 기울여 사용자가 요청한 작업을 완료할 때까지 이어 가라. 작업이 끝나지 않았거나 취할 수 있는 허가된 다음 단계가 있으면 턴을 끝내려고 멈추지 말라”고 한다(확인 2026-12-10). Anthropic이 쓰는 수단은 구획 구조와 명시적 성공 기준이지 특정 문구가 아니다. 추론 제어는 목표, 제약, 검증으로 쓰고 effort 설정은 런타임에 맡긴다.
+최근 벤더 지침은 여기로 수렴한다. OpenAI는 reasoning 모델에 “think step by step”을 지시하면 “성능이 좋아지지 않고 때로는 나빠질 수 있다”고 적는다. 현재 세대 지침(`Using GPT-6.3`)은 지속적 추론과 작업 완료를 강조한다. “Persistent 모드는 Astra가 최대 reasoning effort에서도 한 작업에 보통 쓰는 시간보다 더 오래 다룰 수 있게 해 준다”고 하며, “선택한 접근이 작업을 멈추거나 일시정지하게 하는 장애를 만들면 작업 범위 안에서 접근을 바꾸고 계속하라…”고 적는다(확인 2026-12-28). Anthropic이 쓰는 수단은 구획 구조와 명시적 성공 기준이지 특정 문구가 아니다. 추론 제어는 목표, 제약, 검증으로 쓰고 effort 설정은 런타임에 맡긴다.
 
-분량은 문장보다 파라미터로 먼저 정하되 기본 성향은 모델마다 다르다. OpenAI는 Responses API에 `text.verbosity`(`low` / `medium` / `high`, Codex에서는 `model_verbosity`)를 두며, GPT-6.2 안내는 “모델의 글쓰기가 기본적으로 더 간결하고 직접적인 경향이 있다”며 마이그레이션 시 “간결하게 쓰라”는 지시를 다시 점검하라고 권한다. 반면 Anthropic 프롬프팅 지침은 Claude Opus 5의 기본 응답이 길어질 수 있고 `effort`를 낮춰도 안정적으로 짧아지지 않으므로 필요하면 간결함을 명시적으로 지시하라고 적는다. 지원되는 곳에서는 파라미터를 우선하고, 모델 교체 뒤에는 다시 확인하며, 문장 지시는 모양(구조, 순서, 무엇을 빼는지)에 쓴다.
+분량은 문장보다 파라미터로 먼저 정하되 기본 성향은 모델마다 다르다. OpenAI는 Responses API에 `text.verbosity`(`low` / `medium` / `high`, Codex에서는 `model_verbosity`)를 둔다. 반면 Anthropic 프롬프팅 지침은 Claude Opus 5의 기본 응답이 길어질 수 있고 `effort`를 낮춰도 안정적으로 짧아지지 않으므로 필요하면 간결함을 명시적으로 지시하라고 적는다. 지원되는 곳에서는 파라미터를 우선하고, 모델 교체 뒤에는 다시 확인하며, 문장 지시는 모양(구조, 순서, 무엇을 빼는지)에 쓴다.
 
 | 필요 | 지시 |
 |---|---|
@@ -112,9 +112,9 @@ Instruction 변경은 코드처럼 diff와 regression risk를 본다.
 | 주장 | 출처 | 발행·갱신 |
 |---|---|---|
 | reasoning 모델에 chain-of-thought 지시를 피한다. “think step by step”은 성능을 해칠 수 있다 | <https://developers.openai.com/api/docs/guides/reasoning-best-practices> | 2026-12-09 최종 수정, 2026-12-10 확인 |
-| GPT-6.2 지속성(“행동 우선”)과 기본 간결성 마이그레이션 안내 | <https://developers.openai.com/api/docs/guides/latest-model> | 날짜 표기 없음, 2026-12-10 확인 |
+| GPT-6.3 Astra의 지속적 추론·작업 완료 안내(이전 GPT-6.2 “행동 우선”·간결성 안내 대체) | <https://developers.openai.com/api/docs/guides/latest-model> | 날짜 표기 없음, 2026-12-28 확인 |
 | OpenAI Responses API의 `text.verbosity`(`low`/`medium`/`high`)와 Codex의 `model_verbosity` | <https://developers.openai.com/api/docs/guides/prompt-caching>, <https://learn.chatgpt.com/docs/config-file/config-reference> | 2026-12-09 최종 수정, 2026-12-10 확인 |
 | 긴 문서를 먼저, 질의를 끝에(최대 30퍼센트 개선), Claude Opus 5의 명시적 간결성 지침 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | 날짜 표기 없음, 2026-12-10 확인 |
 | 비대한 도구 집합 실패 유형과 사람 엔지니어 기준 도구 선택 판별법 | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2025-09-29 발행, 2026-10-18 갱신, 2026-12-10 확인 |
-| 맥락 먼저, 지시 마지막, 전환 문구, few-shot 예시 포함 권장, Gemini 4 및 3.6+는 사용자 지정 `top-k` 무시 | <https://aistudio.google.com/docs/prompting-strategies.md> | 2026-12-10 확인 |
+| 맥락 먼저, 지시 마지막, 전환 문구, few-shot 예시 포함 권장, Gemini 3.5 Flash·3.5 Flash-Lite, 3.6+, 모든 Gemini 4 모델, 향후 릴리스는 사용자 지정 `top-k`·`temperature`·`top_p` 무시, Interactions API `top_k`는 400 반환 | <https://aistudio.google.com/docs/prompting-strategies.md> | 2026-12-10 확인 |
 | 섞은 문서가 정연한 문서보다 낫다. 순서보다 선택이 먼저다 | <https://www.trychroma.com/research/context-rot> | 2025-07-14 발행, 2026-12-10 확인 |
