@@ -230,8 +230,11 @@ accessed_dates() {
 
 # ---- validation.md -------------------------------------------------------
 
-case_validation_gate_count() {
-  assert_eq "67" "$(hs_items "$(doc "$HS_VALIDATION_EN")" | wc -l | tr -d ' ')" "validation gate count"
+case_setup_artifacts() {
+  local ids
+  ids=$(section_ids "$(doc "$HS_VALIDATION_EN")" "Setup mode" | join_commas)
+  assert_contains "$ids" "report.md" "setup plan"
+  assert_contains "$ids" "sources.md" "setup evidence"
 }
 
 case_complex_audit_artifacts() {
@@ -268,8 +271,11 @@ case_dropped_checklist_item_detected() {
 
 # ---- seo-checklist.md ----------------------------------------------------
 
-case_checklist_item_count() {
-  assert_eq "131" "$(hs_items "$(doc "$HS_CHECKLIST_EN")" | wc -l | tr -d ' ')" "canonical audit item count"
+case_local_targets() {
+  local checklist
+  checklist=$(doc "$HS_CHECKLIST_EN")
+  assert_eq 'DAUM,Daum registration' "$(hs_conditional_items_for_target "$checklist" daum | join_commas)" 'Daum checks'
+  assert_eq 'LocalBusiness,reviews' "$(hs_conditional_items_for_target "$checklist" local | join_commas)" 'local branch checks'
 }
 
 case_heuristic_thresholds() {
@@ -390,7 +396,7 @@ case_structured_data_status() {
     row=$(row_with_id "$table" "Type" "HowTo")
     assert_nonempty "$row" "$path: HowTo row"
     assert_eq "retired" "$(cell_of "$table" "$row" "Status")" "$path: HowTo status"
-    assert_eq "$UNCONFIRMED" "$(cell_of "$table" "$row" "Notice")" "$path: HowTo notice"
+    assert_eq '2023-09-13' "$(cell_of "$table" "$row" "Effective")" "$path: desktop display ended"
 
     local type
     for type in Product "merchant listing" ProductGroup; do
@@ -401,7 +407,9 @@ case_structured_data_status() {
 
     row=$(row_with_id "$table" "Type" "ClaimReview")
     assert_nonempty "$row" "$path: ClaimReview row"
-    assert_eq "unverified" "$(cell_of "$table" "$row" "Status")" "$path: ClaimReview status"
+    assert_eq 'retired' "$(cell_of "$table" "$row" "Status")" "$path: ClaimReview Search display"
+    row=$(row_with_id "$table" "Type" "Book actions")
+    assert_eq 'supported' "$(cell_of "$table" "$row" "Status")" "$path: book feed after correction"
 }
 
 case_ledger_dates() {
@@ -424,9 +432,11 @@ case_ledger_missing_accessed_detected() {
   local work target goal problems
   work=$(new_workdir)
   target=$(copy_doc "$work" "$HS_FUNDAMENTALS_EN")
-  goal=$(awk '/\| 2026-09-21 \| 2026-09-21 \|/ { print NR; exit }' "$target")
+  goal=$(awk '/^\| https:/ && /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/ { print NR; exit }' "$target")
   assert_nonempty "$goal" "dated ledger row present"
-  replace_in_line "$target" "$goal" "| 2026-09-21 |" "|  |"
+  local accessed
+  accessed=$(hs_ledger_column "$target" "Accessed" | sed -n '1p')
+  replace_in_line "$target" "$goal" "| $accessed |" "|  |"
   problems=$(ledger_problems "$target")
   assert_nonempty "$problems" "ledger problem reported"
   assert_contains "$problems" "accessed=<empty>" "access date dropped"
@@ -434,8 +444,19 @@ case_ledger_missing_accessed_detected() {
 
 # ---- aeo-geo-guide.md ----------------------------------------------------
 
-case_aeo_heading_count() {
-  assert_eq "25" "$(hs_headings "$(doc "$HS_AEO_GEO_EN")" | wc -l | tr -d ' ')" "AEO/GEO heading count"
+case_source_catalog() {
+  local catalog="$ROOT/skills/hyper-seo/assets/sources.jsonl"
+  jq -se '
+    length >= 1000 and
+    ((map(.url) | unique | length) == length) and
+    ((map(.id) | unique | length) == length) and
+    all(.[]; (.url | startswith("https://")) and
+      (.id | test("^S[1-9][0-9]*$")) and
+      (.accessed | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")) and
+      (.tier as $tier | ["S","A","B"] | index($tier) != null) and
+      (.role == "primary-evidence" or .role == "supporting") and
+      ([.topic,.language,.summary,.title,.caveat] | all(.[]; type == "string" and length > 0)))
+  ' "$catalog" >/dev/null || fail "source catalog has duplicate, missing or incomplete records"
 }
 
 case_aeo_ai_sections() {
@@ -578,7 +599,7 @@ case_bing_target_marker_removed_detected() {
   local en  work target goal total bing_start dropped
   en=$(doc "$HS_CHECKLIST_EN")
   total=$(hs_conditional_items "$en" | wc -l | tr -d ' ')
-  bing_start=$((total - 8))
+  bing_start=$(hs_conditional_items "$en" | awk -F "$HS_US" '$3 == "IndexNow" && $4 == "bing" { print NR - 1 }')
 
   work=$(new_workdir)
   target=$(copy_doc "$work" "$HS_CHECKLIST_EN")
@@ -593,12 +614,12 @@ case_bing_target_marker_removed_detected() {
   assert_eq "7" "$(hs_conditional_items_for_target "$target" "bing" | wc -l | tr -d ' ')" "remaining bing items"
 }
 
-run_case "validation checklist keeps the canonical gate count" case_validation_gate_count
+run_case "setup requires an evidence ledger and a launch plan" case_setup_artifacts
 run_case "complex audit checklist covers the mode artifacts" case_complex_audit_artifacts
 run_case "simple audit checklist covers its minimum artifacts" case_simple_audit_artifacts
 run_case "workflow phases stay in numbered order" case_workflow_phase_order
 run_case "parser detects a checklist item dropped from a mutated canonical copy" case_dropped_checklist_item_detected
-run_case "SEO checklist keeps the canonical item count" case_checklist_item_count
+run_case "Daum and local checks activate independently" case_local_targets
 run_case "SEO checklist marks the nine fixed thresholds as heuristic" case_heuristic_thresholds
 run_case "seo checklist records the six crawl, render, and index interpretation boundaries" case_boundary_section
 run_case "parser detects a heuristic marker removed from a mutated canonical copy" case_heuristic_marker_removed_detected
@@ -608,10 +629,10 @@ run_case "parser detects header drift in a mutated report template" case_report_
 run_case "SEO fundamentals keeps structural sections" case_fundamentals_structure
 run_case "SEO fundamentals names the four pipeline stages" case_pipeline_stages
 run_case "SEO fundamentals names the spam and abuse policies" case_spam_policies
-run_case "seo fundamentals records structured-data support status and leaves ClaimReview unverified" case_structured_data_status
+run_case "structured data distinguishes retired Search features from supported book actions" case_structured_data_status
 run_case "seo fundamentals dates every source row and separates policy notice from effective dates" case_ledger_dates
 run_case "parser detects a source ledger row that lost its accessed date" case_ledger_missing_accessed_detected
-run_case "AEO/GEO guide keeps the canonical heading count" case_aeo_heading_count
+run_case "source catalog exposes unique traceable evidence records" case_source_catalog
 run_case "AEO/GEO guide carries the AI inclusion, reporting, and bot-evidence sections in order" case_aeo_ai_sections
 run_case "AEO/GEO guide source ledger stays aligned with the canonical column contract" case_aeo_ledger_alignment
 run_case "aeo/geo guide source ledger records the 2026-09-21 verification rows" case_aeo_verification_rows
