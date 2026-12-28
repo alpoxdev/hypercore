@@ -46,7 +46,7 @@ name=$(jq -r '.name // empty' "$CLAUDE")
 
 version=$(jq -r '.version // empty' "$CLAUDE")
 semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'
-printf '%s' "$version" | grep -Eq -- "$semver" || fail ".claude-plugin/plugin.json version '$version' is not SemVer"
+grep -Eq -- "$semver" <<<"$version" || fail ".claude-plugin/plugin.json version '$version' is not SemVer"
 
 for other in "$CODEX" "$CURSOR"; do
   label=$(basename -- "$(dirname -- "$other")")
@@ -94,7 +94,7 @@ for dir in "$ROOT"/skills/*/; do
   [ "$desc_len" -le "$DESCRIPTION_CAP" ] || fail "skills/$dir_name/SKILL.md description is $desc_len characters (cap $DESCRIPTION_CAP)"
   # Claude Code parses frontmatter as YAML; a double-quoted scalar with an
   # invalid escape such as \. makes the whole frontmatter load as empty.
-  if sed -n '2,/^---$/p' "$skill" | grep -Eq '^[A-Za-z_-]+: ".*\\[^0abtnvfre "/\\N_LPxuU]'; then
+  if grep -Eq '^[A-Za-z_-]+: ".*\\[^0abtnvfre "/\\N_LPxuU]' < <(sed -n '2,/^---$/p' "$skill"); then
     fail "skills/$dir_name/SKILL.md frontmatter has an invalid YAML escape in a double-quoted value"
   fi
   count=$((count + 1))

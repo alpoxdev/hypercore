@@ -49,7 +49,7 @@ case $1 in
   minor) next="$cur_major.$((cur_minor + 1)).0" ;;
   patch) next="$cur_major.$cur_minor.$((cur_patch + 1))" ;;
   *)
-    printf '%s' "$1" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' \
+    grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' <<<"$1" \
       || die "argument '$1' is not major, minor, patch or X.Y.Z"
     next=$1
     new_major=${next%%.*}

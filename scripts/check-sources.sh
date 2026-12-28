@@ -232,7 +232,7 @@ check_dates() {
       [ -z "$token" ] && continue
       # 날짜 뒤에는 구분자만 올 수 있다. ASCII 문자·숫자·하이픈이 붙으면 형식 오류다
       # (한국어 조사는 붙여 쓰므로 `2026-11-03에`처럼 비ASCII가 붙는 것은 허용한다).
-      if ! printf '%s' "$token" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}[^0-9A-Za-z_-]*$'; then
+      if ! grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}[^0-9A-Za-z_-]*$' <<<"$token"; then
         bad_form="$bad_form $token"
       elif ! is_real_date "${token:0:10}"; then
         bad_date="$bad_date $token"
@@ -465,13 +465,13 @@ run_self_test() {
   out=$(check_links 2>&1 || true)
   # 검사 결과 줄(DEAD/MOVED/STATUS)만 본다. advisory 목록은 제외 대상이므로 판정에서 뺀다.
   verdicts=$(printf '%s\n' "$out" | grep -E '^  (DEAD|MOVED|STATUS|BADDATE)' || true)
-  if printf '%s' "$verdicts" | grep -q 'outside-fence' && ! printf '%s' "$verdicts" | grep -q 'tilde-fence' && ! printf '%s' "$verdicts" | grep -q 'indented-fence'; then
+  if grep -q 'outside-fence' <<<"$verdicts" && ! grep -q 'tilde-fence' <<<"$verdicts" && ! grep -q 'indented-fence' <<<"$verdicts"; then
     echo "  PASS  ~~~와 들여쓴 fence를 인식했습니다"
   else
     echo "  FAIL  fence 형태를 잘못 인식했습니다"; failures=$((failures + 1))
   fi
   # 건너뛴 URL은 advisory로 보고되어야 한다(조용한 제외 금지)
-  if printf '%s' "$out" | grep -q '건너뜀' && printf '%s' "$out" | grep -q 'tilde-fence'; then
+  if grep -q '건너뜀' <<<"$out" && grep -q 'tilde-fence' <<<"$out"; then
     echo "  PASS  건너뛴 URL을 advisory로 보고했습니다"
   else
     echo "  FAIL  건너뛴 URL이 조용히 사라졌습니다"; failures=$((failures + 1))
@@ -522,7 +522,7 @@ run_self_test() {
   else
     echo "  FAIL  HEAD 404 + GET 200 링크를 죽은 링크로 오탐했습니다"; failures=$((failures + 1))
   fi
-  if printf '%s' "$out" | grep -q '^  GETOK' && printf '%s' "$out" | grep -q 'nist-publication'; then
+  if grep -q '^  GETOK' <<<"$out" && grep -q 'nist-publication' <<<"$out"; then
     echo "  PASS  HEAD 거부 링크를 GET으로 재확인했음을 보고했습니다"
   else
     echo "  FAIL  GET 재확인 경로가 실행되지 않았습니다"; failures=$((failures + 1))
