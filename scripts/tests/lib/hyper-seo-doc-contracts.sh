@@ -137,7 +137,7 @@ hs_headings() {
 
 # hs_item_text <file> <index> — text of one checklist item.
 hs_item_text() {
-  hs_records "$1" | awk -F "$HS_US" -v want="$2" '$1 == "I" && $2 == want { print $6; exit }'
+  hs_records "$1" | awk -F "$HS_US" -v want="$2" '$1 == "I" && $2 == want { print $6 }'
 }
 
 # hs_item_id <text> — first backticked token, or the empty string.
@@ -359,7 +359,7 @@ hs_compare_headings() {
 # hs_heading_position <file> <title> — `index<US>level` of the first exact match.
 hs_heading_position() {
   hs_headings "$1" | awk -F "$HS_US" -v want="$2" '
-    $4 == want { printf "%s%s%s\n", $2, "\037", $3; exit }
+    !found && $4 == want { printf "%s%s%s\n", $2, "\037", $3; found = 1 }
   '
 }
 

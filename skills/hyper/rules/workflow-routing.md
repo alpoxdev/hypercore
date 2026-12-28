@@ -151,6 +151,8 @@ When both delivery brackets are chosen, `hyper-git` runs first and `hyper-deploy
 | SEO audit or report only | `hyper-seo` |
 | SEO score loop ("최대 점수까지", "keep improving the score") | `hyper-seo` in its optimize mode, alone |
 | SEO fixes implemented as a planned change | `hyper-seo` -> `hyper-plan` |
+| Fresh search policy research, then an audit of a named site and planned implementation | `hyper-research` -> `hyper-seo` -> `hyper-plan` -> `hyper-execute` (the plan owns execution) |
+| Search audit of an existing post and editorial evidence only | `hyper-seo` with an editorial handoff. Writing one post alone stays with the publishing workflow. |
 | GA4 installed or fixed on a site ("사이트에 GA4 달아줘") | `hyper-google-analytics` |
 | GA4 installed or fixed, then merged and pushed ("GA4 달고 dev에 머지·푸시") | `hyper-google-analytics` -> `hyper-git` |
 | Search-visibility audit, then GA4 measurement set up ("SEO 점검하고 GA4 측정까지 세팅해줘") | `hyper-seo` -> `hyper-google-analytics` |
