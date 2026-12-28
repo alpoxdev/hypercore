@@ -371,7 +371,7 @@ case_baseline_ids_present() {
     esac
     ids=$(jq -r '.[].id' "$work/$corpus.json")
     for stem in "${BASELINE_AXIS_IDS[@]}"; do
-      if ! printf '%s\n' "$ids" | grep -qx "${stem}${suffix}"; then
+      if ! grep -qx "${stem}${suffix}" <<<"$ids"; then
         missing="$missing ${stem}${suffix}"
       fi
     done
@@ -398,7 +398,7 @@ case_plan_axes_covered() {
     prefix=${entry#*|}
     for corpus in en ko; do
       ids=$(jq -r '.[].id' "$work/$corpus.json")
-      if ! printf '%s\n' "$ids" | grep -q "^${prefix}"; then
+      if ! grep -q "^${prefix}" <<<"$ids"; then
         fail "$axis: $corpus has no case starting with $prefix"
       fi
     done

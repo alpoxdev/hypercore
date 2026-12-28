@@ -19,7 +19,7 @@ Korean mirror: [`AGENTS.ko.md`](AGENTS.ko.md).
 - `instructions/`: shared context, harness, MCP, sourcing, validation, and skill-authoring guidance. Markdown is maintained as English/Korean pairs.
 - `scripts/`: Bun-based skill validators, source checks, tests, and fixtures.
 - `assets/`: repository-level static assets used by project documentation.
-- `README.md`: installation, skill catalog, project structure, and development workflow.
+- `README.md`: installation, skill catalog, project structure, and development workflow, in English. `README.ko.md` is its Korean translation.
 
 The distribution boundary is the root `skills/` tree, the Vercel `npx skills` remote-source convention, and three plugin manifests that point at the same tree. The root `.codex-plugin/plugin.json` (with `assets/icon.svg`, `SECURITY.md`, and `.codexignore`) lets the awesome-codex-plugins catalog mirror `skills/`. The root `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` make this repository a Claude Code marketplace (`alpoxdev`) holding one plugin (`hypercore`, source `./`) that loads `skills/` from its default location. The root `.cursor-plugin/plugin.json` makes the repository a Cursor plugin that also loads `skills/` from its default location; it has no `.cursor-plugin/marketplace.json` because the repository holds one plugin. Keep the plugin `name`, `version`, and display fields identical across the three plugin manifests, keep `version` out of the marketplace entry, and keep the Codex `skills` path at `./skills/`; `bash scripts/check-plugin-manifests.sh` enforces this. Do not add other mirror adapters. Prefer `skills/`, `instructions/`, `scripts/`, and executable configuration over stale explanatory prose.
 
@@ -43,7 +43,7 @@ Keep essential scope, authority, safety, and completion rules in this file. Link
 - Keep changes limited to the current request. Do not clean up or rewrite unrelated user work.
 - For `skills/**`, edit the canonical Markdown only. For `instructions/**`, keep the English document and its Korean translation aligned.
 - When a skill's trigger, workflow, output, or validation changes, inspect and update the related eval fixture and regression cases.
-- When adding a skill or changing its name or catalog exposure, verify the skill count, quick-use examples, and catalog in `README.md`.
+- When adding a skill or changing its name or catalog exposure, verify the skill count, quick-use examples, and catalog in both `README.md` and `README.ko.md`. Change the two files together for any README edit.
 - Generated files, vendor code, lockfiles, and manifests change only when the current request directly requires them.
 - The default `npx skills add` installation scope is project-local. Treat it as global only with `-g` or `--global`; never use global installation state as repository evidence.
 - Validate install, update, and removal behavior from remote-source and project/global lock provenance. The Codex canonical project/global location is `.agents/skills`; do not assume `$CODEX_HOME/skills` is the primary installation path.
