@@ -39,7 +39,7 @@
 | 호스트 | 기본값 |
 |---|---|
 | OpenAI Responses API | "기본적으로 OpenAI는 커넥터나 원격 MCP 서버와 데이터를 공유하기 전에 승인을 요청한다". `require_approval`은 도구별로 완화할 수 있다 |
-| Grok Build (formerly Cursor) | MCP 도구를 쓰기 전에 묻는다. 도구별·기업 허용 목록에 넣은 도구는 자동으로 실행되며, 서버별 네트워크 샌드박스 모드를 함께 제공한다(갱신 2026-11-28, 확인 2026-12-10) |
+| Grok Build (formerly Cursor) | MCP 도구를 쓰기 전에 묻는다. 도구별·기업 허용 목록에 넣은 도구는 자동으로 실행되며, 서버별 네트워크 샌드박스 모드를 함께 제공한다(갱신 2026-12-09, 확인 2026-12-10) |
 | Codex | 서버별 `default_tools_approval_mode`(`auto`, `prompt`, `writes`, `approve`)와 도구별 재정의. `writes`는 읽기 전용으로 표시되지 않은 도구에 묻는다 |
 | Claude Code | 프로젝트 서버의 서버 수준 승인과 세션 권한 모드 |
 
@@ -103,7 +103,7 @@
 | VS Code MCP 안내와 "도구 호출 없는 그럴듯한 답변은 연결을 검증하지 못한다" | <https://code.visualstudio.com/docs/agent-customization/mcp-servers> | 확인 2026-12-10 |
 | VS Code 기본 `.mcp.json`·`$COPILOT_HOME/mcp-config.json`과 Local 하네스 `.vscode/mcp.json` | <https://code.visualstudio.com/docs/agents/reference/mcp-configuration> | 확인 2026-12-10 |
 | VS Code Local 하네스 폐기 예정(2027년 2월 제거), 작업 공간 신뢰, 샌드박스 | <https://code.visualstudio.com/docs/agents/run/manage-mcp-servers> | 확인 2026-12-10 |
-| Grok Build (formerly Cursor) 설정, 허용 목록, 네트워크 샌드박스 모드 | <https://docs.grok.com/build/agents-window/mcp> | 갱신 2026-11-28, 확인 2026-12-10 |
+| Grok Build (formerly Cursor) 설정, 허용 목록, 네트워크 샌드박스 모드 | <https://docs.grok.com/build/agents-window/mcp> | 갱신 2026-12-09, 확인 2026-12-10 |
 | Responses API의 MCP 도구, `tunnel_id`, Legacy 커넥터, 기본 승인 | <https://developers.openai.com/api/docs/guides/tools-connectors-mcp> | 확인 2026-12-10 |
 | 함수 10개 미만인 네임스페이스 | <https://developers.openai.com/api/docs/guides/tools-tool-search> | 확인 2026-12-10 |
 | 기본 인가 경계로서의 직접 도구 호출 | <https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling> | 확인 2026-12-10 |

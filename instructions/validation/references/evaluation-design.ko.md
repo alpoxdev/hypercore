@@ -197,7 +197,7 @@ smoke eval은 바꾸는 instruction 원문에 돌린다. 바꿔 쓴 요약본에
 | 3 | Deprecations, Migrate from OpenAI Evals, Promptfoo + Codex Eval Guide | OpenAI | <https://developers.openai.com/api/docs/deprecations>, <https://developers.openai.com/api/docs/guides/evals>, <https://developers.openai.com/api/docs/guides/promptfoo-codex> | 2026-06-03 공지, 2026-11-30 종료 | 확인 2026-12-10 | S |
 | 4 | Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations | Evan Miller, arXiv:2411.00640 | <https://arxiv.org/abs/2411.00640> | 2024-11-01 | 확인 2026-12-10 | S |
 | 5 | τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, pass^k 정의 | Yao 외, arXiv:2406.12045 | <https://arxiv.org/abs/2406.12045> | 2024-06-17 | 확인 2026-12-10 | S |
-| 6 | τ²-bench: Evaluating Conversational Agents in a Dual-Control Environment | Barres 외, arXiv:2506.07982 | <https://arxiv.org/abs/2506.07982> | 2025-06-09 | 확인 2026-12-10 | S |
+| 6 | τ²-bench: Evaluating Conversational Agents in a Dual-Control Environment | Barres 외, arXiv:2506.07982 | <https://arxiv.org/abs/2506.07982> | 2025-06-09, v2 2026-12-23 | 확인 2026-12-28 | S |
 | 7 | Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena | Zheng 외, arXiv:2306.05685 | <https://arxiv.org/abs/2306.05685> | 2023-06-09 | 확인 2026-12-10 | S |
 | 8 | Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge | Shi 외, arXiv:2406.07791 | <https://arxiv.org/abs/2406.07791> | 2024-06-12 | 확인 2026-12-10 | S |
 | 9 | JudgeBench: A Benchmark for Evaluating LLM-based Judges | Tan 외, arXiv:2410.12784 | <https://arxiv.org/abs/2410.12784> | 2024-10-16 | 확인 2026-12-10 | S |

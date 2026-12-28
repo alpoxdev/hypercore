@@ -26,7 +26,7 @@
 | 구독 차감 | 예약 작업은 "대화형 세션과 같은 방식으로 구독 사용량을 차감한다" | 예약 작업 문서, 2026-12-04 갱신, 확인 2026-12-10 |
 | 시간당 상한 | 계정당 시간당 예약 실행 100회, 작업당 run-now·API 발동·1회성 재실행 합계 시간당 30회, 계정당 시간당 API 발동 100회. "이 시간당 한도에는 초과 허용이 없다" | 예약 작업 문서, 2026-12-04 갱신, 확인 2026-12-10 |
 | 기업 평균 | 개발자당 활동일 약 $13, 개발자당 월 $150∼250 | 비용 문서, 2026-12-01 갱신, 확인 2026-12-10 |
-| 워크플로 규모 상한 | 실행당 에이전트 1,000개, 기본 동시 16개(1∼256 설정 가능), parallel·pipeline 호출당 항목 4,096개. `Large workflow` 권고 경고(에이전트 25개 초과 또는 예상 토큰 150만 초과)와 `workflowSizeGuideline`(`unrestricted`·`small`·`medium`·`large`, 기본 `medium`, Pro는 `small`) | 워크플로 문서, 2026-12-03 갱신, 확인 2026-12-10 |
+| 워크플로 규모 상한 | 실행당 에이전트 1,000개, 기본 동시 16개(CPU 수가 적으면 그보다 적게, v2.1.269+에서 1∼256 설정 가능), parallel·pipeline 호출당 항목 4,096개. `Large workflow` 권고 경고(에이전트 25개 초과 또는 예상 토큰 150만 초과)와 `workflowSizeGuideline`(`unrestricted`·`small`·`medium`·`large`, 기본 `medium`, Pro는 v2.1.271+에서 `small`) | 워크플로 문서, 2026-12-28 갱신, 확인 2026-12-28 |
 | 크레딧 과금 | Codex는 크레딧으로 과금한다(GPT-6.2 Sol 일반 작업당 2∼15크레딧). 예약 작업 문서에는 실행당 수치가 없다 | 가격·예약 작업 문서, 확인 2026-12-10 |
 | 루프 비용 추적성 | 토큰 추정치가 있는 실행 로그는 "거의 커밋되지 않는다. 관측된 로그는 측정값이 아니라 템플릿 값을 담는다" | arXiv 2608.21884, 확인 2026-12-10 |
 
@@ -67,7 +67,7 @@
 
 문서의 두 문장이 경계를 정한다. 목표 설정은 "권한 모드를 바꾸지 않는다". Claude Code v2.1.283 이상은 대화형 터미널과 VS Code 세션을 기본으로 `auto` 모드에서 시작하지만(`claude -p`와 Agent SDK는 여전히 `default`/Manual 모드로 시작한다), 사람 없는 목표 턴에는 권한 모드를 의도적으로 선택해야 한다. 그리고 `auto` 모드의 분류기는 "권한 프롬프트를 줄이지만 안전을 보장하지는 않는다"(2026-12-08 갱신, 확인 2026-12-10). 분류기는 완화책이고, 권한 경계는 샌드박스와 허용 목록이다.
 
-Codex는 같은 계층을 다른 이름으로 노출한다. 샌드박스 정책은 `read-only`, `workspace-write`, `danger-full-access`이고, 승인 정책은 `on-request`, `never`, 또는 세분화된 형태이며, 별도 **Auto-review** 계층(`approvals_reviewer = "auto_review"`, 데스크톱 UI **Approve for me**)이 대상 대화형 승인 요청을 독립 검토 에이전트로 보낸다. Claude Code `auto` 모드와 마찬가지로 Auto-review 역시 "결정적 보안 보장이 아니다"라고 문서화돼 있으며, 연속 3회 거부 또는 최근 50회 검토 중 10회 거부 시 턴을 중단한다. 예전 `untrusted` 승인 정책은 지원되지 않는 것으로 문서화돼 있다. 오래된 설정을 옮길 때 문제가 되는 부분이고, 지금은 프로젝트 신뢰 수준으로만 남아 있다(확인 2026-12-10). 그쪽에서 목표를 설정해도 "같은 샌드박스와 승인 정책을 유지하고, 결정이 필요하면 멈춘다". 자율성은 접근 권한을 넓히지 않는다.
+Codex는 같은 계층을 다른 이름으로 노출한다. 샌드박스 정책은 `read-only`, `workspace-write`, `danger-full-access`이고, 승인 정책은 `on-request`, `never`, 또는 세분화된 형태이며, 별도 **Auto-review** 계층(`approvals_reviewer = "auto_review"`, 데스크톱 UI **Approve for me**)이 대상 대화형 승인 요청을 독립 검토 에이전트로 보낸다. Auto-review는 대상 대화형 승인 요청을 별도 검토 에이전트로 보낸다(데스크톱 앱의 Codex 기본값이고, 적격 검토는 Codex 사용 한도에서 제외된다). 대부분 모델은 연속 3회 또는 최근 50회 중 10회 거부 시 턴을 중단하고, 사이버보안 지정 모델은 첫 거부 시 중단한다. 예전 `untrusted` 승인 정책은 지원되지 않는 것으로 문서화돼 있다. 오래된 설정을 옮길 때 문제가 되는 부분이고, 지금은 프로젝트 신뢰 수준으로만 남아 있다(확인 2026-12-10). 그쪽에서 목표를 설정해도 "같은 샌드박스와 승인 정책을 유지하고, 결정이 필요하면 멈춘다". 자율성은 접근 권한을 넓히지 않는다.
 
 ## 신뢰 경계
 
@@ -135,7 +135,7 @@ Codex는 같은 계층을 다른 이름으로 노출한다. 샌드박스 정책�
 | 크레딧 기반 과금과 작업당 크레딧 범위(GPT-6.2 Sol 2∼15크레딧) | <https://learn.chatgpt.com/docs/pricing> | 확인 2026-12-10 |
 | 예약 작업(Scheduled tasks, 구 Automations): 이벤트·시간 트리거, 기본 샌드박스, 사람 없는 실행의 승인 정책, 워크트리 누적 | <https://learn.chatgpt.com/docs/automations> | 확인 2026-12-10 |
 | 샌드박스·승인 정책. `untrusted` 미지원, `approvals_reviewer = "auto_review"` | <https://learn.chatgpt.com/docs/agent-approvals-security> | 확인 2026-12-10 |
-| Codex Auto-review(`approvals_reviewer = "auto_review"`, UI **Approve for me**): 검토 에이전트, "결정적 보안 보장이 아님", 연속 3회·50회 중 10회 거부 시 중단 | <https://learn.chatgpt.com/docs/sandboxing/auto-review> | 확인 2026-12-10 |
+| Codex Auto-review(`approvals_reviewer = "auto_review"`, UI **Approve for me**): 검토 에이전트, 데스크톱 앱의 Codex 기본값, 대부분 모델은 연속 3회·50회 중 10회 거부 시 중단(사이버보안 지정 모델은 첫 거부 시) | <https://learn.chatgpt.com/docs/sandboxing/auto-review> | 확인 2026-12-28 |
 | 목표는 같은 샌드박스와 승인 정책을 유지한다 | <https://learn.chatgpt.com/docs/long-running-work> | 확인 2026-12-10 |
 | 20% 빨라졌다고 믿은 상태에서 19% 느려짐 | <https://arxiv.org/abs/2507.09089> | 2025-07-12, 확인 2026-12-10 |
 | 이해 부채, 인지적 위임, 의도 부채, 도장 찍기 리뷰, 비용 로그 품질 | <https://arxiv.org/abs/2608.21884> | 2026-08-22, 2026-10-22 개정, 확인 2026-12-10 |

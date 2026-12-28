@@ -76,7 +76,7 @@ agent가 지속적으로 써 넣은 것은 나중에 그 위치가 주는 신뢰
 - agent 사이 메시지는 위조, 재전송, 잘못된 수신자 전달이 가능하다. 발신자와 schema를 검증하고, 메시지가 스스로에게 권한을 부여하게 두지 않는다.
 - 다음 tool, URL, file path를 제안하는 tool result는 결정의 입력이지 결정이 아니다.
 - tool 사용 루프에는 단계와 비용 예산을 둔다. 오염된 콘텐츠는 그럴듯한 다음 단계를 계속 공급해 루프를 살려 둘 수 있다.
-- payload는 처음 읽을 때 잠잠하다가 나중 조건에서 작동할 수 있으므로, 깨끗한 transcript는 내용에 대한 증거가 아니다. ATLAS 지식 베이스는 이를 LLM prompt injection 기법군의 일부로, 그중 지연 작동 하위 기법까지 함께 다룬다.
+- payload는 처음 읽을 때 잠잠하다가 나중 조건에서 작동할 수 있으므로, 깨끗한 transcript는 내용에 대한 증거가 아니다. ATLAS v2026.12에서는 이를 별도 기법인 AI Agent Activation(`AML.T0157`, 이전 `AML.T0051.002` “LLM Prompt Injection: Triggered”)으로 추적하며, 이는 LLM Prompt Injection: Indirect(`AML.T0051.001`)와 결합할 수 있다.
 
 OWASP의 agent 위협 모델은 메모리 오염, agent 사이 통신 오염, 다중 agent 시스템의 rogue agent를 기준 위협으로 든다. 그래서 위 규칙은 저장 상태와 agent 메시지를 신뢰하는 내부 트래픽이 아니라 untrusted 입력으로 다룬다.
 
@@ -148,7 +148,7 @@ OWASP의 agent 위협 모델은 메모리 오염, agent 사이 통신 오염, �
 | 4 | Agentic AI – Threats and Mitigations | OWASP GenAI Security Project | <https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/> | 2025-02-17, PDF v1.1 2025-12 | 확인 2026-12-10 | S |
 | 5 | Generative AI Profile, NIST AI 600-1 | NIST | <https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence> | 2024-07-26, 페이지 갱신 2026-04-08 | 확인 2026-12-10 | S |
 | 6 | Adversarial Machine Learning 분류체계, NIST AI 100-2e2025 | NIST | <https://csrc.nist.gov/pubs/ai/100/2/e2025/final> | 2025-03-24, 관련 초안 SP 2400-102 E2026 병기 | 확인 2026-12-10 | S |
-| 7 | ATLAS 지식 베이스, LLM Prompt Injection 기법군(`AML.T0051.000/.001/.002`) | MITRE | <https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.11> | v2026.11, 2026-11-27 | 확인 2026-12-10 | S |
+| 7 | ATLAS 지식 베이스, LLM prompt-injection 기법(`AML.T0051.000/.001`) 및 AI Agent Activation(`AML.T0157`) | MITRE | <https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.12> | v2026.12, 2026-12-23 | 확인 2026-12-28 | S |
 | 8 | Mitigate jailbreaks and prompt injections | Anthropic | <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks> | 표기 없음 | 확인 2026-12-10 | S |
 | 9 | Understanding prompt injections: a frontier security challenge | OpenAI | <https://openai.com/index/prompt-injections/> | 2025-11-07 | 확인 2026-12-10 | S |
 | 10 | Designing AI agents to resist prompt injection | OpenAI | <https://openai.com/index/designing-agents-to-resist-prompt-injection/> | 2026-03-11 | 확인 2026-12-10 | S |

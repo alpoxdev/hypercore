@@ -111,7 +111,7 @@ Extensions add capabilities outside the core under an identifier `{vendor-prefix
 | Events (`modelcontextprotocol/ext-events`) | Beta | Subscribe to upstream events delivered by polling, push, or webhook |
 | OAuth Client Credentials, Enterprise-Managed Authorization | Stable | Machine-to-machine access and enterprise identity-provider policy |
 
-Experimental incubation repositories (`experimental-ext-*`, including File Uploads `io.modelcontextprotocol/files`, 2026-11-10) can change without notice; pin them to an exact commit or tag if you test them. The community client-support matrix and the Apps overview disagree about which hosts implement which extension; verify against the target host rather than either list.
+Experimental incubation repositories (`experimental-ext-*`, including File Uploads `io.modelcontextprotocol/files`, 2026-11-10) can change without notice; pin them to an exact commit or tag if you test them. The community client-support matrix is the single published host-support list; the Apps overview now defers to it. Verify against the target host rather than relying on any list.
 
 ## Verify the design
 

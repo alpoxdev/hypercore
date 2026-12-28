@@ -98,7 +98,7 @@ OAuth 2.1과 CIMD는 그 자체가 인터넷 드래프트이므로 문구가 바
 
 | 주장 | 출처 | 게재 |
 |---|---|---|
-| JSON Schema 네트워크 URI `$ref` SSRF 금지와 조합 키워드 DoS 상한 | <https://modelcontextprotocol.io/specification/2026-07-28/basic> | 2026-07-28 판, 갱신 2026-11-18 |
+| JSON Schema 네트워크 URI `$ref` SSRF 금지와 조합 키워드 DoS 상한 | <https://modelcontextprotocol.io/specification/2026-07-28/basic> | 2026-07-28 판, 갱신 2026-12-25 |
 | 인가 범위, OAuth 2.1, RFC 9728, 대상과 패스스루 규칙 | <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization> | 2026-07-28 판 |
 | 발견 순서와 발급자 동일성 | <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/authorization-server-discovery> | 2026-07-28 판 |
 | 등록 우선순위, CIMD, DCR 폐기 예정 | <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration> | 2026-07-28 판 |
@@ -106,7 +106,7 @@ OAuth 2.1과 CIMD는 그 자체가 인터넷 드래프트이므로 문구가 바
 | `iss` 검증, 발급자별 자격증명, DCR 폐기 예정 | <https://modelcontextprotocol.io/specification/2026-07-28/changelog> | 2026-07-28 판 |
 | 공격 목록과 완화책 | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices> | 2026-07-28 판 |
 | 로컬 신뢰 영역, "어떤 검사도 입증하지 못한다", rug pull, 격리 | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security> | 2026-07-28 판 |
-| 사전 등록, CIMD, DCR 폐기 예정을 다루는 인가 안내 | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/authorization> | 2026-07-28 판, 갱신 2026-12-03 |
+| 사전 등록, CIMD, DCR 폐기 예정을 다루는 인가 안내 | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/authorization> | 2026-07-28 판, 갱신 2026-12-28 |
 | annotation 신뢰 규칙, 서버 보안 MUST | <https://modelcontextprotocol.io/specification/2026-07-28/server/tools> | 2026-07-28 판 |
 | form 모드 비밀 금지, URL 모드 규칙 | <https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation> | 2026-07-28 판 |
 | 인가 확장 선택형, 장기 클라이언트 시크릿 | <https://modelcontextprotocol.io/extensions/auth/overview> | 날짜 없음 |

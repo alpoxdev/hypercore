@@ -21,14 +21,14 @@ The SDK tier policy grades conformance and maintenance, not popularity (SDK tier
 
 | Tier | SDKs | What the tier promises |
 |---|---|---|
-| 1 | TypeScript, Python, C#, Go, Rust, Ruby | 100% conformance tests; new spec features before the spec release; triage within 2 business days; critical bugs within 7 days |
+| 1 | TypeScript, Python, C#, Go, Rust, Ruby, Swift | 100% conformance tests; new spec features before the spec release; triage within 2 business days; critical bugs within 7 days |
 | 2 | Java | 80% conformance; new features within 6 months |
-| 3 | Swift, PHP, Kotlin | No conformance floor |
+| 3 | PHP, Kotlin | No conformance floor |
 
 - Tier is not revision support. "SDKs adopt new protocol revisions on their own schedules", so read each SDK's own documentation for the revision it speaks. The Java and Kotlin quickstarts still build `2025-11-25` servers, which a modern-only client cannot reach (SDK page and quickstarts, checked 2026-12-10).
 - Extensions such as Tasks and MCP Apps are "not required for any tier"; an SDK in Tier 1 may lack them. The Python SDK v2 states the Tasks API is one "this SDK does not implement yet" (checked 2026-12-10).
-- TypeScript: v2 ships as `@modelcontextprotocol/server` and `@modelcontextprotocol/client` (latest `v2.5.0`, released 2026-12-08) and implements `2026-07-28`; v1 (`@modelcontextprotocol/sdk`) stays on a `v1.x` branch for at least six months after the v2 release on 2026-07-27, reaching 2027-01-27 (SDK README and releases, checked 2026-12-10).
-- Python: v2 (latest `v2.3.0`, released 2026-10-02) "implements the 2026-07-28 revision, and it serves **both** revisions at once"; `FastMCP` was renamed `MCPServer`; the server tutorial requires SDK 2.0.0 or higher (checked 2026-12-10).
+- TypeScript: v2 ships as `@modelcontextprotocol/server` and `@modelcontextprotocol/client` (latest `v2.6.0`, released 2026-12-17) and implements `2026-07-28`; v1 (`@modelcontextprotocol/sdk`) stays on a `v1.x` branch for at least six months after the v2 release on 2026-07-27, reaching 2027-01-27 (SDK README and releases, checked 2026-12-10).
+- Python: v2 (latest `v2.4.1`, released 2026-12-21) "implements the 2026-07-28 revision, and it serves **both** revisions at once"; `FastMCP` was renamed `MCPServer`; the Python server tutorial requires SDK 2.4.0 or higher (checked 2026-12-28).
 
 ## Minimal server contract
 
@@ -44,7 +44,7 @@ SDK-specific wiring matters for era coverage. The TypeScript server guide says `
 
 ## Test with the inspector
 
-The MCP Inspector (latest `2.18.0`, released 2026-12-05) ships three clients in one package — web, CLI, and terminal UI — plus experimental `mcpdo` for persistent CLI sessions, and requires Node.js 22.23.4+, 24.22.1+, or 26.12.1+ (inspector page and releases, checked 2026-12-10).
+The MCP Inspector (latest `2.21.0`, released 2026-12-26) ships three clients in one package — web, CLI, and terminal UI — plus experimental `mcpdo` for persistent CLI sessions, and requires Node.js 22.23.4+, 24.22.1+, or 26.12.1+ (inspector page and releases, checked 2026-12-10).
 
 - **Pin the era.** The inspector's default protocol era is `legacy`: "Plain `initialize`, no probing at all", because "A debugging tool must not auto-probe." Pass `--protocol-era modern` to exercise `2026-07-28`; a green run in the default era proves nothing about the current revision (protocol-eras page, checked 2026-12-10). A dual-era server needs one run in each era.
 - **Script it.** The CLI runs exactly one method per process (`--method tools/list`, `tools/call`, `resources/read`, `prompts/get`, …), prints the result, and exits — the shape a CI job wants.
@@ -96,13 +96,13 @@ The `server.json` schema carries its own date (`2025-12-11` in the quickstart). 
 | Claim | Source | Published |
 |---|---|---|
 | Deployment paths and the remote default | <https://modelcontextprotocol.io/docs/2026-07-28/develop/build-with-agent-skills> | undated |
-| Server skeleton, `stdout` rule, `serveStdio` era coverage, Python SDK 2.0.0 | <https://modelcontextprotocol.io/docs/2026-07-28/develop/build-server> | updated 2026-11-24 |
+| Server skeleton, `stdout` rule, `serveStdio` era coverage, Python SDK 2.4.0 | <https://modelcontextprotocol.io/docs/2026-07-28/develop/build-server> | updated 2026-12-27 |
 | Client lifecycle, `isError` returned not thrown | <https://modelcontextprotocol.io/docs/2026-07-28/develop/build-client> | undated |
 | SDK list and revision caveat | <https://modelcontextprotocol.io/docs/2026-07-28/sdk> | undated |
 | Tier definitions, conformance floors, extensions not required | <https://modelcontextprotocol.io/community/sdk-tiers> | updated 2026-11-09 |
-| TypeScript v2 packages (`v2.5.0`) and v1 support window | <https://github.com/modelcontextprotocol/typescript-sdk> | v2 2026-07-27, v2.5.0 2026-12-08 |
-| Python v2 (`v2.3.0`) dual-revision support, `MCPServer` rename, Tasks not implemented | <https://py.sdk.modelcontextprotocol.io/whats-new/> | updated 2026-11-05 (v2.3.0 2026-10-02) |
-| Inspector clients, `mcpdo`, and Node.js 22.23.4+/24.22.1+/26.12.1+ requirement | <https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector> | updated 2026-11-18 (2.18.0 2026-12-05) |
+| TypeScript v2 packages (`v2.6.0`) and v1 support window | <https://github.com/modelcontextprotocol/typescript-sdk> | v2 2026-07-27, v2.6.0 2026-12-17 |
+| Python v2 (`v2.4.1`) dual-revision support, `MCPServer` rename, Tasks not implemented | <https://py.sdk.modelcontextprotocol.io/whats-new/> | updated 2026-11-05 (v2.4.1 2026-12-21) |
+| Inspector clients, `mcpdo`, and Node.js 22.23.4+/24.22.1+/26.12.1+ requirement | <https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector> | updated 2026-12-16 (2.21.0 2026-12-26) |
 | CLI method model, exit codes, CI flags | <https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/cli> | updated 2026-11-18 |
 | Default `legacy` era, no auto-probe | <https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/protocol-eras> | undated |
 | Debugging order, log locations, absolute paths | <https://modelcontextprotocol.io/docs/2026-07-28/tools/debugging> | updated 2026-11-29 |

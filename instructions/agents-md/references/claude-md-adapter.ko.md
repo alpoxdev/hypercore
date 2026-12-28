@@ -67,7 +67,9 @@ E는 유지보수 부채다. 모든 공유 규칙이 두 집을 갖게 되고, �
 
 > "CLAUDE.md files can import additional files using `@path/to/import` syntax."
 
-> "Both relative and absolute paths are allowed. Relative paths resolve relative to the file containing the import, not the working directory."
+> "Relative paths resolve relative to the file containing the import, not the working directory."
+
+> 페이지는 홈 디렉터리 import(`@~/.claude/my-project-instructions.md`) 예시도 보여 주며, 작업 디렉터리 밖으로 해석되는 import는 첫 세션에 승인 대화상자를 띄운다고 알린다.
 
 > "Imported files can recursively import other files, with a maximum depth of four hops."
 

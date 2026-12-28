@@ -98,7 +98,7 @@ The local-server guide's principle: "treat a third-party local server as untrust
 
 | Claim | Source | Published |
 |---|---|---|
-| JSON Schema network-URI `$ref` SSRF prohibition and composition-keyword DoS bounds | <https://modelcontextprotocol.io/specification/2026-07-28/basic> | rev. 2026-07-28, updated 2026-11-18 |
+| JSON Schema network-URI `$ref` SSRF prohibition and composition-keyword DoS bounds | <https://modelcontextprotocol.io/specification/2026-07-28/basic> | rev. 2026-07-28, updated 2026-12-25 |
 | Authorization scope, OAuth 2.1, RFC 9728, audience and passthrough rules | <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization> | rev. 2026-07-28 |
 | Discovery order and issuer equality | <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/authorization-server-discovery> | rev. 2026-07-28 |
 | Registration priority, CIMD, DCR deprecation | <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration> | rev. 2026-07-28 |
@@ -106,7 +106,7 @@ The local-server guide's principle: "treat a third-party local server as untrust
 | `iss` validation, issuer-bound credentials, DCR deprecated | <https://modelcontextprotocol.io/specification/2026-07-28/changelog> | rev. 2026-07-28 |
 | Attack catalog and mitigations | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices> | rev. 2026-07-28 |
 | Local trust domain, "no check proves", rug pulls, isolation | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security> | rev. 2026-07-28 |
-| Authorization walkthrough with pre-registration, CIMD, and DCR deprecation | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/authorization> | rev. 2026-07-28, updated 2026-12-03 |
+| Authorization walkthrough with pre-registration, CIMD, and DCR deprecation | <https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/authorization> | rev. 2026-07-28, updated 2026-12-28 |
 | Annotation trust rule, server security MUSTs | <https://modelcontextprotocol.io/specification/2026-07-28/server/tools> | rev. 2026-07-28 |
 | Form-mode secret prohibition, URL-mode rules | <https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation> | rev. 2026-07-28 |
 | Auth extensions opt-in, long-lived client secrets | <https://modelcontextprotocol.io/extensions/auth/overview> | undated |

@@ -132,7 +132,7 @@ rollback 줄은 형식이 아니다. LangChain과 GPT Researcher가 에이전트
 |---|---|---|
 | deep research를 미리 정의한 그래프에서 에이전트 중심 루프로 옮김, 대안으로서의 agent harness, 월 6,500만 회 다운로드 | <https://www.langchain.com/blog/3-years-of-graph-engineering-with-langgraph> | 2026-07-22 |
 | 네 가지 한계, 가장 흔한 실패로서의 과잉 설계, 조정 비용 | <https://www.puppygraph.com/learn/graph-engineering> | 2026-08-24 |
-| 90.2% 개선, 약 4배·약 15배 토큰, 적합성 기준, 노력 배분, subagent 50개 | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, 갱신 2026-10-09 |
+| 90.2% 개선, 약 4배·약 15배 토큰, 적합성 기준, 노력 배분, subagent 50개 | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, 갱신 2026-12-22 |
 | "가장 단순한 해법을 찾고", 결과가 나아질 때만 복잡도를 더하라, 워크플로와 에이전트의 구분 | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, 갱신 2026-10-09 |
 | "입력이 오기 전에 가능한 워크플로를 그릴 수 있는가", 정적 오케스트레이션과 동적 오케스트레이션 | <https://cloud.google.com/blog/topics/developers-practitioners/graph-workflows-in-adk-everything-you-need-to-know> | 2026-09-30 |
-| 동적 워크플로는 계획을 스크립트에 두고 중간 결과를 모델 문맥 밖에 둔다 | <https://code.claude.com/docs/en/workflows> | 갱신 2026-12-03 |
+| 동적 워크플로는 계획을 스크립트에 두고 중간 결과를 모델 문맥 밖에 둔다 | <https://code.claude.com/docs/en/workflows> | 갱신 2026-12-28 |

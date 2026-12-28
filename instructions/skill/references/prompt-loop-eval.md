@@ -175,7 +175,7 @@ A skill competes with every other installed skill for the selector's attention, 
 | Constraint | Number | Consequence for authoring |
 |---|---|---|
 | Metadata cost per skill | ~100 tokens, always loaded | Forty installed skills cost roughly 4,000 tokens before any work starts |
-| Codex listing | 2% of the model context, or 8,000 characters when unknown; raised to at most 10,000 tokens by `skills.max_context_tokens` | Descriptions shorten first; skills can be dropped from the list with a warning |
+| Codex listing | 2% of the model context, or 8,000 characters when unknown; raised to at most 10,000 tokens by `skills.max_context_tokens`. Since Codex CLI 0.176.0, the default list omits descriptions (names and locations only) | When descriptions are included, they shorten first and skills can be dropped from the list with a warning |
 | Claude Code listing | 1% of the model context; 1,536 characters per entry; 5,000/25,000-token post-compaction re-attach caps | Descriptions drop starting with the least-invoked skills |
 | Anthropic API | At most 20 skills per request (Skills API GA; no beta header required) | Consolidate, or route requests to different skill sets |
 

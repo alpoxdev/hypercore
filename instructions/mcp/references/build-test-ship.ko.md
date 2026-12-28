@@ -21,14 +21,14 @@ SDK 등급 정책은 인기가 아니라 적합성과 유지보수를 평가한�
 
 | 등급 | SDK | 등급이 보장하는 것 |
 |---|---|---|
-| 1 | TypeScript, Python, C#, Go, Rust, Ruby | 적합성 테스트 100%. 명세 출시 전 신규 명세 기능. 영업일 2일 안 트리아지. 7일 안 치명적 버그 |
+| 1 | TypeScript, Python, C#, Go, Rust, Ruby, Swift | 적합성 테스트 100%. 명세 출시 전 신규 명세 기능. 영업일 2일 안 트리아지. 7일 안 치명적 버그 |
 | 2 | Java | 적합성 80%. 6개월 안 신규 기능 |
-| 3 | Swift, PHP, Kotlin | 적합성 하한 없음 |
+| 3 | PHP, Kotlin | 적합성 하한 없음 |
 
 - 등급이 판 지원을 뜻하지는 않는다. "SDK는 각자의 일정에 따라 새 프로토콜 판을 받아들인다"는 말이므로, 어느 판을 말하는지는 SDK 자체 문서에서 읽는다. Java와 Kotlin 퀵스타트는 여전히 `2025-11-25` 서버를 만들고 현대 전용 클라이언트는 그 서버에 닿지 못한다(SDK 페이지와 퀵스타트, 확인 2026-12-10).
 - Tasks와 MCP 앱 같은 확장은 "어느 등급에도 필수가 아니다". 1등급 SDK도 이것을 갖추지 못할 수 있다. Python SDK v2는 Tasks API가 "이 SDK가 아직 구현하지 않은" 것 가운데 하나라고 밝힌다(확인 2026-12-10).
-- TypeScript: v2는 `@modelcontextprotocol/server`와 `@modelcontextprotocol/client`(최신 `v2.5.0`, 2026-12-08 릴리스)로 배포되고 `2026-07-28`을 구현한다. v1(`@modelcontextprotocol/sdk`)은 2026-07-27 v2 출시 뒤 최소 6개월 동안 `v1.x` 브랜치에 남아 2027-01-27까지 지원된다(SDK README와 릴리스, 확인 2026-12-10).
-- Python: v2(최신 `v2.3.0`, 2026-10-02 릴리스)는 "2026-07-28 판을 구현하고 **두** 판을 동시에 서비스한다". `FastMCP`는 `MCPServer`로 이름이 바뀌었다. 서버 튜토리얼은 SDK 2.0.0 이상을 요구한다(확인 2026-12-10).
+- TypeScript: v2는 `@modelcontextprotocol/server`와 `@modelcontextprotocol/client`(최신 `v2.6.0`, 2026-12-17 릴리스)로 배포되고 `2026-07-28`을 구현한다. v1(`@modelcontextprotocol/sdk`)은 2026-07-27 v2 출시 뒤 최소 6개월 동안 `v1.x` 브랜치에 남아 2027-01-27까지 지원된다(SDK README와 릴리스, 확인 2026-12-10).
+- Python: v2(최신 `v2.4.1`, 2026-12-21 릴리스)는 "2026-07-28 판을 구현하고 **두** 판을 동시에 서비스한다". `FastMCP`는 `MCPServer`로 이름이 바뀌었다. Python 서버 튜토리얼은 SDK 2.4.0 이상을 요구한다(확인 2026-12-28).
 
 ## Minimal server contract
 
@@ -44,7 +44,7 @@ SDK별 배선은 어느 era를 지원하는지를 좌우한다. TypeScript 서�
 
 ## Test with the inspector
 
-MCP 인스펙터(최신 `2.18.0`, 2026-12-05 릴리스)는 웹, CLI, 터미널 UI 세 클라이언트에 더해 지속 CLI 세션용 실험 도구 `mcpdo`를 한 패키지로 제공하며 Node.js 22.23.4+, 24.22.1+, 또는 26.12.1+가 필요하다(인스펙터 페이지와 릴리스, 확인 2026-12-10).
+MCP 인스펙터(최신 `2.21.0`, 2026-12-26 릴리스)는 웹, CLI, 터미널 UI 세 클라이언트에 더해 지속 CLI 세션용 실험 도구 `mcpdo`를 한 패키지로 제공하며 Node.js 22.23.4+, 24.22.1+, 또는 26.12.1+가 필요하다(인스펙터 페이지와 릴리스, 확인 2026-12-10).
 
 - **era를 고정한다.** 인스펙터의 기본 프로토콜 era는 `legacy`다. "`initialize`만 쓰고 탐색은 전혀 하지 않는데", "디버깅 도구가 자동으로 탐색해서는 안 되기" 때문이다. `2026-07-28`을 시험하려면 `--protocol-era modern`을 넘긴다. 기본 era로 성공한 실행으로는 현재 판을 확인할 수 없다(protocol-eras 페이지, 확인 2026-12-10). dual-era 서버는 era마다 한 번씩 실행해야 한다.
 - **스크립트로 돌린다.** CLI는 프로세스마다 메서드 하나만 실행하고(`--method tools/list`, `tools/call`, `resources/read`, `prompts/get` 등) 결과를 출력한 뒤 종료한다. CI 작업이 원하는 형태다.
@@ -96,13 +96,13 @@ MCP 인스펙터(최신 `2.18.0`, 2026-12-05 릴리스)는 웹, CLI, 터미널 U
 | 주장 | 출처 | 게재 |
 |---|---|---|
 | 배포 경로와 원격 기본값 | <https://modelcontextprotocol.io/docs/2026-07-28/develop/build-with-agent-skills> | 날짜 없음 |
-| 서버 골격, `stdout` 규칙, `serveStdio`의 era 지원 범위, Python SDK 2.0.0 | <https://modelcontextprotocol.io/docs/2026-07-28/develop/build-server> | 갱신 2026-11-24 |
+| 서버 골격, `stdout` 규칙, `serveStdio`의 era 지원 범위, Python SDK 2.4.0 | <https://modelcontextprotocol.io/docs/2026-07-28/develop/build-server> | 갱신 2026-12-27 |
 | 클라이언트 수명 주기, 예외가 아니라 결과로 반환되는 `isError` | <https://modelcontextprotocol.io/docs/2026-07-28/develop/build-client> | 날짜 없음 |
 | SDK 목록과 판 주의 | <https://modelcontextprotocol.io/docs/2026-07-28/sdk> | 날짜 없음 |
 | 등급 정의, 적합성 하한, 필수가 아닌 확장 | <https://modelcontextprotocol.io/community/sdk-tiers> | 갱신 2026-11-09 |
-| TypeScript v2 패키지(`v2.5.0`)와 v1 지원 기간 | <https://github.com/modelcontextprotocol/typescript-sdk> | v2 2026-07-27, v2.5.0 2026-12-08 |
-| Python v2(`v2.3.0`) 이중 판 지원, `MCPServer` 개명, Tasks 미구현 | <https://py.sdk.modelcontextprotocol.io/whats-new/> | 갱신 2026-11-05 (v2.3.0 2026-10-02) |
-| 인스펙터 클라이언트, `mcpdo`, Node.js 22.23.4+/24.22.1+/26.12.1+ 요구 사항 | <https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector> | 갱신 2026-11-18 (2.18.0 2026-12-05) |
+| TypeScript v2 패키지(`v2.6.0`)와 v1 지원 기간 | <https://github.com/modelcontextprotocol/typescript-sdk> | v2 2026-07-27, v2.6.0 2026-12-17 |
+| Python v2(`v2.4.1`) 이중 판 지원, `MCPServer` 개명, Tasks 미구현 | <https://py.sdk.modelcontextprotocol.io/whats-new/> | 갱신 2026-11-05 (v2.4.1 2026-12-21) |
+| 인스펙터 클라이언트, `mcpdo`, Node.js 22.23.4+/24.22.1+/26.12.1+ 요구 사항 | <https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector> | 갱신 2026-12-16 (2.21.0 2026-12-26) |
 | CLI 메서드 모델, 종료 코드, CI 플래그 | <https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/cli> | 갱신 2026-11-18 |
 | 기본 era `legacy`, 자동 탐색 없음 | <https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/protocol-eras> | 날짜 없음 |
 | 디버깅 순서, 로그 위치, 절대 경로 | <https://modelcontextprotocol.io/docs/2026-07-28/tools/debugging> | 갱신 2026-11-29 |

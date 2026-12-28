@@ -4,7 +4,7 @@
 
 **목적**: 각 런타임이 instruction 파일을 실제로 어떻게 찾고 결합하는지 기록해, 중첩 파일이 내가 쓰는 하나가 아니라 모든 구현에서 옳도록 작성하게 한다.
 
-아래 사실은 모두 벤더가 자기 제품에 대해 밝힌 내용이며 2026-12-10에 확인했다. 이 베이스에서 가장 빠르게 변하는 자료이므로 분기마다 재검증한다.
+아래 사실은 모두 벤더가 자기 제품에 대해 밝힌 내용이며 2026-12-28에 확인했다. 이 베이스에서 가장 빠르게 변하는 자료이므로 분기마다 재검증한다.
 
 ## 1. "가장 가까운 파일이 이긴다"의 함정
 
@@ -27,7 +27,7 @@
 
 ## 2. Claude Code
 
-출처: <https://code.claude.com/docs/en/memory> (문서 최종 수정 2026-12-08, 확인 2026-12-10)
+출처: <https://code.claude.com/docs/en/memory> (문서 최종 수정 2026-12-28, 확인 2026-12-28)
 
 ### AGENTS.md는 정식 instruction 파일이다
 
@@ -161,8 +161,8 @@ Copilot은 `.github/instructions/*.instructions.md`의 `applyTo:` frontmatter로
 
 **Grok Build(구 Cursor)** — 2026-08-14 SpaceX에 인수된 뒤 2026년 11월 말 SpaceXSI 아래 Grok Build로 리브랜딩되었다 — 는 `.cursor/rules/` 동작이 정반대인 두 표면으로 탐색을 나눈다.
 
-- **Agents Window**(<https://docs.grok.com/build/agents-window/rules>, 수정 2026-11-25, 확인 2026-12-10)는 `AGENTS.md`를 네 가지 규칙 유형 중 하나로 나열하며("Agent instructions in markdown format. Simple alternative to `.cursor/rules`") 프로젝트 루트와 하위 디렉터리에서 지원한다. 중첩 파일은 "Instructions from nested `AGENTS.md` files are combined with parent directories, with more specific instructions taking precedence"로 결합된다(Team → Project → User 우선순위). `.cursor/rules/*.mdc`가 더 풍부한 수단이며 frontmatter(`description`, `globs`, `alwaysApply`) 없는 일반 `.md` 파일은 무시된다. 크기 휴리스틱은 그대로다: "Keep rules under 500 lines."
-- **Terminal UI**(<https://docs.grok.com/build/features/project-rules>, 수정 2026-11-23, 확인 2026-12-10)는 `~/.grok/`를 읽은 뒤 저장소 루트에서 작업 디렉터리로 내려가며(더 깊은 파일 우선) `AGENTS.md`, `Agents.md`, `AGENT.md`, `CLAUDE.md`, `Claude.md`, `CLAUDE.local.md`와 `.grok/rules/`, `.cursor/rules/`, `.claude/rules/`의 일반 `*.md`를 읽는다(frontmatter 제거, 크기 상한 없음). 반면 "does not load .mdc files at all"이다. 따라서 두 Grok Build 표면 모두에서 로드되는 공유 포맷은 `AGENTS.md`다.
+- **Agents Window**(<https://docs.grok.com/build/agents-window/rules>, 수정 2026-12-18, 확인 2026-12-28)는 `AGENTS.md`를 네 가지 규칙 유형 중 하나로 나열하며("Agent instructions in markdown format. Simple alternative to `.cursor/rules`") 프로젝트 루트와 하위 디렉터리에서 지원한다. 중첩 파일은 "Instructions from nested `AGENTS.md` files are combined with parent directories, with more specific instructions taking precedence"로 결합된다(Team → Project → User 우선순위). `.cursor/rules/*.mdc`가 더 풍부한 수단이며 frontmatter(`description`, `globs`, `alwaysApply`) 없는 일반 `.md` 파일은 무시된다. 크기 휴리스틱은 그대로다: "Keep rules under 500 lines."
+- **Terminal UI**(<https://docs.grok.com/build/features/project-rules>, 수정 2026-12-18, 확인 2026-12-28)는 `~/.grok/`를 읽은 뒤 저장소 루트에서 작업 디렉터리로 내려가며(더 깊은 파일 우선) `AGENTS.md`, `Agents.md`, `AGENT.md`, `CLAUDE.md`, `Claude.md`, `CLAUDE.local.md`와 `.grok/rules/`, `.cursor/rules/`, `.claude/rules/`의 일반 `*.md`를 읽는다(frontmatter 제거, 크기 상한 없음). `.cursor/rules/` 바로 아래의 `.mdc` 규칙도 읽는데, `alwaysApply: true`는 전체를, `globs`나 `description`이 있는 규칙은 파일 포인터로 읽고, manual 규칙은 부를 때만 읽는다(하위 폴더는 검색하지 않음). 따라서 두 Grok Build 표면 모두에서 로드되는 공유 포맷은 `AGENTS.md`다.
 
 **Gemini CLI**(<https://geminicli.com/docs/cli/gemini-md/>, 본문 수정 2026-06-18, 확인 2026-12-10)는 `GEMINI.md`를 기본 이름으로 두고, 프로젝트가 `AGENTS.md`를 가리키게 하는 설정으로 `context.fileName`을 둔다. 즉 지원은 자동이 아니라 opt-in이다. 로딩은 nearest-wins가 아니라 층으로 쌓인다. CLI는 "loads various context files from several locations, concatenates the contents of all found files, and sends them to the model with every prompt"이며, 순서는 전역 `~/.gemini/GEMINI.md`, 작업공간 디렉터리와 그 상위, 그리고 도구가 디렉터리에 접근할 때 스캔하는 just-in-time 파일이다. `@file.md` import는 상대·절대 경로를 모두 지원한다.
 

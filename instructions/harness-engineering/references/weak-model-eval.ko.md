@@ -39,7 +39,7 @@
 
 | 런타임 | 명령 | 상태 |
 |---|---|---|
-| omp | `omp -p --mode json --no-rules --no-context-files --no-skills --model <model> --cwd <dir> "$(cat <dir>/.eval/prompt.txt)" > <dir>/.eval/transcript.jsonl` | `omp --help`(v19.1.1)로 플래그를 확인했습니다. `--no-rules`와 `--no-context-files`는 운영자 개인 규칙이 측정에 섞이지 않게 하고, `--no-skills`는 설치된 스킬 사본이 평가 대상 사본을 가리지 않게 합니다 |
+| omp | `omp -p --mode json --no-rules --no-context-files --no-skills --model <model> --cwd <dir> "$(cat <dir>/.eval/prompt.txt)" > <dir>/.eval/transcript.jsonl` | `omp --help`(v19.8.15)로 플래그를 확인했습니다. `--no-rules`와 `--no-context-files`는 운영자 개인 규칙이 측정에 섞이지 않게 하고, `--no-skills`는 설치된 스킬 사본이 평가 대상 사본을 가리지 않게 합니다 |
 | Codex | `codex exec --json -C <dir> -m <model> "$(cat <dir>/.eval/prompt.txt)" > <dir>/.eval/transcript.jsonl` | `codex exec --help`로 `--json`, `-C`, `-m`을 확인했습니다. 샌드박스·승인 플래그는 확인하지 않았습니다 |
 | Claude Code | `<dir>`에서 `claude -p --output-format stream-json --verbose --model <model> "$(cat <dir>/.eval/prompt.txt)" > <dir>/.eval/transcript.jsonl` | CLI 문서를 보고 추정한 명령입니다. 이 기기에서는 확인하지 않았습니다 |
 | Antigravity | 소유자가 `<dir>`에서 새 대화형 세션을 열고 `prompt.txt`를 붙여 넣은 뒤 세션 화면을 transcript로 저장합니다 | 계정 보호 규칙이 헤드리스 출력 모드를 금지하므로 이 행은 사람이 직접 돌립니다 |
@@ -64,4 +64,4 @@
 |---|---|---|
 | 채점기가 확인하는 선언 줄, 상태 파일, 마무리 체크리스트 계약 | 이 저장소의 `skills/hyper/SKILL.md`, `skills/hyper-debug/SKILL.md`, `skills/hyper-debug/rules/working-loop.md` | REPO |
 | 사례마다 반복 실행하고 행동 검사와 종단 결과를 분리함 | [`measurement.ko.md`](measurement.ko.md), [`../HARNESS_ENGINEERING.ko.md`](../HARNESS_ENGINEERING.ko.md) | REPO |
-| omp와 Codex 플래그 | 2026-11-23에 실행한 `omp --help`(omp v19.1.1)와 `codex exec --help` | REPO |
+| omp와 Codex 플래그 | 2026-12-28에 실행한 `omp --help`(omp v19.8.15)와 `codex exec --help` | REPO |

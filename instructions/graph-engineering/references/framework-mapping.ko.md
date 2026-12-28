@@ -75,11 +75,11 @@ Microsoft가 스스로 정리한 맞바꿈도 기억할 만하다. 함수형 API
 | 주장 | 출처 | 발행·갱신 |
 |---|---|---|
 | 노드, 엣지, reducer, `Command`, `Send`, 노드당 라우팅 방식 하나 | <https://docs.langchain.com/oss/python/langgraph/graph-api> | 갱신 2026-12-07 |
-| `interrupt()`, 타입 지정 `response_schema`(`langgraph>=1.2.12`), `stream.interrupts`, `Command(resume=...)`, 재개 시 노드가 처음부터 실행됨, 병렬 interrupt, 지속 커서로서의 checkpointer와 `thread_id` | <https://docs.langchain.com/oss/python/langgraph/interrupts> | 갱신 2026-12-03 |
+| `interrupt()`, 타입 지정 `response_schema`(`langgraph>=1.2.12`), `stream.interrupts`, `Command(resume=...)`, 재개 시 노드가 처음부터 실행됨, 병렬 interrupt, 지속 커서로서의 checkpointer와 `thread_id` | <https://docs.langchain.com/oss/python/langgraph/interrupts>, <https://docs.langchain.com/oss/python/langgraph/event-streaming> | 갱신 2026-12-14 |
 | executor, 엣지, 이벤트, 상태, 그래프 API와 함수형 API, 슈퍼스텝 체크포인트, `RequestInfoExecutor` | <https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/> | 2026-10-22, 갱신 2026-10-28 |
-| 대기 요청을 포함한 체크포인트 내용, 복원 시 요청 재발행, Python `1.13.0+` 진입 체크포인트와 제한된 unpickler | <https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints> | 2026-11-01, 갱신 2026-12-02 |
+| 대기 요청을 포함한 체크포인트 내용, 복원 시 요청 재발행, Python `1.13.0+` 진입 체크포인트와 제한된 unpickler | <https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints> | 2026-11-01, 갱신 2026-12-18 |
 | 노드 종류, edges 배열, 경로 값, `DEFAULT_ROUTE`, `JoinNode`, ADK 5개 언어 지원 | <https://adk.dev/graphs/routes/> | 갱신 2026-12-09 |
 | `RequestInput`, `rerun_on_resume`, `ctx.resume_inputs` | <https://cloud.google.com/blog/topics/developers-practitioners/graph-workflows-in-adk-everything-you-need-to-know> | 2026-09-30 |
 | agents as tools와 handoff, LLM 오케스트레이션과 코드 오케스트레이션 | <https://openai.github.io/openai-agents-python/multi_agent/> | 날짜 표기 없음 |
-| JS 스크립트로서의 동적 워크플로, 재개 가능, 진행 보기, 동시성·항목·호출 상한, 실행 도중 사용자 입력 없음 | <https://code.claude.com/docs/en/workflows> | 갱신 2026-12-03 |
+| JS 스크립트로서의 동적 워크플로, 재개 가능, 진행 보기, 동시성·항목·호출 상한, 실행 도중 사용자 입력 없음 | <https://code.claude.com/docs/en/workflows> | 갱신 2026-12-28 |
 | 용어가 생기기 전에 이름 붙은 다섯 워크플로 패턴 | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, 갱신 2026-10-09 |

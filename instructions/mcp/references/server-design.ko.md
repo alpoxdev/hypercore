@@ -111,7 +111,7 @@ Anthropic의 도구 평가 작업("Writing effective tools for agents", 2025-09-
 | Events(`modelcontextprotocol/ext-events`) | Beta | 폴링, 푸시, 웹훅으로 전달되는 업스트림 이벤트를 구독할 때 |
 | OAuth Client Credentials, Enterprise-Managed Authorization | Stable | 기계 대 기계 접근과 기업 ID 공급자 정책 |
 
-실험 단계 인큐베이션 저장소(`experimental-ext-*`, 2026-11-10 공개된 File Uploads `io.modelcontextprotocol/files` 포함)는 예고 없이 바뀔 수 있으므로 시험할 때는 정확한 커밋이나 태그에 고정한다. 커뮤니티 클라이언트 지원 표와 Apps 개요는 어떤 호스트가 어떤 확장을 구현했는지가 서로 다르다. 두 목록 대신 대상 호스트에서 확인한다.
+실험 단계 인큐베이션 저장소(`experimental-ext-*`, 2026-11-10 공개된 File Uploads `io.modelcontextprotocol/files` 포함)는 예고 없이 바뀔 수 있으므로 시험할 때는 정확한 커밋이나 태그에 고정한다. 커뮤니티 클라이언트 지원 표가 공개된 단일 호스트 지원 목록이며 Apps 개요도 이제 그 표에 따른다. 어떤 목록도 믿기보다 대상 호스트에서 확인한다.
 
 ## Verify the design
 

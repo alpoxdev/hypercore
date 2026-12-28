@@ -125,19 +125,19 @@ XML 태그는 Claude 계열의 문서화된 기본값으로 남아 있다. 현�
 | 주장 | 출처 | 확인 |
 |---|---|---|
 | “최적의 토큰 집합을 선별하고 유지하는” 컨텍스트 엔지니어링 정의, 최소 집합 기준, right altitude, 압축, 노트 필기, 서브에이전트 압축 | <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> | 2026-12-10(2025-09-29 발행, 2026-10-18 갱신) |
-| XML 태그, 긴 문서 먼저, 질의는 마지막, Claude 4.6 이후 프리필 미지원 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | 2026-12-10 |
+| XML 태그, 긴 문서 먼저, 질의는 마지막, Claude 4.6 모델 및 Claude Mythos Preview부터 프리필 미지원 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | 2026-12-10 |
 | 컨텍스트 편집과 도구 결과 비우기 파라미터 | <https://platform.claude.com/docs/en/build-with-claude/context-editing> | 2026-12-10 |
 | 압축 방식과 모델 제외 조건 | <https://platform.claude.com/docs/en/build-with-claude/compaction> | 2026-12-10 |
 | `context_management`·`compact_threshold` 기반 압축, `/responses/compact`, 명시적 `{"type": "compaction_trigger"}` | <https://developers.openai.com/api/docs/guides/compaction> | 2026-12-10 |
 | 6단계 지시 위계, 신뢰할 수 없는 데이터는 “기본 권한이 없다” | <https://model-spec.openai.com/2026-10-29.html> | 2026-12-10 |
 | 입력 길이가 늘면 모델 18종의 성능이 떨어지고, 방해 문서는 하락을 키운다 | <https://www.trychroma.com/research/context-rot> | 2026-12-10(2025-07-14 발행) |
 | 네 가지 수단: write, select, compress, isolate | <https://www.langchain.com/blog/context-engineering-for-agents> | 2026-12-10(2025-07-02 발행, 2026-04-27 갱신) |
-| 멀티 에이전트 토큰 배수와 공유 컨텍스트의 한계 | <https://www.anthropic.com/research/multi-agent-research-system> | 2026-12-10(2025-06-13 발행, 2026-10-09 갱신) |
+| 멀티 에이전트 토큰 배수와 공유 컨텍스트의 한계 | <https://www.anthropic.com/research/multi-agent-research-system> | 2026-12-10(2025-06-13 발행, 2026-12-22 갱신) |
 | Codex instruction 집계와 AGENTS.md 동작 | <https://learn.chatgpt.com/docs/agent-configuration/agents-md> | 2026-12-10 |
 | AGENTS.md 포맷과 중첩 우선순위(“가장 가까운 파일이 이김, 사용자 채팅 지시가 최상위”). Linux Foundation 산하 Agentic AI Foundation이 관리 | <https://agents.md/> | 2026-12-10 |
 | Claude Code subagents / agent teams | <https://code.claude.com/docs/en/sub-agents>, <https://code.claude.com/docs/en/agent-teams> | 2026-12-10 |
-| Google 프롬프트 설계 전략(맥락 먼저, 지시 마지막, few-shot 예시 포함 권장, Gemini 4 및 3.6+는 사용자 지정 `top-k` 무시) | <https://aistudio.google.com/docs/prompting-strategies.md> | 2026-12-10 |
-| Grok Build(구 Cursor) Rules: Agents Window의 `.cursor/rules/*.mdc`(4가지 모드, Team > Project > User Rules, 중첩 `AGENTS.md`, Memories 기능 문서에 없음)와 Terminal UI의 `.grok/rules/*.md`(`.mdc` 무시) | <https://docs.grok.com/build/agents-window/rules>, <https://docs.grok.com/build/features/project-rules> | 2026-12-10 |
+| Google 프롬프트 설계 전략(맥락 먼저, 지시 마지막, few-shot 예시 포함 권장, Gemini 3.5 Flash·3.5 Flash-Lite, 3.6+, 모든 Gemini 4 모델, 향후 릴리스는 사용자 지정 `top-k`·`temperature`·`top_p` 무시, Interactions API `top_k`는 400 반환) | <https://aistudio.google.com/docs/prompting-strategies.md> | 2026-12-10 |
+| Grok Build(구 Cursor) Rules: Agents Window의 `.cursor/rules/*.mdc`(4가지 모드, Team > Project > User Rules, 중첩 `AGENTS.md`, Memories 기능 문서에 없음)와 Terminal UI의 `.grok/rules/*.md`, `.cursor/rules/*.md`, `.claude/rules/*.md` 및 최상위 `.cursor/rules/*.mdc`(하위 폴더는 검색하지 않음) | <https://docs.grok.com/build/agents-window/rules>, <https://docs.grok.com/build/features/project-rules> | 2026-12-10 |
 | GitHub Copilot 저장소·경로별(`applyTo`)·에이전트 지시(Copilot cloud agent 포함)와 표면별 우선순위(GitHub.com Chat은 `personal > repository > organization`, CLI·VS Code·Visual Studio는 일반 우선순위 없이 해당 파일 결합) | <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions>, <https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions> | 2026-12-10 |
 | MCP 보안 원칙과 prompt/tool 경계. tool annotation은 신뢰할 수 있는 서버가 아니면 untrusted로 간주해야 한다(MUST) | <https://modelcontextprotocol.io/specification/2026-07-28>, <https://modelcontextprotocol.io/specification/2026-07-28/server/tools> | 2026-12-10 |
 | MCP `2026-07-28` breaking change(stateless 전환, `server/discover`, MRTR, Roots·Sampling·Logging deprecation) | <https://modelcontextprotocol.io/specification/2026-07-28/changelog> | 2026-12-10 |

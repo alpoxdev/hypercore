@@ -85,7 +85,7 @@ The tail is the only part that changes between turns, which is what keeps the re
 
 Two rules keep the split honest:
 
-- **A stable prefix is not a stored or automatically cached prefix.** On OpenAI's Responses API the `instructions` parameter applies only to the current response; when conversation state is chained with `previous_response_id`, "the `instructions` used on previous turns will not be present in the context." Furthermore, starting with GPT-6.2, top-level `instructions` are appended after `input` and billed at the uncached input rate (checked 2026-12-10). Put reusable developer guidance in the first `developer` message in `input` so it remains eligible for prompt caching, and keep rules that must survive every turn in project instruction files that the runtime re-injects.
+- **A stable prefix is not a stored or automatically cached prefix.** On OpenAI's Responses API the `instructions` parameter applies only to the current response; the current guide says "Use top-level instructions for a single turn. When you chain responses with `previous_response_id`, the initial developer message stays in the conversation." Furthermore, starting with GPT-6.2, top-level `instructions` are appended after `input` and billed at the uncached input rate (checked 2026-12-28). Put reusable developer guidance in the first `developer` message in `input` so it remains eligible for prompt caching, and keep rules that must survive every turn in project instruction files that the runtime re-injects.
 - **Compaction can drop the tail's ancestor.** A summary of turn 1 may not carry a constraint that was only stated once, so a rule that must outlive a summary belongs in a file, not in the conversation ([`context-management.md`](context-management.md) §2).
 
 ## 3. Authoring order
@@ -169,7 +169,7 @@ Rules:
 - When useful, have the model first extract the relevant evidence briefly, then perform the final task from that evidence.
 - Keep the block count low. A handful of large, well-labeled documents beats many small fragments, because each fragment adds boundary text that carries no evidence.
 
-**Do not build on prefilled assistant turns.** Anthropic's current guidance states that starting with Claude 4.6 models, "prefilled responses (providing a partial assistant message for Claude to continue from) on the last assistant turn are no longer supported" and requests carrying them "return a 400 error." Earlier models still accept prefills. Express output shape in the instructions, an example, or a schema instead of a seeded reply, so the prompt survives a model upgrade.
+**Do not build on prefilled assistant turns.** Anthropic's current guidance states that starting with Claude 4.6 models and Claude Mythos Preview, "prefilled responses (providing a partial assistant message for Claude to continue from) on the last assistant turn are no longer supported" and requests carrying them "return a 400 error." Earlier models still accept prefills. Express output shape in the instructions, an example, or a schema instead of a seeded reply, so the prompt survives a model upgrade.
 
 ## 7. Prompt improvement loop
 
@@ -204,14 +204,14 @@ Draft -> Smoke eval -> Failure diagnosis -> Small patch -> Re-run -> Version not
 | Avoid chain-of-thought prompts for reasoning models | <https://developers.openai.com/api/docs/guides/reasoning-best-practices> | last modified 2026-12-09, checked 2026-12-10 |
 | The dashboard prompt optimizer shut down on 2026-11-30 as part of the OpenAI Evals retirement; page now guides versioning prompts in code and evaluating with Promptfoo | <https://developers.openai.com/api/docs/guides/prompt-optimizer>, <https://developers.openai.com/api/docs/deprecations> | last modified 2026-12-09, checked 2026-12-10 |
 | Six-level chain of command, untrusted data has "no authority by default" | <https://model-spec.openai.com/2026-10-29.html> | 2026-10-29, checked 2026-12-10 |
-| XML tags, long documents first, queries last with up to 30 percent improvement, prefill unsupported on Claude 4.6 and later | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | undated page, checked 2026-12-10 |
+| XML tags, long documents first, queries last with up to 30 percent improvement, prefill unsupported from Claude 4.6 models and Claude Mythos Preview | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | undated page, checked 2026-12-10 |
 | Prompt engineering overview | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview> | undated page, checked 2026-12-10 |
 | Success criteria and eval construction | <https://platform.claude.com/docs/en/test-and-evaluate/develop-tests> | undated page, checked 2026-12-10 |
 | Prompt-leak reduction | <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-prompt-leak> | undated page, checked 2026-12-10 |
-| Prompt design strategies: context first, instructions last, always include few-shot examples; Gemini 4 and 3.6+ ignore custom `top-k` | <https://aistudio.google.com/docs/prompting-strategies.md> | checked 2026-12-10 |
-| Gemini platform (formerly Vertex AI) prompt optimizer (zero-shot, few-shot, and data-driven; GA while SDK remains experimental) | <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/prompt-optimizer?hl=en> | updated 2026-12-09, checked 2026-12-10 |
+| Prompt design strategies: context first, instructions last, always include few-shot examples; Gemini 3.5 Flash/Flash-Lite, 3.6+, all Gemini 4 models, and future releases ignore custom `top-k`, `temperature`, and `top_p` (Interactions API `top_k` returns 400) | <https://aistudio.google.com/docs/prompting-strategies.md> | checked 2026-12-10 |
+| Gemini platform (formerly Vertex AI) prompt optimizer (zero-shot, few-shot, and data-driven; GA while SDK remains experimental) | <https://docs.cloud.google.com/gemini/platform/models/prompts/prompt-optimizer?hl=en> | updated 2026-12-23, checked 2026-12-28 |
 | Mistral prompting | <https://docs.mistral.ai/inference/prompting> | undated page, checked 2026-12-10 |
-| Microsoft Foundry prompt engineering techniques (not recommended for reasoning models) | <https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering> | last modified 2026-10-13, checked 2026-12-10 |
+| Microsoft Foundry prompt engineering techniques (not recommended for reasoning models) | <https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering> | last updated 2026-05-13, checked 2026-12-28 |
 
 Three vendor facts changed the advice in this document and are worth restating here. First, do not architect around OpenAI's reusable prompt objects: `/v1/prompts` and the dashboard prompt optimizer shut down on 2026-11-30 (version prompts in code and evaluate with Promptfoo). Second, on OpenAI GPT-6.2 and later, put reusable developer instructions in the first `developer` message in `input` because top-level `instructions` are appended after `input` and billed uncached. Third, do not architect around prefilled assistant turns: current Claude models reject them on the last assistant turn with a 400 error.
 

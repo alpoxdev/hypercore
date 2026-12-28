@@ -184,12 +184,12 @@ The decision procedure, with the questions in order, is in [`references/when-not
 | Definition including shared state, loop-vs-graph table, four ceilings, topologies, execution vs knowledge graph, failure modes, observability | <https://www.puppygraph.com/learn/graph-engineering> | 2026-08-24 |
 | Graph Engineering as a paradigm after prompt, context, harness, and loop engineering; System Intelligence | <https://arxiv.org/abs/2608.21156> | v1 2026-08-21, v2 2026-08-26 |
 | Executors, edges, graph-based vs functional APIs, superstep checkpoints, requests saved in checkpoints | <https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/> | 2026-10-22, updated 2026-10-28 |
-| Checkpoint trust boundary, checkpoint at superstep end, Python `1.13.0+` entry checkpoints and restricted unpickler, human-in-the-loop request/response | <https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints> | 2026-11-01 (updated 2026-12-02) |
+| Checkpoint trust boundary, checkpoint at superstep end, Python `1.13.0+` entry checkpoints and restricted unpickler, human-in-the-loop request/response | <https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints> | 2026-11-01 (updated 2026-12-18) |
 | Nodes, edges, reducers per state key, `Command(goto)`, `Send` for map-reduce, one routing mechanism per node | <https://docs.langchain.com/oss/python/langgraph/graph-api> | updated 2026-12-07 |
-| Dynamic interrupts, resume via `Command(resume=...)`, node restarts from its beginning, parallel interrupts | <https://docs.langchain.com/oss/python/langgraph/interrupts> | updated 2026-12-03 |
+| Dynamic interrupts, resume via `Command(resume=...)`, node restarts from its beginning, parallel interrupts | <https://docs.langchain.com/oss/python/langgraph/interrupts> | updated 2026-12-14 |
 | Agents as tools vs handoffs; orchestration via LLM vs via code | <https://openai.github.io/openai-agents-python/multi_agent/> | no date shown |
 | Workflows vs agents, five workflow patterns, simplicity principle, sectioning vs voting | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, updated 2026-10-09 |
-| 90.2% gain, ~4x and ~15x token multipliers, fifty subagents, fit criteria, effort scaling | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, updated 2026-10-09 |
+| 90.2% gain, ~4x and ~15x token multipliers, fifty subagents, fit criteria, effort scaling | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, updated 2026-12-22 |
 | `JoinNode` semantics, cycle not bounded automatically, route values, dynamic workflows | <https://adk.dev/graphs/routes/> | updated 2026-12-09 |
 | Node types, edges array, `DEFAULT_ROUTE`, graph vs dynamic taxonomy | <https://adk.dev/graphs/> | updated 2026-12-09 |
-| Dynamic workflow as a script holding the plan; verifier treats unchecked claims as unverified | <https://code.claude.com/docs/en/workflows> | updated 2026-12-03 |
+| Dynamic workflow as a script holding the plan; verifier treats unchecked claims as unverified | <https://code.claude.com/docs/en/workflows> | updated 2026-12-28 |

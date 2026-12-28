@@ -100,7 +100,7 @@ Run `scripts/validate-skill.sh` when the skill includes scripts, generated asset
 | 런타임 | 목록 예산 | 넘칠 때 |
 |---|---|---|
 | Agent Skills spec | 규정 없음. client가 결정 | 동작이 정의되지 않음 |
-| Codex | 모델 컨텍스트의 2%, 크기를 모를 때는 8,000자. `skills.max_context_tokens`로 최대 10,000토큰까지 상향 | 설명을 먼저 줄이고, 일부 skill을 경고와 함께 목록에서 뺄 수 있음 |
+| Codex | 모델 컨텍스트의 2%, 크기를 모를 때는 8,000자. `skills.max_context_tokens`로 최대 10,000토큰까지 상향. Codex CLI 0.176.0부터 기본 목록은 설명을 생략(복원: `~/.codex/config.toml`의 `[features]` 아래 `omit_skill_descriptions = false`) | 설명을 포함할 때는 먼저 줄이고, 일부 skill을 경고와 함께 목록에서 뺄 수 있음 |
 | Claude Code | 모델 컨텍스트의 1%. 항목당 `description`과 `when_to_use`를 합쳐 1,536자 | 호출 빈도가 낮은 skill부터 설명을 버림. 자동 압축 뒤 다시 붙는 skill은 각 5,000토큰, 합계 25,000토큰까지만 유지됨 |
 | Anthropic API | 요청당 skill 최대 20개(Skills API GA, beta 헤더 불필요) | 요청이 거부됨. skill을 합치거나 세트를 나눠 라우팅해야 함 |
 

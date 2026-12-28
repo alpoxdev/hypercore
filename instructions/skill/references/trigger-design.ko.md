@@ -157,7 +157,7 @@ Invocation mode 축은 OpenAI skill eval 지침에서 왔습니다(<https://deve
 |---|---|---|
 | Agent Skills spec | `description` 1∼1024자 | 정의되지 않음. 필드를 검증할 뿐 줄이지 않음 |
 | Claude Code | 항목당 `description`과 `when_to_use`를 합쳐 1,536자, 목록은 컨텍스트의 1% | 호출 빈도가 낮은 skill부터 설명을 버림. 이름은 모두 남음 |
-| Codex | 목록은 컨텍스트의 2% 또는 8,000자, `skills.max_context_tokens`로 최대 10,000토큰 | 설명을 먼저 줄이고, 일부 skill을 경고와 함께 목록에서 뺄 수 있음 |
+| Codex | 목록은 컨텍스트의 2% 또는 8,000자, `skills.max_context_tokens`로 최대 10,000토큰. Codex CLI 0.176.0부터 기본 목록은 설명을 생략(이름·위치만; 복원은 `~/.codex/config.toml`의 `[features]` 아래 `omit_skill_descriptions = false`) | 설명을 포함할 때는 먼저 줄이고, 일부 skill을 경고와 함께 목록에서 뺄 수 있음 |
 
 설계에 주는 결론은 모든 런타임에서 같습니다. 첫 문장이 트리거를 혼자 감당해야 하고, 형식상 설치된 skill도 여전히 보이지 않을 수 있습니다.
 

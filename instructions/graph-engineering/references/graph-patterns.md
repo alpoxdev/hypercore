@@ -154,11 +154,11 @@ Most production systems are combinations: a P2 router at the front, P3 inside a 
 | Claim | Source | Published / updated |
 |---|---|---|
 | Five workflow patterns, sectioning vs voting, "decomposed into fixed subtasks" | <https://www.anthropic.com/research/building-effective-agents> | 2024-12-19, updated 2026-10-09 |
-| Orchestrator-worker at scale, delegation contract, fifty subagents, effort scaling | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, updated 2026-10-09 |
+| Orchestrator-worker at scale, delegation contract, fifty subagents, effort scaling | <https://www.anthropic.com/research/multi-agent-research-system> | 2025-06-13, updated 2026-12-22 |
 | `JoinNode` output shape and join failure surfacing downstream | <https://adk.dev/graphs/routes/> | updated 2026-12-09 |
 | Deterministic vs agent router, edge lists, dynamic nodes, workflow as a node, `parallel_worker=True` collecting per-item results in input order | <https://cloud.google.com/blog/topics/developers-practitioners/graph-workflows-in-adk-everything-you-need-to-know> | 2026-09-30 |
 | `Send` for map-reduce, reducers, one routing mechanism per node | <https://docs.langchain.com/oss/python/langgraph/graph-api> | updated 2026-12-07 |
 | Agents as tools vs handoffs | <https://openai.github.io/openai-agents-python/multi_agent/> | no date shown |
 | Sub-workflows as executors; superstep execution model | <https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/> | 2026-10-22, updated 2026-10-28 |
 | Topology catalogue, over-engineering as the most common failure, cost of adding nodes | <https://www.puppygraph.com/learn/graph-engineering> | 2026-08-24 |
-| Dynamic workflows holding the plan in a script, parallel agents per item, concurrency/item/call caps | <https://code.claude.com/docs/en/workflows> | updated 2026-12-03 |
+| Dynamic workflows holding the plan in a script, parallel agents per item, concurrency/item/call caps | <https://code.claude.com/docs/en/workflows> | updated 2026-12-28 |
